@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>节能排查智能体 · 原型</title>
+<style>
+:root{
+  --bg:#F4F6F8; --ink:#1A1D21; --ink2:#59636F; --ink3:#929AA5;
+  --line:#EAEEF3; --line2:#F2F4F7;
+  --brand:#0E5A3E; --brand2:#16794F; --brandbg:#EAF4EF;
+  --red:#C4463A; --redbg:#FCF0EE; --amber:#B0741A; --amberbg:#FDF6E9;
+  --blue:#2F6FD0; --bluebg:#EDF3FC;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html,body{margin:0}
+body{background:#E8EBEF;color:var(--ink);font-family:var(--sans);line-height:1.55;padding:40px 32px 80px}
+
+.masthead{max-width:1290px;margin:0 auto 34px}
+.masthead h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0}
+
+.stack{display:flex;flex-direction:column;gap:34px;max-width:1290px;margin:0 auto}
+.cap{display:flex;align-items:baseline;gap:8px;margin-bottom:11px}
+.cap .n{font-family:var(--mono);font-size:10.5px;color:#8D96A1}
+.cap .t{font-size:14px;font-weight:600;color:#2A2F35}
+
+.slot{width:1216px;height:722px;overflow:hidden;border-radius:12px;border:1px solid #D8DDE4;background:#fff;box-shadow:0 22px 50px -26px rgba(15,25,35,.34)}
+.win{width:1280px;height:760px;transform:scale(0.95);transform-origin:top left;display:flex;flex-direction:column;background:var(--bg);font-size:13px}
+
+.topbar{height:44px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:12px;flex:0 0 auto}
+.topbar .logo{width:18px;height:18px;border-radius:4px;background:var(--brand)}
+.topbar .nm{font-size:13px;font-weight:600}
+.topbar .sp{flex:1}
+.topbar .pr{font-size:12px;color:var(--ink2)}
+
+.wkbar{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 22px;flex:0 0 auto}
+.wkbar .back{font-size:12.5px;color:var(--ink2);cursor:pointer}
+.wkbar .ttl{font-size:14px;font-weight:700}
+.wkbar .state{font-size:11.5px;color:var(--ink3);padding-left:12px;border-left:1px solid var(--line)}
+.wkbar .sp{flex:1}
+
+.steps{display:flex;align-items:center}
+.step{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink3)}
+.step .d{width:16px;height:16px;border-radius:50%;border:1.5px solid #D2D8DF;display:grid;place-items:center;font-size:9px;font-family:var(--mono);color:var(--ink3)}
+.step.on{color:var(--brand2);font-weight:600}
+.step.on .d{border-color:var(--brand2);background:var(--brand2);color:#fff}
+.step.dn{color:var(--ink2)}
+.step.dn .d{border-color:var(--brand2);color:var(--brand2)}
+.step .ln{width:34px;height:1px;background:#E3E8EE;margin:0 8px}
+
+.cols{flex:1;display:flex;overflow:hidden}
+.c1{width:420px;flex:0 0 420px;background:#fff;padding:18px 22px;overflow:auto;border-right:1px solid var(--line)}
+.c2{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:16px 20px 14px;background:#FBFCFD;min-width:0}
+.c3{width:430px;flex:0 0 430px;display:flex;flex-direction:column;overflow:hidden;padding:16px 20px 0;background:#fff;border-left:1px solid var(--line)}
+
+.fl{font-size:11px;color:var(--ink3);margin:0 0 8px}
+.fl.mt{margin-top:16px}
+.kv{display:flex;font-size:11.5px;padding:7px 0;border-bottom:1px solid var(--line2)}
+.kv .k{width:78px;color:var(--ink3);flex:0 0 78px}
+.kv .v{flex:1}
+.kv .v b{font-weight:600}
+.quote{font-size:12px;line-height:1.75;color:var(--ink2);background:#F7F8FA;border-radius:8px;padding:11px 12px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:74px;margin-top:12px}
+.bars i{flex:1;background:#C4463A;border-radius:2px 2px 0 0;display:block}
+.bars i.b{background:#3A62B8}
+.bars i.g{background:#9AA5B1}
+.cap2{display:flex;gap:16px;font-size:11px;color:var(--ink3);margin-top:8px}
+
+.seg{display:flex;gap:7px}
+.seg span{flex:1;text-align:center;font-size:12px;padding:7px 4px;border:1px solid #E3E8EE;border-radius:8px;color:var(--ink2)}
+.seg span.on{border-color:var(--brand2);background:var(--brandbg);color:var(--brand2);font-weight:600}
+.seg span.on.blue{border-color:var(--blue);background:var(--bluebg);color:var(--blue)}
+
+.brief{background:#F6FAF7;border:1px solid #DFEDE5;border-radius:10px;padding:12px 13px}
+.brief .t{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink3)}
+.brief .dot{width:5px;height:5px;border-radius:50%;background:var(--brand2)}
+.brief .row{font-size:12.5px;margin-top:8px;line-height:1.6}
+.brief .row b{font-weight:600;color:var(--ink)}
+.brief .acts{margin-top:8px;font-size:12px;line-height:1.75;color:var(--ink2)}
+.brief .acts span{display:block}
+.brief .acts i{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--brand2);margin-right:6px}
+.cases{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid #E3EFE8;font-size:11.5px;color:var(--brand2)}
+
+.scrollY{overflow-y:auto;flex:1;min-height:0}
+.chat{margin-top:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:6px}
+.msg{display:flex;gap:9px}
+.msg .av{width:23px;height:23px;border-radius:6px;flex:0 0 auto;display:grid;place-items:center;font-size:10px;font-weight:600}
+.msg.human .av{background:#E7EBF1;color:var(--ink2)}
+.msg.ai .av{background:var(--brand2);color:#fff}
+.msg .bd{flex:1;min-width:0}
+.msg .who{font-size:10.5px;color:var(--ink3);margin-bottom:3px}
+.msg .tx{font-size:12.5px;line-height:1.62}
+.msg.ai .tx{background:#F6FAF7;border:1px solid #E5F0EA;border-radius:0 8px 8px 8px;padding:8px 11px}
+.thumb{width:104px;height:70px;border-radius:7px;background:linear-gradient(135deg,#D9E1E8,#EEF2F5);border:1px solid #E1E7ED;margin-top:7px;display:grid;place-items:center;font-size:10px;color:#9AA5B1}
+
+.input{margin-top:12px;border:1px solid #E3E8EE;border-radius:10px;padding:10px 12px;flex:0 0 auto;background:#fff}
+.input .ph{font-size:12.5px;color:#B4BBC4}
+.input .bar{display:flex;align-items:center;gap:12px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--ink3)}
+.input .bar .sp{flex:1}
+.send{background:var(--brand2);color:#fff;font-size:11.5px;padding:4px 12px;border-radius:6px}
+
+.rec{background:#fff;border:1px solid #E3E8EE;border-radius:10px;padding:12px 13px;font-size:12.5px;line-height:1.8}
+.tag{display:inline-flex;align-items:center;font-size:10px;font-weight:600;color:var(--brand2);background:var(--brandbg);padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:1.5px}
+.tl{margin-top:auto;padding-top:14px;flex:0 0 auto}
+.tll{display:flex;gap:8px;font-size:11px;color:var(--ink3);margin-top:7px}
+.tll .dot{width:5px;height:5px;border-radius:50%;background:#CBD3DB;margin-top:5px;flex:0 0 auto}
+.tll .sp{flex:1}
+.tll.warn .dot{background:var(--amber)}
+
+.dft{padding:12px 0;border-top:1px solid var(--line2);display:flex;gap:8px;align-items:center;background:#fff;flex:0 0 auto;margin-top:0}
+.dft .sp{flex:1}
+.btn{border:0;border-radius:8px;padding:8px 16px;font-size:12.5px;font-weight:600;font-family:inherit;background:var(--brand2);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink2);border:1px solid #E1E6EC;font-weight:500}
+.btn.ai{background:#fff;color:var(--brand2);border:1px solid #BFDFCE}
+.btn.dim{background:#DDE2E8;color:#fff}
+.btn.back2{background:var(--redbg);color:var(--red)}
+
+/* 数据问题 */
+.warn{display:flex;gap:9px;background:var(--amberbg);border:1px solid #F0E0C4;border-radius:9px;padding:11px 12px;margin-top:14px}
+.warn .ic{width:16px;height:16px;border-radius:50%;background:#E9C079;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700;flex:0 0 auto}
+.warn .tx{font-size:11.5px;line-height:1.7;color:#8A5E14}
+.warn .tx b{display:block;font-weight:600;color:#7A5210;margin-bottom:2px}
+
+/* 模型问题 */
+.opt{display:flex;gap:8px;margin-top:2px}
+.opt div{flex:1;text-align:center;font-size:12.5px;padding:9px;border:1px solid #E3E8EE;border-radius:8px;color:var(--ink2)}
+.opt div.on{border-color:var(--blue);background:var(--bluebg);color:var(--blue);font-weight:600}
+.hint{font-size:11px;color:var(--ink3);line-height:1.7;margin-top:8px}
+.inp{border:1px solid #E3E8EE;border-radius:8px;padding:9px 11px;font-size:12.5px;color:#B4BBC4;background:#fff}
+.row2{display:flex;gap:10px}
+.row2 .lb{width:96px;flex:0 0 96px;font-size:12px;color:var(--ink2);padding-top:9px}
+.row2 .lb .req{color:var(--red);margin-right:2px}
+.row2 .rt{flex:1}
+
+.arch{margin-top:14px;background:#F6FAF7;border:1px solid #DFEDE5;border-radius:10px;padding:12px 13px}
+.arch .t{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink3)}
+.arch .dot{width:5px;height:5px;border-radius:50%;background:var(--brand2)}
+.arch .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.arch .tg{font-size:11px;background:#fff;border:1px solid #DCE9E2;color:var(--ink2);padding:3px 8px;border-radius:6px}
+.arch .tg b{color:var(--ink);font-weight:600}
+.arch .ed{font-size:11px;color:var(--brand2);margin-top:9px}
+.ta{border:1px solid #E3E8EE;border-radius:9px;padding:11px 12px;font-size:12.5px;color:#B4BBC4;min-height:70px;background:#fff}
+</style>
+</head>
+<body>
+
+<div class="masthead"><h1>节能排查智能体</h1></div>
+
+<div class="stack">
+
+  <!-- P-01 现场整改 -->
+  <div>
+    <div class="cap"><span class="n">P-01</span><span class="t">现场整改 · 边查边记</span></div>
+    <div class="slot"><div class="win">
+      <div class="topbar"><div class="logo"></div><div class="nm">智慧管理运营平台</div><div class="sp"></div><div class="pr">华北医院 · 杨宇</div></div>
+      <div class="wkbar"><span class="back">← 返回</span><span class="ttl">AKE-B2-Z2-3</span><span class="state">现场整改 · 整改中</span><div class="sp"></div>
+        <div class="steps"><div class="step on"><span class="d">1</span>处理中</div><div class="ln"></div><div class="step"><span class="d">2</span>待验证</div><div class="ln"></div><div class="step"><span class="d">3</span>处理完成</div></div>
+      </div>
+      <div class="cols">
+        <div class="c1">
+          <div class="fl">问题性质</div>
+          <div class="seg"><span class="on">现场整改</span><span>数据问题</span><span>模型问题</span></div>
+          <div class="fl mt">问题</div>
+          <div class="kv"><div class="k">节点路径</div><div class="v">华北医院 / 8号楼 / B2F / 放射科区域 / 专业设备用电 / 其他附属设施用电</div></div>
+          <div class="kv"><div class="k">问题类型</div><div class="v">备用/未启用设备出现异常负载</div></div>
+          <div class="kv"><div class="k">节能潜力</div><div class="v"><b>2712.6</b> kWh/月 · 2170.08 元</div></div>
+          <div class="kv"><div class="k">可能问题日期</div><div class="v">最近 2026-11-26 · 共 21 天</div></div>
+          <div class="fl mt">判定依据</div>
+          <div class="quote">备用存在意外负载问题：正常应全天≈0 却出现持续用电。建议排查回路被挪用或设备误启动，恢复待机状态</div>
+          <div class="fl mt">24 小时负荷曲线 · 2026-11-26</div>
+          <div class="bars"><i style="height:38%"></i><i style="height:36%"></i><i style="height:35%"></i><i style="height:33%"></i><i style="height:34%"></i><i style="height:40%"></i><i style="height:52%"></i><i style="height:62%"></i><i style="height:66%"></i><i style="height:64%"></i><i style="height:63%"></i><i style="height:62%"></i><i style="height:64%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:44%"></i><i style="height:40%"></i><i style="height:38%"></i><i style="height:37%"></i><i style="height:36%"></i><i style="height:35%"></i><i style="height:34%"></i></div>
+          <div class="cap2"><span>总量 100.8 kWh</span><span>工作时段 5.1</span><span>非工作 3.5</span></div>
+        </div>
+
+        <div class="c2">
+          <div class="brief">
+            <div class="t"><span class="dot"></span>初判 · 基于 12-05 数据</div>
+            <div class="row"><b>可能原因：</b>设备未休眠 / 定时策略失效</div>
+            <div class="acts"><span><i>01</i>查 B2F 配电间回路标签，确认是否为备用回路</span><span><i>02</i>问空调班组近期是否调整过运行时段</span></div>
+            <div class="cases">相似案例 3 条 ›</div>
+          </div>
+          <div class="scrollY">
+            <div class="chat">
+              <div class="msg human"><div class="av">严</div><div class="bd"><div class="who">现场 · 16:12</div><div class="tx">到 B2F 配电间看了，柜子有电</div><div class="thumb">现场照片</div></div></div>
+              <div class="msg ai"><div class="av">AI</div><div class="bd"><div class="who">排查助手</div><div class="tx">照片里这个回路标着"备用照明"，但 22 点后仍有约 3.5 kWh 的负荷，和"备用"不符。要不要问下最近有没有人在这条回路上接设备？</div></div></div>
+              <div class="msg human"><div class="av">严</div><div class="bd"><div class="who">现场 · 16:26</div><div class="tx">问了物业，说是保洁在用电充电</div></div></div>
+              <div class="msg ai"><div class="av">AI</div><div class="bd"><div class="who">排查助手</div><div class="tx">三个相似案例里有两个也是保洁取电导致的。建议记录里写明用了什么设备、几点开始，验证时好对曲线。</div></div></div>
+            </div>
+          </div>
+          <div class="input"><div class="ph">说点什么，或拍照说明现场情况…</div><div class="bar"><span>拍照</span><span>录音</span><div class="sp"></div><span class="send">发送</span></div></div>
+        </div>
+
+        <div class="c3">
+          <div class="fl">整改过程记录<span class="tag">AI 起草</span></div>
+          <div class="scrollY">
+            <div class="rec">经现场核实，AKE-B2-Z2-3 为备用照明回路，夜间 22:00–06:00 存在持续用电（约 3.5 kWh）。
+
+经与物业确认，系保洁使用清洁设备充电所致。已通知保洁调整取电位置，并与班组长确认自 12-05 起执行，后续观察一周负荷曲线。</div>
+            <div class="fl mt">处理时间线</div>
+            <div class="tll"><span class="dot"></span><span>开始处理</span><span class="sp"></span><span>12-05 16:10</span></div>
+            <div class="tll"><span class="dot"></span><span>AI 起草记录</span><span class="sp"></span><span>12-05 16:31</span></div>
+          </div>
+          <div class="dft"><button class="btn ai">重新起草</button><div class="sp"></div><button class="btn ghost">保存</button><button class="btn">提交，进入待验证</button></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- P-02 数据问题 -->
+  <div>
+    <div class="cap"><span class="n">P-02</span><span class="t">数据问题 · 证据整理，转外部工具</span></div>
+    <div class="slot"><div class="win">
+      <div class="topbar"><div class="logo"></div><div class="nm">智慧管理运营平台</div><div class="sp"></div><div class="pr">华北医院 · 杨宇</div></div>
+      <div class="wkbar"><span class="back">← 返回</span><span class="ttl">AKE-B2-Z1-7</span><span class="state">数据问题 · 整改中</span><div class="sp"></div>
+        <div class="steps"><div class="step on"><span class="d">1</span>处理中</div><div class="ln"></div><div class="step"><span class="d">2</span>待验证</div><div class="ln"></div><div class="step"><span class="d">3</span>处理完成</div></div>
+      </div>
+      <div class="cols">
+        <div class="c1">
+          <div class="fl">问题性质</div>
+          <div class="seg"><span>现场整改</span><span class="on blue">数据问题</span><span>模型问题</span></div>
+          <div class="fl mt">问题</div>
+          <div class="kv"><div class="k">节点路径</div><div class="v">华北医院 / 8号楼 / B2F / 放射科区域 / 专业设备用电 / 备用照明</div></div>
+          <div class="kv"><div class="k">问题类型</div><div class="v">备用/未启用设备出现异常负载</div></div>
+          <div class="kv"><div class="k">表计编号</div><div class="v">0231 · 门诊楼 2F 空调机房</div></div>
+          <div class="kv"><div class="k">节能潜力</div><div class="v"><b>2387.4</b> kWh/月</div></div>
+          <div class="fl mt">近 7 天日用量</div>
+          <div class="bars"><i class="g" style="height:62%"></i><i class="g" style="height:61%"></i><i class="g" style="height:62%"></i><i class="g" style="height:61%"></i><i class="g" style="height:62%"></i><i class="g" style="height:60%"></i><i class="g" style="height:61%"></i></div>
+          <div class="cap2"><span>每天 128.4 kWh，七天完全一致</span></div>
+        </div>
+
+        <div class="c2">
+          <div class="brief">
+            <div class="t"><span class="dot"></span>初判 · 基于 12-07 数据</div>
+            <div class="row"><b>可能原因：</b>表计计量卡死 / 设备绑定错误 / 回路归属错误</div>
+            <div class="acts"><span><i>01</i>七天日用量完全相同，通讯正常——大概率是计量卡死，不是离线</span><span><i>02</i>核对台账该表计是否被绑到这条回路</span></div>
+            <div class="cases">相似案例 2 条 ›</div>
+          </div>
+          <div class="scrollY">
+            <div class="chat">
+              <div class="msg human"><div class="av">严</div><div class="bd"><div class="who">现场 · 09:20</div><div class="tx">这个表读数一直没变，是不是坏了</div></div></div>
+              <div class="msg ai"><div class="av">AI</div><div class="bd"><div class="who">排查助手</div><div class="tx">通讯是正常的，每天都能采到数，但七天数值分毫不差——不是掉线，是表计计量卡死。这种情况需要走数据质量工具做表计校验。</div></div></div>
+              <div class="msg human"><div class="av">严</div><div class="bd"><div class="who">现场 · 09:24</div><div class="tx">那我提给数质处理</div></div></div>
+              <div class="msg ai"><div class="av">AI</div><div class="bd"><div class="who">排查助手</div><div class="tx">问题说明我起了一版，写的是计量卡死的证据。您可以直接提交。</div></div></div>
+            </div>
+          </div>
+          <div class="input"><div class="ph">补充你查到的情况…</div><div class="bar"><span>拍照</span><span>附件</span><div class="sp"></div><span class="send">发送</span></div></div>
+        </div>
+
+        <div class="c3">
+          <div class="fl">问题说明<span class="tag">AI 起草</span></div>
+          <div class="scrollY">
+            <div class="rec">表计 0231（门诊楼 2F 空调机房）近 7 天日用量均为 128.4 kWh，完全一致，通讯正常，判定为计量卡死。该回路报出的"备用照明异常负载"应为计量异常导致的误判，请数据质量工具做表计校验并修正历史读数。</div>
+
+            <div class="warn">
+              <div class="ic">!</div>
+              <div class="tx"><b>未配置外部数据质量工具</b>请由管理员注册数据质量工具适配器后再提交。</div>
+            </div>
+
+            <div class="fl mt">处理时间线</div>
+            <div class="tll"><span class="dot"></span><span>开始处理</span><span class="sp"></span><span>12-07 09:18</span></div>
+            <div class="tll"><span class="dot"></span><span>AI 起草说明</span><span class="sp"></span><span>12-07 09:25</span></div>
+          </div>
+          <div class="dft"><button class="btn ai">重新起草</button><div class="sp"></div><button class="btn ghost">保存</button><button class="btn dim">提交至数据质量工具</button></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- P-03 模型问题 -->
+  <div>
+    <div class="cap"><span class="n">P-03</span><span class="t">模型问题 · 先判真伪，再决定豁免</span></div>
+    <div class="slot"><div class="win">
+      <div class="topbar"><div class="logo"></div><div class="nm">智慧管理运营平台</div><div class="sp"></div><div class="pr">华北医院 · 杨宇</div></div>
+      <div class="wkbar"><span class="back">← 返回</span><span class="ttl">2AA21-2_备用(7号楼冷塔风扇)</span><span class="state">模型问题 · 整改中</span><div class="sp"></div>
+        <div class="steps"><div class="step on"><span class="d">1</span>处理中</div><div class="ln"></div><div class="step"><span class="d">2</span>待验证</div><div class="ln"></div><div class="step"><span class="d">3</span>处理完成</div></div>
+      </div>
+      <div class="cols">
+        <div class="c1">
+          <div class="fl">问题性质</div>
+          <div class="seg"><span>现场整改</span><span>数据问题</span><span class="on blue">模型问题</span></div>
+          <div class="fl mt">问题</div>
+          <div class="kv"><div class="k">节点路径</div><div class="v">华北医院 / 7号楼 / 冷塔 / 备用冷塔风扇</div></div>
+          <div class="kv"><div class="k">问题类型</div><div class="v">备用/未启用设备出现异常负载</div></div>
+          <div class="kv"><div class="k">问题范围</div><div class="v">单回路</div></div>
+          <div class="kv"><div class="k">扫描模型</div><div class="v">models/v1</div></div>
+          <div class="fl mt">24 小时负荷曲线 · 11-26</div>
+          <div class="bars"><i style="height:6%"></i><i style="height:5%"></i><i style="height:5%"></i><i style="height:6%"></i><i style="height:5%"></i><i style="height:6%"></i><i style="height:58%"></i><i style="height:72%"></i><i style="height:74%"></i><i style="height:73%"></i><i style="height:72%"></i><i style="height:74%"></i><i style="height:73%"></i><i style="height:75%"></i><i style="height:66%"></i><i style="height:50%"></i><i style="height:12%"></i><i style="height:9%"></i><i style="height:7%"></i><i style="height:6%"></i><i style="height:6%"></i><i style="height:5%"></i><i style="height:5%"></i><i style="height:5%"></i></div>
+          <div class="cap2"><span>白天有负荷、夜间为 0</span><span>符合"备用"特征</span></div>
+        </div>
+
+        <div class="c2">
+          <div class="brief" style="border-color:#E2E9F5;background:#F6F9FE">
+            <div class="t"><span class="dot" style="background:var(--blue)"></span>初判 · 基于 11-26 数据</div>
+            <div class="row"><b>倾向：这条不是误报，不建议豁免</b></div>
+            <div class="acts" style="font-size:11.5px">
+              <span>曲线白天有稳定负荷、夜间为 0，符合"备用冷塔风扇"在冷季间歇启用的特征</span>
+              <span>但模型按"备用=全天≈0"判定，规则本身没错——是这条回路在冷季会被启用</span>
+            </div>
+            <div class="cases">相似案例 4 条 · 其中 2 条选了扫描豁免 ›</div>
+          </div>
+          <div class="scrollY">
+            <div class="chat">
+              <div class="msg human"><div class="av">严</div><div class="bd"><div class="who">现场 · 13:20</div><div class="tx">这条是不是可以直接豁免</div></div></div>
+              <div class="msg ai"><div class="av">AI</div><div class="bd"><div class="who">排查助手</div><div class="tx">建议先别豁免。曲线显示白天确实在用，说明这条回路在冷季是启用的。豁免后它不再进入扫描，夏天真出问题时也发现不了。</div></div></div>
+              <div class="msg human"><div class="av">严</div><div class="bd"><div class="who">现场 · 13:24</div><div class="tx">那改用营业时间模型？</div></div></div>
+              <div class="msg ai"><div class="av">AI</div><div class="bd"><div class="who">排查助手</div><div class="tx">对，或者只对冷季设有效期。历史上有 2 条相似回路走了"改用其他模型"，之后没再被命中。</div></div></div>
+            </div>
+          </div>
+          <div class="input"><div class="ph">说点什么…</div><div class="bar"><span>拍照</span><div class="sp"></div><span class="send">发送</span></div></div>
+        </div>
+
+        <div class="c3">
+          <div class="scrollY">
+            <div class="fl">操作类型</div>
+            <div class="opt"><div class="on">改用其他模型</div><div>扫描豁免</div></div>
+            <div class="hint">选定后该点位立即应用对应特例，旧的「当前生效」行到期失效。选择「扫描豁免」提交后进入待验证，验证通过归为「无需关注」。</div>
+
+            <div class="fl mt">有效期（留空为永久）</div>
+            <div class="inp">2027/03/31</div>
+
+            <div class="fl mt">特例原因<span class="tag">AI 起草</span></div>
+            <div class="rec">该回路为备用冷塔风扇，冷季需间歇启用，白天有稳定负荷、夜间为 0，属正常用能形态。改用营业时间模型后，非工作时段的误报可消除，同时保留白天异常检测能力。</div>
+
+            <div class="fl mt">处理时间线</div>
+            <div class="tll"><span class="dot"></span><span>开始处理</span><span class="sp"></span><span>09-10 02:44</span></div>
+            <div class="tll warn"><span class="dot"></span><span>扫描自动重开</span><span class="sp"></span><span>11-26 13:14</span></div>
+          </div>
+          <div class="dft"><button class="btn ai">重新起草</button><div class="sp"></div><button class="btn">保存回路特例</button></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- P-04 待验证 -->
+  <div>
+    <div class="cap"><span class="n">P-04</span><span class="t">待验证 · 过程与结论并列</span></div>
+    <div class="slot"><div class="win">
+      <div class="topbar"><div class="logo"></div><div class="nm">智慧管理运营平台</div><div class="sp"></div><div class="pr">华北医院 · 杨宇</div></div>
+      <div class="wkbar"><span class="back">← 返回</span><span class="ttl">AKE-B2-Z2-3</span><span class="state">现场整改 · 待验证</span><div class="sp"></div>
+        <div class="steps"><div class="step dn"><span class="d">✓</span>处理中</div><div class="ln"></div><div class="step on"><span class="d">2</span>待验证</div><div class="ln"></div><div class="step"><span class="d">3</span>处理完成</div></div>
+      </div>
+      <div class="cols">
+        <div class="c1">
+          <div class="fl">问题</div>
+          <div class="kv"><div class="k">节点路径</div><div class="v">华北医院 / 8号楼 / B2F / 放射科区域 / 专业设备用电 / 备用照明</div></div>
+          <div class="kv"><div class="k">问题类型</div><div class="v">备用/未启用设备出现异常负载</div></div>
+          <div class="kv"><div class="k">节能潜力</div><div class="v"><b>2712.6</b> kWh/月</div></div>
+          <div class="fl mt">处理后曲线 · 12-06</div>
+          <div class="bars"><i class="b" style="height:9%"></i><i class="b" style="height:8%"></i><i class="b" style="height:7%"></i><i class="b" style="height:6%"></i><i class="b" style="height:6%"></i><i class="b" style="height:8%"></i><i class="b" style="height:48%"></i><i class="b" style="height:62%"></i><i class="b" style="height:66%"></i><i class="b" style="height:64%"></i><i class="b" style="height:62%"></i><i class="b" style="height:61%"></i><i class="b" style="height:63%"></i><i class="b" style="height:68%"></i><i class="b" style="height:58%"></i><i class="b" style="height:50%"></i><i class="b" style="height:44%"></i><i class="b" style="height:40%"></i><i class="b" style="height:10%"></i><i class="b" style="height:8%"></i><i class="b" style="height:7%"></i><i class="b" style="height:6%"></i><i class="b" style="height:6%"></i><i class="b" style="height:5%"></i></div>
+          <div class="cap2"><span>非工作时段 0.8 kWh</span><span style="color:var(--brand2);font-weight:600">较整改前 -77%</span></div>
+        </div>
+
+        <div class="c2">
+          <div class="fl">排查过程 · 4 条</div>
+          <div class="scrollY">
+            <div class="chat" style="margin-top:2px">
+              <div class="msg human"><div class="av">严</div><div class="bd"><div class="who">现场 · 12-05 16:12</div><div class="tx">到 B2F 配电间看了，柜子有电</div><div class="thumb">现场照片</div></div></div>
+              <div class="msg ai"><div class="av">AI</div><div class="bd"><div class="who">排查助手 · 16:12</div><div class="tx">照片里这个回路标着"备用照明"，但 22 点后仍有约 3.5 kWh 的负荷，和"备用"不符。</div></div></div>
+              <div class="msg human"><div class="av">严</div><div class="bd"><div class="who">现场 · 16:26</div><div class="tx">问了物业，说是保洁在用电充电</div></div></div>
+              <div class="msg ai"><div class="av">AI</div><div class="bd"><div class="who">排查助手 · 16:26</div><div class="tx">三个相似案例里有两个也是保洁取电导致的。</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="c3">
+          <div class="fl">整改过程记录 · 严鉥文 · 12-05 16:40</div>
+          <div class="scrollY">
+            <div class="rec">经现场核实，AKE-B2-Z2-3 为备用照明回路，夜间 22:00–06:00 存在持续用电（约 3.5 kWh）。
+
+经与物业确认，系保洁使用清洁设备充电所致。已通知保洁调整取电位置，并与班组长确认自 12-05 起执行，后续观察一周负荷曲线。</div>
+            <div class="fl mt">验证备注</div>
+            <div class="ta">记录验证依据、曲线变化或未通过原因</div>
+            <div class="arch">
+              <div class="t"><span class="dot"></span>通过后归档为案例</div>
+              <div class="tags"><span class="tg">性质 <b>现场整改</b></span><span class="tg">根因 <b>保洁取电</b></span><span class="tg">结果 <b>已解决</b></span></div>
+              <div class="ed">标签可修改 ›</div>
+            </div>
+          </div>
+          <div class="dft"><button class="btn back2">未通过，退回</button><div class="sp"></div><button class="btn">通过并闭环</button></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+
+</body>
+</html>

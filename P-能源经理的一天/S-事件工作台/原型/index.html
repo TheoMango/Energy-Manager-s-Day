@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>能源经理的一天 · 今日工作</title>
+<style>
+:root{
+  --bg:#F4F4F1;
+  --surface:#FFFFFF;
+  --surface2:#FAFAF7;
+  --rail:#16181A;
+  --ink:#17191B;
+  --ink2:#4A5055;
+  --ink3:#858C92;
+  --line:#E0E1DB;
+  --line2:#EDEEE9;
+  --go:#1B5E45;
+  --go2:#154A37;
+  --urgent:#B4471E;
+  --urgentBg:#FBEFE9;
+  --warn:#8A6516;
+  --warnBg:#F8F2E2;
+  --ok:#2F6B4E;
+  --okBg:#EAF2ED;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --serif:var(--sans);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.55;
+  background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+.app{display:flex;height:100vh;min-width:1200px;overflow:hidden}
+
+/* ── 主导航 ─────────────────────────────── */
+.rail{
+  width:164px;flex:0 0 164px;background:var(--rail);color:#9BA1A6;
+  display:flex;flex-direction:column;position:relative;z-index:5;
+}
+.logo{
+  height:56px;flex:0 0 56px;display:flex;align-items:center;gap:9px;
+  padding:0 16px;border-bottom:1px solid rgba(255,255,255,.07);font-size:0;
+}
+.logo::before{
+  content:"能";width:24px;height:24px;border-radius:3px;background:#F2F2EE;color:#16181A;
+  font-size:13px;font-weight:600;display:grid;place-items:center;
+}
+.logo::after{content:"能源经理的一天";font-size:13px;font-weight:600;color:#F2F2EE;white-space:nowrap;letter-spacing:.02em}
+.logo i{display:none}
+.rail-nav{display:flex;flex-direction:column;margin-top:12px;width:100%;padding:0 8px}
+.rail-btn{
+  width:100%;padding:8px 10px;border:0;border-radius:3px;background:transparent;
+  color:#9BA1A6;font-size:12.5px;cursor:pointer;text-align:left;
+  display:flex;align-items:center;gap:9px;position:relative;transition:background .15s,color .15s;
+}
+.rail-btn svg{width:15px;height:15px;flex:0 0 15px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.rail-btn:hover{background:rgba(255,255,255,.05);color:#DDE0DC}
+.rail-btn.active{background:rgba(255,255,255,.07);color:#FFFFFF;font-weight:500}
+.rail-btn.active::before{
+  content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:2px;background:#E7E4DC;
+}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;width:100%;padding:8px 8px 14px}
+.rail-avatar{
+  width:26px;height:26px;border-radius:3px;display:grid;place-items:center;
+  background:#F2F2EE;color:#16181A;font-size:11.5px;font-weight:600;margin:12px 10px 0;
+}
+
+/* ── 顶栏 ───────────────────────────────── */
+.shell{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{
+  height:56px;flex:0 0 56px;display:flex;align-items:center;gap:18px;
+  padding:0 24px;border-bottom:1px solid var(--line);background:var(--surface);z-index:4;
+}
+.project-wrap{position:relative;display:flex;align-items:center;gap:8px}
+.project-label{font-size:11px;color:var(--ink3);letter-spacing:.03em}
+.project-btn{
+  display:flex;align-items:center;gap:6px;border:1px solid transparent;
+  background:transparent;border-radius:3px;padding:0 6px;height:28px;
+  font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;transition:.15s;
+}
+.project-btn:hover{border-color:var(--line);background:var(--surface2)}
+.project-btn .chev{color:var(--ink3);margin-top:1px}
+.project-menu{
+  position:absolute;top:36px;left:0;width:200px;background:var(--surface);
+  border:1px solid var(--line);border-radius:4px;box-shadow:0 12px 28px -14px rgba(20,24,22,.35);
+  padding:4px;display:none;z-index:20;
+}
+.project-menu.open{display:block}
+.project-menu button{
+  width:100%;display:flex;justify-content:space-between;align-items:center;
+  border:0;background:none;border-radius:3px;padding:8px 9px;font-size:12.5px;
+  color:var(--ink2);cursor:pointer;
+}
+.project-menu button:hover{background:var(--surface2)}
+.project-menu button.on{background:#EEF1EC;color:var(--go);font-weight:500}
+.project-menu button span{font-size:11px;color:var(--ink3);font-weight:400}
+.top-crumb{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink3)}
+.top-crumb .sep{color:#C9CCC6}
+.top-crumb b{color:var(--ink);font-weight:600}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.date-text{font-size:11.5px;color:var(--ink3);display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.date-text .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);display:block}
+.icon-btn{
+  width:28px;height:28px;border-radius:3px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink2);font-size:12px;cursor:pointer;
+  display:grid;place-items:center;transition:.15s;
+}
+.icon-btn:hover{border-color:var(--ink3);color:var(--ink)}
+.user{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid var(--line)}
+.u-avatar{width:26px;height:26px;border-radius:3px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:600}
+.u-meta b{display:block;font-size:12px;font-weight:600;line-height:1.3}
+.u-meta small{display:block;font-size:10.5px;color:var(--ink3);margin-top:1px}
+.back{border:0;background:none;font-size:12px;color:var(--ink2);cursor:pointer;padding:3px 0;white-space:nowrap;transition:.15s}
+.back:hover{color:var(--go)}
+.case-crumb{display:flex;align-items:center;gap:10px;min-width:0}
+.case-crumb b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.top-prog{font-family:var(--mono);font-size:10.5px;color:var(--ink2);white-space:nowrap;padding:2px 7px;border:1px solid var(--line);border-radius:3px;background:var(--surface2);font-variant-numeric:tabular-nums}
+.shared{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3);padding:0 8px;height:24px;border:1px solid var(--line);border-radius:3px;background:var(--surface2);white-space:nowrap}
+.shared .avs{display:flex}
+.shared .av{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font-size:7px;font-weight:600;border:1.5px solid var(--surface2);margin-left:-3px}
+.shared .av:first-child{margin-left:0}
+.shared .av.ai{background:var(--go);color:#fff;font-size:5px}
+.shared .av.y{background:#E7EFE9;color:var(--go)}
+.shared .av.z{background:#EDF0E6;color:#4C6B3E}
+
+/* ── 通用 ───────────────────────────────── */
+.view{flex:1;min-height:0}
+.type-chip{font-family:var(--mono);font-size:10px;line-height:17px;padding:0 6px;border-radius:3px;
+  border:1px solid var(--line);background:transparent;color:var(--ink3);white-space:nowrap;letter-spacing:.02em}
+.level{font-family:var(--mono);font-size:11px;line-height:17px;padding:0 6px;border-radius:3px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.level.hi,.level.high{background:var(--urgentBg);color:var(--urgent)}
+.level.lo,.level.mid{background:var(--warnBg);color:var(--warn)}
+.level.low{background:#F1F2EE;color:var(--ink3)}
+.level.level-none{background:transparent;color:#B9BDB7;padding-left:0;font-weight:400}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:20px;white-space:nowrap}
+.status::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
+.st-todo,.st-pending{color:var(--urgent)}
+.st-doing,.st-verifying{color:var(--warn)}
+.st-done,.st-confirmed{color:var(--ok)}
+.st-excluded{color:var(--ink3)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--ink3);font-size:12px}
+
+/* ── 首页 ───────────────────────────────── */
+.home{display:block;overflow-y:auto;padding:20px 24px 40px;background:var(--bg)}
+.home-inner{max-width:1720px;margin:0 auto}
+.home-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:14px}
+.eyebrow{display:none}
+.home-head h1{font-size:19px;font-weight:600;letter-spacing:0;margin:0 0 3px;line-height:1.3}
+.home-sub{font-size:12px;color:var(--ink3)}
+.home-actions{display:flex;align-items:center;gap:10px;padding-top:2px;flex-shrink:0}
+.btn-line{
+  border:1px solid var(--line);background:var(--surface);border-radius:3px;height:28px;
+  padding:0 12px;font-size:12px;color:var(--ink2);cursor:pointer;transition:.15s;
+}
+.btn-line:hover{color:var(--ink);border-color:var(--ink3)}
+
+/* 今日负荷条：四段数字 + 一条分布条，替代四张卡片 */
+.stats{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px}
+.stat{flex:1 1 0;min-width:0;padding:12px 18px 13px;border-right:1px solid var(--line2);position:relative}
+.stat:nth-of-type(4){border-right:0}
+.stat .k{font-size:11.5px;color:var(--ink3);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.stat .k::before{content:"";width:5px;height:5px;border-radius:50%;background:#C9CCC6;flex:0 0 5px}
+.stat.todo .k::before{background:var(--urgent)}
+.stat.mid .k::before{background:#C79A42}
+.stat.done .k::before{background:var(--ok)}
+.stat .v{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:3px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat .v small{font-family:var(--mono);font-size:11px;color:var(--ink3);font-weight:400;letter-spacing:0;margin-left:5px}
+.stat .d{font-size:11px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.accent{background:var(--surface2)}
+.stat.accent .v{color:var(--ink)}
+.meter{flex:0 0 100%;display:flex;height:4px;background:var(--line2)}
+.meter .seg{display:block;height:100%;transition:width .45s ease}
+.meter .seg.todo{background:var(--urgent)}
+.meter .seg.mid{background:#C79A42}
+.meter .seg.done{background:var(--ok)}
+
+.home-body{margin-top:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.list-panel{overflow:hidden}
+.list-head{padding:0 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);min-height:48px}
+.list-title{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.list-title span{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-left:6px;font-weight:400;font-variant-numeric:tabular-nums}
+.filters{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.filters select{
+  height:28px;border:1px solid var(--line);border-radius:3px;background-color:var(--surface);
+  font-size:11.5px;color:var(--ink2);padding:0 24px 0 9px;outline:0;cursor:pointer;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' fill='none' stroke='%23858C92' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;transition:.15s;
+}
+.filters select:hover{border-color:#C3C7C0}
+.filters select:focus{border-color:var(--ink3);box-shadow:none}
+.filters select:disabled{opacity:.55;cursor:not-allowed;background-color:var(--surface2);color:var(--ink3)}
+
+.task-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.task-table th{
+  text-align:left;font-size:11px;letter-spacing:.02em;font-weight:500;color:var(--ink3);
+  padding:8px 16px;background:var(--surface2);border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.task-table td{padding:9px 16px;border-bottom:1px solid var(--line2);vertical-align:middle;font-size:12.5px;height:50px}
+.task-table tbody tr.task-row{cursor:pointer;transition:background .12s}
+.task-table tbody tr.task-row:hover{background:#F7F8F4}
+.task-table tbody tr:last-child td{border-bottom:0}
+.task-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;line-height:1.35;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-name .type-chip{flex:0 0 auto}
+.t-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.task-sub{font-size:11.5px;color:var(--ink3);margin-top:1px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.key-sub{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:2px}
+.task-table td.mono{font-family:var(--mono);font-size:11.5px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.agg-chip{display:inline-block;font-size:11.5px;line-height:19px;padding:0 7px;border-radius:3px;background:#EEF1EC;color:var(--go);white-space:nowrap}
+.biz-chip{font-size:11px;line-height:18px;padding:0 6px;border-radius:3px;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);white-space:nowrap}
+.prog{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.prog em{display:block;width:40px;height:3px;border-radius:1px;background:var(--line2);overflow:hidden;font-style:normal}
+.prog em i{display:block;height:100%;background:var(--ok)}
+.go{font-size:12px;font-weight:500;color:var(--ink2);white-space:nowrap;text-align:right}
+.go:hover{color:var(--go)}
+.task-table tbody tr:hover .go{color:var(--go)}
+
+.transferred{font-size:10.5px;line-height:17px;padding:0 6px;border-radius:3px;background:var(--warnBg);color:var(--warn);white-space:nowrap}
+.empty{padding:56px 16px!important;text-align:center;color:var(--ink3);font-size:12px}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.pager-btns{display:flex;align-items:center;gap:6px}
+.pager button{border:1px solid var(--line);background:var(--surface);border-radius:3px;font-size:11.5px;color:var(--ink2);height:26px;padding:0 10px;cursor:pointer;transition:.15s}
+.pager button:disabled{opacity:.4;cursor:not-allowed}
+.pager button:hover:not(:disabled){color:var(--ink);border-color:var(--ink3)}
+.pager .pager-num{font-family:var(--mono);font-size:11px;color:var(--ink2);padding:0 2px}
+
+/* ── 排查页三栏 ─────────────────────────── */
+.case{display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.case-grid{flex:1;display:grid;grid-template-columns:clamp(300px,23vw,360px) minmax(0,1fr) clamp(340px,26vw,400px);overflow:hidden}
+.col-event{display:flex;flex-direction:column;overflow-y:auto;padding:16px;background:var(--surface);border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#CFD2CB transparent}
+.col-chat{display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.col-structured{display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border-left:1px solid var(--line)}
+.col-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.col-title{font-size:12px;font-weight:600;color:var(--ink2)}
+.col-structured .col-head{padding:14px 16px 10px;margin-bottom:0;border-bottom:1px solid var(--line)}
+.struct-body{flex:1;overflow-y:auto;padding:16px 16px 24px;scrollbar-width:thin;scrollbar-color:#CFD2CB transparent}
+
+.event-switch{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.event-switch button{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  border:1px solid var(--line);border-radius:3px;background:var(--surface);
+  padding:8px 10px;font-size:12.5px;cursor:pointer;color:var(--ink2);transition:.15s;
+}
+.event-switch button:hover{border-color:#C3C7C0}
+.event-switch button.on{border-color:var(--ink);background:#F3F5F1;color:var(--ink);font-weight:500}
+.event-switch .ev-name{display:flex;align-items:center;gap:7px;min-width:0}
+.event-switch .ev-name b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.event-switch .ev-state{font-size:10.5px;line-height:16px;padding:0;font-weight:500;flex:0 0 auto}
+.event-switch .ev-state::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:1px}
+.event-switch .ev-dev{font-family:var(--mono);font-size:11px;color:var(--urgent);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.ai-unseen{font-size:9.5px;line-height:16px;padding:0 5px;border-radius:3px;background:#EEF1EC;color:var(--go);font-weight:500;flex:0 0 auto;white-space:nowrap}
+.circuit{font-size:15px;font-weight:600;line-height:1.45}
+.path{font-size:11.5px;color:var(--ink3);line-height:1.6;margin-top:3px}
+.event-desc{font-size:12.5px;color:var(--ink2);line-height:1.7;margin:8px 0}
+.event-meta{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.meta-item{display:flex;align-items:center;gap:5px}
+.meta-k{font-size:10.5px;color:var(--ink3)}
+.ai-brief{margin-top:12px;padding:9px 11px;border:1px solid var(--line);border-left:2px solid var(--go);border-radius:3px;background:var(--surface2)}
+.ai-brief .k{font-size:10.5px;color:var(--go);font-weight:500}
+.ai-brief p{margin:3px 0 0;font-size:12px;line-height:1.65;color:var(--ink2)}
+.ai-brief .cites{font-size:10.5px;color:var(--ink3);margin-top:4px}
+.dev-box{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:3px;background:var(--surface2)}
+.dev-box .k{font-size:10.5px;color:var(--ink3)}
+.dev-box .v{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--ink);margin-top:3px;line-height:1.2;font-variant-numeric:tabular-nums}
+.dev-box .v small{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--ink3);margin-left:3px}
+.dev-box .d{font-size:11px;color:var(--ink3);margin-top:2px}
+.facts{margin-top:14px;border-top:1px solid var(--line)}
+.fact{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:12px}
+.fact:last-child{border-bottom:0}
+.fact .k{color:var(--ink3);flex:0 0 auto;display:flex;align-items:center;gap:4px}
+.fact-hint{color:var(--ink3);opacity:.7;cursor:help;font-size:10px}
+.fact .v{color:var(--ink);text-align:right;font-family:var(--mono);font-size:11px;min-width:0;font-variant-numeric:tabular-nums}
+
+/* 图表 */
+.chart-card{margin-top:12px;border:1px solid var(--line);border-radius:3px;background:var(--surface);padding:12px}
+.chart-title{font-size:12px;font-weight:600}
+.chart-note{font-size:11px;line-height:1.6;color:var(--ink3);margin:6px 0 0}
+.chart-card .mini{margin-top:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:3px;font-size:11px;height:28px;padding:0 12px;cursor:pointer}
+.chart-card .mini:hover{border-color:var(--ink3);color:var(--ink)}
+.chart-legend{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 2px;font-size:10px;color:var(--ink3)}
+.chart-legend span{display:flex;align-items:center;gap:5px}
+.chart-legend i{width:8px;height:8px;border-radius:1px;display:inline-block}
+.lg-blue{background:#5E8F74}.lg-orange{background:#C79A42}.lg-red{background:#C0603F}
+.lg-line{width:11px!important;height:0!important;border-top:2px solid var(--ink);border-radius:0!important}
+.chart-card svg{display:block;width:100%;height:auto;overflow:visible;shape-rendering:crispEdges}
+.chart-card .ax{font-family:var(--mono);font-size:9px;fill:var(--ink3)}
+
+/* 会话 */
+.chat-head{padding:14px 20px 12px;border-bottom:1px solid var(--line);background:var(--surface);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.chat-head-main{min-width:0}
+.chat-title{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.shared-chip{font-size:10px;line-height:16px;padding:0 6px;border-radius:3px;background:#EEF1EC;color:var(--go);font-weight:500;white-space:nowrap}
+.chat-sub{font-size:11px;color:var(--ink3);margin-top:3px}
+.chat-create-wrap{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.chat-create-hint{font-size:10.5px;color:var(--ink3);white-space:nowrap}
+.chat-create{flex-shrink:0;padding:3px 9px;font-size:11px}
+.chat-list{flex:1;overflow-y:auto;padding:16px 20px;scrollbar-width:thin;scrollbar-color:#CFD2CB transparent}
+.msg{display:flex;gap:9px;margin-bottom:16px;align-items:flex-start}
+.msg.system{justify-content:center;margin:4px 0 18px}
+.msg.system>span{font-size:10.5px;color:var(--ink3);background:var(--surface);border:1px solid var(--line);padding:3px 10px;border-radius:3px;text-align:center;line-height:1.6;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.msg.system .ev-tag{font-size:9.5px}
+.ev-tag{font-family:var(--mono);font-size:10px;line-height:17px;padding:0 5px;border:1px solid var(--line);border-radius:3px;color:var(--ink2);background:var(--surface2);white-space:nowrap;vertical-align:1px}
+.ev-tag.clickable{cursor:pointer;transition:.12s}
+.ev-tag.clickable:hover{border-color:var(--ink3);color:var(--ink)}
+.ev-tag.all{background:#EEF1EC;border-color:#D8E3D8;color:var(--go)}
+.target-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.target-k{font-size:11px;color:var(--ink3);white-space:nowrap}
+.target-select{
+  height:26px;border:1px solid var(--line);border-radius:3px;background-color:var(--surface);
+  font-family:inherit;font-size:11.5px;color:var(--ink);padding:0 24px 0 8px;outline:0;cursor:pointer;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' fill='none' stroke='%23858C92' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;transition:.15s;max-width:270px;
+}
+.target-select:hover{border-color:#C3C7C0}
+.target-select:focus{border-color:var(--ink3)}
+.target-hint{font-size:10.5px;color:var(--ink3);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:26px;height:26px;border-radius:50%;flex:0 0 26px;display:grid;place-items:center;font-size:11px;font-weight:600}
+.avatar.ai{background:var(--go);color:#fff;font-size:8px}
+.avatar.y{background:#E7EFE9;color:var(--go)}
+.avatar.z{background:#EDF0E6;color:#4C6B3E}
+.bubble{min-width:0;flex:1;background:var(--surface);border:1px solid var(--line);border-radius:3px 8px 8px 8px;padding:10px 12px}
+.msg.ai .bubble{border-left:2px solid var(--go);border-radius:3px 8px 8px 3px}
+.msg-meta{display:flex;align-items:baseline;gap:8px;font-size:10.5px;color:var(--ink3);margin-bottom:4px}
+.msg-meta b{font-size:12px;color:var(--ink);font-weight:600}
+.bubble p{margin:0;font-size:12.5px;line-height:1.7;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+.msg.ai .bubble p{color:var(--ink)}
+.ai-fill{margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);font-size:10.5px;line-height:1.6;color:var(--go)}
+.attach-seen{margin-top:5px;font-size:10.5px;line-height:1.55;color:var(--ink3)}
+.attach-seen.uncertain{color:var(--warn)}
+.attach{display:flex;align-items:center;gap:8px;margin-top:8px;padding:7px 9px;border:1px dashed #C9CDC5;border-radius:3px;font-size:11.5px;color:var(--ink2);background:var(--surface2)}
+.attach span{margin-left:auto;font-size:10px;color:var(--ink3)}
+.dots{display:flex;gap:4px;padding:4px 0}
+.dots i{width:4px;height:4px;border-radius:50%;background:var(--ink3);animation:bounce 1.1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.chat-input{border-top:1px solid var(--line);padding:12px 20px;background:var(--surface)}
+.composer{display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line);border-radius:3px;background:var(--surface);padding:4px 4px 4px 8px;transition:.15s}
+.composer:focus-within{border-color:var(--ink3)}
+.composer textarea{flex:1;border:0;outline:0;resize:none;height:38px;font-family:inherit;font-size:12.5px;line-height:1.6;color:var(--ink);background:transparent;padding:6px 2px}
+.composer textarea::placeholder{color:#A8ADA7}
+.send{width:30px;height:30px;border-radius:3px;border:0;background:var(--ink);color:#fff;font-size:12px;cursor:pointer;flex:0 0 30px;transition:.15s}
+.send:hover{background:#000}
+.attach-btn{width:30px;height:30px;border-radius:3px;border:1px solid var(--line);background:var(--surface);color:var(--ink3);font-size:14px;display:grid;place-items:center;cursor:pointer;flex:0 0 30px;transition:.15s}
+.attach-btn:hover{color:var(--ink);border-color:var(--ink3)}
+.attach-btn input{display:none}
+.attach-img{display:block;max-width:100%;max-height:180px;border-radius:3px;margin-top:8px;object-fit:cover;border:1px solid var(--line2)}
+.readonly-note{font-size:11.5px;color:var(--ink3);text-align:center;padding:10px}
+
+/* 反馈结论 */
+.form-sec{margin-bottom:20px}
+.form-sec:last-child{margin-bottom:0}
+.dest{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
+.dest label{border:1px solid var(--line);border-radius:3px;padding:9px 8px;cursor:pointer;display:flex;flex-direction:column;gap:2px;background:var(--surface);transition:.15s}
+.dest label:hover{border-color:#C3C7C0}
+.dest label.on{border-color:var(--ink);background:#F3F5F1}
+.dest .radio{width:12px;height:12px;border-radius:50%;border:1px solid #C3C7C0;margin-bottom:4px;position:relative;flex:0 0 12px}
+.dest label.on .radio{border-color:var(--ink)}
+.dest label.on .radio::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--ink)}
+.dest b{font-size:12px;font-weight:600;white-space:nowrap}
+.dest small{font-size:9.5px;color:var(--ink3);line-height:1.45}
+.field{margin-top:13px}
+.field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:6px}
+.field label b{color:var(--urgent);font-weight:400}
+.field .dest label{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:0}
+.field .dest b{color:var(--ink);font-weight:600}
+.field select,.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:3px;background:var(--surface);font-family:inherit;font-size:12.5px;color:var(--ink);padding:0 9px;outline:0;transition:.15s}
+.field select{height:32px;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' fill='none' stroke='%23858C92' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;padding-right:24px;
+}
+.field textarea{resize:vertical;min-height:96px;line-height:1.7;padding:7px 9px}
+.field input{height:32px}
+.field select:focus,.field input:focus,.field textarea:focus{border-color:var(--ink3)}
+.field select:disabled,.field input:disabled,.field textarea:disabled{color:var(--ink3);background:#F5F6F2}
+.upload{display:flex;align-items:center;gap:10px;border:1px dashed #C9CDC5;border-radius:3px;padding:10px;cursor:pointer;background:var(--surface2);transition:.15s}
+.upload:hover{border-color:var(--ink3);background:var(--surface)}
+.field label.upload{display:flex;align-items:center;gap:10px;margin-bottom:0;font-size:12px}
+.upload input{display:none}
+.upload .up-ico{width:24px;height:24px;border-radius:3px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--ink3);flex:0 0 24px}
+.field label.upload b{display:block;font-size:12px;font-weight:600;color:var(--ink)}
+.upload em{display:block;font-style:normal;font-size:10.5px;color:var(--ink3);margin-top:1px}
+.files{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.file{font-size:10.5px;line-height:21px;padding:0 7px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink2)}
+.file i{font-style:normal;margin-left:6px;color:var(--ink3);cursor:pointer}
+.file .ftype{font-style:normal;margin-right:6px;padding:0 4px;border:1px solid var(--line2);border-radius:2px;font-size:9.5px;color:var(--ink3);background:var(--surface2)}
+.file .dl{color:var(--go)}
+.file .dl:hover{text-decoration:underline}
+.struct-actions{display:flex;gap:8px;margin-top:18px}
+.struct-actions .btn{flex:1;border-radius:3px;height:36px;padding:0 8px;font-size:12.5px;font-weight:500;cursor:pointer;transition:.15s}
+.archived-note{flex:1;text-align:center;font-size:12px;color:var(--ink3);padding:9px 0;border:1px dashed var(--line);border-radius:3px}
+.btn.primary{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.btn.primary:hover{background:#000;border-color:#000}
+.btn.ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+.ai-tag{font-size:9.5px;line-height:16px;color:var(--go);background:#EEF1EC;padding:0 5px;border-radius:3px;font-weight:500;white-space:nowrap}
+.readonly-banner{font-size:11.5px;color:var(--go);background:#EEF1EC;border:1px solid #D8E3D8;border-radius:3px;padding:8px 11px;margin-bottom:12px;line-height:1.6}
+
+/* ── 遮罩 / 提示 ────────────────────────── */
+.toast{
+  position:fixed;left:50%;bottom:88px;transform:translate(-50%,8px);z-index:50;
+  background:var(--rail);color:#F2F2EE;font-size:12px;
+  padding:9px 16px;border-radius:3px;
+  opacity:0;pointer-events:none;transition:.2s cubic-bezier(.2,.7,.3,1);
+  box-shadow:0 16px 32px -18px rgba(20,23,19,.7);white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 提交二次确认：所有 submit 共用一个确认框，不按业务定制 */
+.confirm-mask{
+  position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  background:rgba(20,23,19,.32);
+  opacity:0;pointer-events:none;transition:.16s;
+}
+.confirm-mask.show{opacity:1;pointer-events:auto}
+.confirm-card{
+  width:360px;background:var(--surface);border:1px solid var(--line);border-radius:4px;
+  padding:20px 20px 16px;box-shadow:0 28px 60px -30px rgba(20,23,19,.5);
+  transform:translateY(6px);transition:.16s;
+}
+.confirm-mask.show .confirm-card{transform:none}
+.confirm-kicker{font-size:10px;color:var(--ink3)}
+.confirm-card h3{font-size:15px;font-weight:600;margin:6px 0 6px;color:var(--ink)}
+.confirm-card p{font-size:12px;line-height:1.7;color:var(--ink2);margin:0}
+.confirm-list{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:3px;background:var(--surface2);font-size:11px;line-height:1.8;color:var(--ink2);max-height:150px;overflow:auto}
+.confirm-list .mono{font-family:var(--mono);font-size:10.5px}
+.confirm-actions{display:flex;gap:8px;margin-top:16px}
+.confirm-actions .btn{flex:1;height:34px;border-radius:3px;font-size:12.5px}
+
+
+/* ── 任务内事件列表（左栏） ─────────────── */
+.col-event{padding:0;overflow:hidden}
+.ev-pane{display:flex;flex-direction:column;height:100%;min-height:0}
+.ev-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px}
+.ev-head .col-title{margin:0}
+.ev-count{font-family:var(--mono);font-size:10.5px;color:var(--ink3);font-weight:400;margin-left:5px}
+.ev-sort{font-size:10.5px;color:var(--ink3)}
+.ev-search-wrap{padding:0 14px 10px}
+.ev-search{width:100%;height:30px;border:1px solid var(--line);border-radius:3px;background:var(--surface);font-family:inherit;font-size:12px;color:var(--ink);padding:0 9px;outline:0}
+.ev-search:focus{border-color:var(--ink3)}
+.ev-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:10px}
+.ev-stats div{padding:8px 10px 9px 14px;border-right:1px solid var(--line2)}
+.ev-stats div:last-child{border-right:0}
+.ev-stats span{display:block;font-size:10px;color:var(--ink3)}
+.ev-stats b{display:block;font-family:var(--mono);font-size:17px;font-weight:600;color:var(--ink);line-height:1.25;font-variant-numeric:tabular-nums}
+.ev-filters{display:flex;flex-wrap:wrap;gap:4px;padding:0 14px 10px}
+.ev-chip{height:24px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink2);font-size:11px;padding:0 6px;cursor:pointer;white-space:nowrap}
+.ev-chip:hover{border-color:var(--ink3)}
+.ev-chip.on{background:#EEF1EC;border-color:#CFDCCF;color:var(--go);font-weight:500}
+.ev-list{flex:1;overflow-y:auto;padding:0 8px 14px;scrollbar-width:thin;scrollbar-color:#CFD2CB transparent}
+.ev-row{border:1px solid transparent;border-bottom-color:var(--line2);border-radius:3px;padding:9px 8px 8px;cursor:pointer;transition:.12s}
+.ev-row:hover{background:var(--surface2)}
+.ev-row.on{border-color:var(--line);background:#F3F5F1}
+.ev-row-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ev-row-top b{font-size:12.5px;font-weight:600;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-row-top b small{font-family:var(--mono);font-size:10px;font-weight:400;color:var(--ink3);margin-left:2px}
+.ev-state-tag{font-size:10px;line-height:16px;padding:0 5px;border-radius:3px;white-space:nowrap;flex:0 0 auto;font-weight:500}
+.ev-state-tag.st-complete{background:var(--okBg);color:var(--ok)}
+.ev-state-tag.st-manual{background:var(--warnBg);color:var(--warn)}
+.ev-state-tag.st-done{background:#F1F2EE;color:var(--ink3)}
+.ev-row-meta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;color:var(--ink2);min-width:0}
+.ev-row-meta .mono{flex:0 0 auto;font-size:10.5px}
+.ev-row-reason{color:var(--ink3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-row-foot{display:flex;align-items:center;justify-content:space-between;margin-top:5px}
+.ev-detail-btn{border:0;background:none;padding:0;font-size:10.5px;color:var(--ink3);cursor:pointer}
+.ev-detail-btn:hover{color:var(--go)}
+.ev-empty{padding:34px 10px;text-align:center;font-size:11.5px;color:var(--ink3)}
+
+/* ── 反馈处理工作区（右栏） ─────────────── */
+.col-structured .ws-head{padding:13px 16px 11px;align-items:flex-start}
+.ws-title{font-size:14px;font-weight:600;color:var(--ink);line-height:1.35}
+.ws-sub{font-size:10.5px;color:var(--ink3);margin-top:2px}
+.ws-detail-btn{height:26px;font-size:11px;padding:0 9px;white-space:nowrap}
+.ws-body{flex:1;overflow-y:auto;padding:12px 16px 18px;scrollbar-width:thin;scrollbar-color:#CFD2CB transparent}
+.ws-progress{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:14px 14px 12px;margin-bottom:14px}
+.ws-progress-k{font-size:11px;color:var(--ink3);margin-bottom:4px}
+.ws-progress-main{display:flex;align-items:baseline;gap:5px;margin-bottom:10px}
+.ws-progress-main b{font-family:var(--mono);font-size:25px;font-weight:600;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.ws-progress-main .total{font-family:var(--mono);font-size:25px;font-weight:500;color:var(--ink3);line-height:1.1}
+.ws-progress-main .unit{font-size:11.5px;color:var(--ink3);margin-left:3px}
+.ws-bar{height:6px;border-radius:3px;background:#EAECE8;overflow:hidden;margin-bottom:12px}
+.ws-bar i{display:block;height:100%;background:var(--go);border-radius:3px;transition:width .2s}
+.ws-progress-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ws-progress-grid b{display:block;font-family:var(--mono);font-size:19px;font-weight:600;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
+.ws-progress-grid span{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
+.ws-list-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.ws-list-title{font-size:12.5px;font-weight:600;color:var(--ink)}
+.ws-list-title span{font-family:var(--mono);font-size:10.5px;color:var(--ink3);font-weight:400;margin-left:4px}
+.ws-list-note{font-size:10.5px;color:var(--ink3)}
+.ws-filters{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.ws-tabs{display:flex;gap:5px}
+.ws-chip{height:26px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink2);font-size:11px;padding:0 8px;cursor:pointer;white-space:nowrap}
+.ws-chip:hover{border-color:var(--ink3)}
+.ws-chip.on{background:#EEF1EC;border-color:#CFDCCF;color:var(--go);font-weight:500}
+.ws-all{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.ws-all.disabled{color:var(--ink3);opacity:.6;cursor:not-allowed}
+.ws-all input{accent-color:var(--go)}
+.ws-list{display:flex;flex-direction:column;gap:6px}
+.ws-row{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:10px 10px 10px 11px;transition:.12s}
+.ws-row.on{border-color:#CFDCCF;background:#FAFCFA}
+.ws-row.manual{background:var(--surface2)}
+.ws-check{display:flex;align-items:center;padding-top:2px;cursor:pointer}
+.ws-check input{width:14px;height:14px;accent-color:var(--go);cursor:pointer;margin:0}
+.ws-check input:disabled{cursor:not-allowed}
+.ws-row-main{flex:1;min-width:0}
+.ws-row-title{font-size:12.5px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-row-title b{font-weight:600}
+.ws-eid{font-family:var(--mono);font-size:10.5px;color:var(--ink3);font-weight:400;margin-left:3px}
+.ws-row-meta{font-size:10.5px;color:var(--ink3);line-height:1.55;margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ws-view-btn{flex:0 0 auto;height:26px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink2);font-size:11px;padding:0 9px;cursor:pointer}
+.ws-view-btn:hover{border-color:var(--ink3);color:var(--ink)}
+.ws-empty{border:1px dashed var(--line);border-radius:4px;padding:28px 10px;text-align:center;font-size:11.5px;color:var(--ink3);background:var(--surface2)}
+.ws-foot{border-top:1px solid var(--line);background:var(--surface);padding:10px 16px 12px;flex:0 0 auto}
+.ws-foot-note{font-size:10.5px;line-height:1.55;color:var(--ink3);margin-bottom:8px}
+.ws-foot-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ws-selected{font-size:11.5px;color:var(--ink2)}
+.ws-selected b{font-family:var(--mono);color:var(--ink)}
+.ws-foot-actions .btn{height:32px;padding:0 16px;border-radius:3px;font-size:12px}
+.ws-foot-actions .btn:disabled{opacity:.45;cursor:not-allowed}
+.ws-single-head{align-items:center;padding:12px 16px 11px}
+.ws-single-left{display:flex;align-items:center;gap:8px;min-width:0}
+.ws-back{border:0;background:none;padding:0;font-size:11px;color:var(--go);cursor:pointer;white-space:nowrap}
+.ws-back:hover{text-decoration:underline}
+.ws-single-ev{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 11px;margin-bottom:12px;border-bottom:1px solid var(--line2)}
+.ws-single-ev b{font-size:14px;font-weight:600;color:var(--ink)}
+.st-complete{color:var(--ok)}
+.st-manual{color:var(--warn)}
+
+/* ── 事件引用 ───────────────────────────── */
+.chat-input{position:relative}
+.mention-wrap{position:relative;margin-bottom:8px}
+.mention-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mention-left{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.mention-ai,.mention-pick{height:25px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink2);font-size:11px;padding:0 8px;cursor:pointer;white-space:nowrap}
+.mention-ai:hover,.mention-pick:hover{border-color:var(--ink3)}
+.mention-ai.on{background:var(--go);border-color:var(--go);color:#fff;font-weight:500}
+.mention-pick.on{border-color:var(--go);color:var(--go)}
+.mention-chip{display:inline-flex;align-items:center;gap:3px;height:25px;padding:0 6px 0 8px;border:1px solid #D8E3D8;border-radius:3px;background:#EEF1EC;color:var(--go);font-size:11px;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.mention-chip i{font-style:normal;cursor:pointer;color:var(--ink3);padding:0 2px}
+.mention-chip i:hover{color:var(--ink)}
+.mention-hint{margin-left:auto;font-size:10.5px;color:var(--ink3);white-space:nowrap}
+.mention-pop{position:absolute;left:0;bottom:calc(100% + 6px);width:290px;max-width:calc(100vw - 40px);background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:0 14px 34px -18px rgba(20,24,22,.4);padding:6px;z-index:15}
+.mention-pop-head{font-size:10.5px;color:var(--ink3);padding:3px 4px 6px}
+.mention-search{width:100%;height:28px;border:1px solid var(--line);border-radius:3px;font-family:inherit;font-size:11.5px;padding:0 8px;outline:0;margin-bottom:5px}
+.mention-search:focus{border-color:var(--ink3)}
+.mention-list{max-height:210px;overflow-y:auto}
+.mention-opt{width:100%;display:flex;align-items:center;gap:7px;border:0;background:none;border-radius:3px;padding:6px 6px;font-size:11.5px;color:var(--ink2);text-align:left;cursor:pointer}
+.mention-opt:hover{background:var(--surface2)}
+.mention-opt.on{color:var(--go);font-weight:500;background:#F3F7F3}
+.mention-opt:disabled{opacity:.5;cursor:not-allowed}
+.mo-check{width:13px;height:13px;border:1px solid #C3C7C0;border-radius:2px;display:grid;place-items:center;font-size:9px;flex:0 0 13px;color:#fff}
+.mention-opt.on .mo-check{background:var(--go);border-color:var(--go)}
+.mo-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mo-name small{font-family:var(--mono);font-size:10px;color:var(--ink3);font-weight:400}
+.mo-done{font-size:9.5px;color:var(--ink3);flex:0 0 auto}
+.ev-tag.ai{background:#EEF1EC;border-color:#D8E3D8;color:var(--go)}
+
+/* ── 事件详情抽屉 ───────────────────────── */
+.drawer-mask{position:fixed;inset:0;z-index:55;background:rgba(20,23,19,.26);opacity:0;pointer-events:none;transition:.16s;display:flex;justify-content:flex-end}
+.drawer-mask.show{opacity:1;pointer-events:auto}
+.drawer{width:430px;max-width:92vw;height:100%;background:var(--surface);border-left:1px solid var(--line);box-shadow:-24px 0 48px -32px rgba(20,23,19,.45);display:flex;flex-direction:column;transform:translateX(14px);transition:.18s}
+.drawer-mask.show .drawer{transform:none}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 18px 11px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.drawer-sub{font-size:10.5px;color:var(--ink3);margin-top:2px}
+.drawer-close{width:26px;height:26px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink2);font-size:14px;cursor:pointer;line-height:1}
+.drawer-close:hover{border-color:var(--ink3);color:var(--ink)}
+.drawer-body{flex:1;overflow-y:auto;padding:16px 18px 24px;scrollbar-width:thin;scrollbar-color:#CFD2CB transparent}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-3px);opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+@media(max-width:1440px){
+  .home{padding:18px 20px 36px}
+  .case-grid{grid-template-columns:300px minmax(0,1fr) 340px}
+  .stat{padding:11px 14px 12px}
+  .stat .v{font-size:24px}
+}
+@media(max-width:1180px){
+  .stats{flex-wrap:wrap}
+  .stat{flex:1 1 50%}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 主导航 -->
+  <aside class="rail">
+    <div class="logo">能<i></i></div>
+    <nav class="rail-nav">
+      <button class="rail-btn active" title="工作台" onclick="goHome()">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>工作台</span>
+      </button>
+    </nav>
+    <div class="rail-foot">
+      <button class="rail-btn" title="设置" onclick="toast('设置暂未开放')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
+        <span>设置</span>
+      </button>
+      <div class="rail-avatar">杨</div>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar" id="topbar"></header>
+    <section class="view home" id="homeView"></section>
+    <section class="view case" id="caseView" style="display:none"></section>
+  </div>
+</div>
+
+
+
+<div class="confirm-mask" id="confirmMask" aria-hidden="true" onclick="if(event.target===this) closeConfirm()">
+  <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-kicker" id="confirmKicker">提交前确认</div>
+    <h3 id="confirmTitle">确认提交？</h3>
+    <p id="confirmBody">提交后事件将关闭，不能再修改、撤回或重开。</p>
+    <div class="confirm-actions">
+      <button class="btn ghost" type="button" onclick="closeConfirm()">取消</button>
+      <button class="btn primary" type="button" id="confirmOk" onclick="confirmSubmit()">确认提交</button>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-mask" id="drawerMask" aria-hidden="true" onclick="if(event.target===this) closeDrawer()"><aside class="drawer" id="drawerPanel"></aside></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   0. 基础工具
+   ═══════════════════════════════════════════ */
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmt(n){ return Number(n).toLocaleString('en-US'); }
+function parseDate(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function daysBetween(a, b){ return Math.round((b - a) / 86400000); }
+function fmtMD(d){ return `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function rand(seed){ const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+/* 任务三态：全部由进度算出，不落库 */
+function taskStatusLabel(s){ return {todo:'待处理', in_progress:'处理中', done:'已完成'}[s] || s; }
+/* 事件两相 + 结论分类 */
+function eventStatusLabel(e){
+  if (e.status === 'pending') return '待处理';
+  const oc = outcomeLabel(e.outcome, e.source);
+  return oc ? `已完成 · ${oc}` : '已完成';
+}
+function outcomeLabel(key, source){
+  if (key === 'mixed') return '结论不一';
+  const ad = ADAPTERS[source];
+  return (ad && ad.outcomeLabels && ad.outcomeLabels[key]) || key || '';
+}
+function statusClass(s){ return s === 'pending' ? 'pending' : s === 'todo' ? 'pending' : s === 'in_progress' ? 'doing' : 'done'; }
+/* 内核只认平台三级；业务词到三级的映射在适配器里 */
+function statusRank(s){ return {todo:0, in_progress:1, done:2}[s] ?? 3; }
+function levelRank(level){ return {高:0, 中:1, 低:2}[level] ?? 3; }
+function levelClass(level){ return {高:'high', 中:'mid', 低:'low'}[level] || 'low'; }
+/* 聚合口径文案由适配器的 keys 生成，内核不写死“楼栋 + 楼层” */
+function aggregateTextOf(ad){
+  return ad.aggregation.keys.map(k => (ad.labelOfKeys && ad.labelOfKeys[k]) || k).join(' + ');
+}
+function placedText(days){ return !days ? '今天' : `${days} 天`; }
+
+/* 内核只读通用事件：主指标永远是 metrics[0] */
+function primaryMetric(ev){
+  return (ev && ev.metrics && ev.metrics[0]) || { label:'—', valueText:'—', unit:'' };
+}
+function adapterOf(ev){ return ADAPTERS[ev && ev.source] || ADAPTERS['energy-growth']; }
+
+let clock = 9 * 60 + 42;
+function nowClock(){
+  const h = Math.floor(clock / 60), m = clock % 60;
+  clock += 3;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* 提交前通用二次确认：不按业务改文案，也不因说法不同额外拦截 */
+let confirmCallback = null;
+let confirmReturnFocus = null;
+function askConfirm(onOk, opts){
+  opts = opts || {};
+  confirmCallback = onOk;
+  confirmReturnFocus = document.activeElement;
+  const mask = document.getElementById('confirmMask');
+  document.getElementById('confirmKicker').textContent = opts.kicker || '提交前确认';
+  document.getElementById('confirmTitle').textContent = opts.title || '确认提交？';
+  const body = document.getElementById('confirmBody');
+  if (opts.body) body.innerHTML = opts.body;
+  else body.textContent = '提交后事件将关闭，不能再修改、撤回或重开。';
+  document.getElementById('confirmOk').textContent = opts.okLabel || '确认提交';
+  mask.classList.add('show');
+  mask.setAttribute('aria-hidden', 'false');
+  setTimeout(() => document.getElementById('confirmOk')?.focus(), 0);
+}
+function closeConfirm(){
+  const mask = document.getElementById('confirmMask');
+  mask.classList.remove('show');
+  mask.setAttribute('aria-hidden', 'true');
+  confirmCallback = null;
+  if (confirmReturnFocus && document.contains(confirmReturnFocus)) confirmReturnFocus.focus();
+  confirmReturnFocus = null;
+}
+function confirmSubmit(){
+  const cb = confirmCallback;
+  closeConfirm();
+  if (cb) cb();
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('confirmMask')?.classList.contains('show')) {
+    e.preventDefault();
+    closeConfirm();
+  } else if (typeof state !== 'undefined' && state.drawerEventId) {
+    e.preventDefault();
+    closeDrawer();
+  } else if (typeof state !== 'undefined' && state.pickerOpen) {
+    e.preventDefault();
+    state.pickerOpen = false;
+    renderChatCol();
+  }
+});
+
+/* ═══════════════════════════════════════════
+   1. 事件源适配器
+   ═══════════════════════════════════════════
+   内核只认通用事件：
+     { id, source, subject, path, level, startAt, status, transferred,
+       description, detailFields[],                    // 固定描述 + 业务声明字段
+      sourceUrl, metrics[], form, audit, messages }
+   接入新业务 = 加一个 ADAPTERS.xxx，内核与渲染层不动。
+   判断标准：内核里出现「偏差」「边界」「基线」这类词，说明耦合漏进来了。
+
+   ── 用能增长（当前唯一接入的源） ───────── */
+const ADAPTERS = {};
+
+ADAPTERS['energy-growth'] = {
+  key: 'energy-growth',
+  /* 业务类型名：一个源一个类型，标题的对象段直接用它，不另配对象字段 */
+  label: '用能增长',
+  eventTypes: ['用能增长'],
+  labelOfKeys: { building:'楼栋', floor:'楼层', level:'等级' },
+
+  /* 标题动作词，业务注册时声明 */
+  taskVerb: '排查',
+
+  /* 聚合策略：只对这个业务类型生效，内核照此分组，不认识键名 */
+  aggregation: {
+    /* 同一楼层的多条事件由同一个人一次办完，等级不拆组；
+       组内等级取最高，成为任务优先级。
+       分组名 = 按 keys 顺序取 dims 值、空格拼接，内核拼，业务不写文案 */
+    keys: ['building', 'floor'],
+    window: 'until_close'
+  },
+
+  /* 业务紧急度词 → 平台三级，源负责映射 */
+  levels: { '显著':'高', '关注':'中', '低':'低' },
+  levelOf(raw){ return this.levels[raw] || '低'; },
+
+  /* 业务路径 → 平台维度（dims）。缺省落 '—'，内核按缺键跳过，不做标记 */
+  dimsOf(o){
+    const parts = String(o.path || '').split(' / ').map(x => x.trim());
+    const building = parts[1] || '—';
+    let floor = parts[2] || '—';
+    if (building !== '—' && floor.startsWith(building)) floor = floor.slice(building.length);
+    return { building, floor: floor || '—', level: this.levelOf(o.level || '显著') };
+  },
+
+  /* 业务原始事件 → 通用事件 */
+  normalize(o){
+    const dev = o.deviation;
+    const scanStart = o.scanStart || o.start;
+    const scanEnd = o.scanEnd || (o.start > '2026-09-30' ? '2026-12-07' : '2026-09-30');
+    const growthDays = o.growthDays;
+    const boundary = o.boundary || '—';
+    const baselineVersion = o.baselineVersion || '第一托管期基线';
+    const feedback = o.feedback || '全院扫描发现该对象相对冻结历史基准存在显著增长，当前待归因。';
+    /* 业务的两态映射到平台两相：未处理 / 已处理（结论另存 outcome） */
+    const closed = (o.status || 'pending') !== 'pending';
+    const outcome = !closed ? null
+      : (o.status === 'excluded' || o.destination === 'excluded') ? 'excluded'
+      : (o.destination === 'management' || o.status === 'management') ? 'management'
+      : 'boundary';
+
+    const metrics = [
+      { key:'deviation',  label:'净累计偏差', value: dev == null ? null : dev, valueText: dev == null ? '—' : `+${fmt(dev)}`, unit:'kWh' },
+      { key:'start',      label:'增长起点',   valueText: o.start || '—' },
+      { key:'scan',       label:'扫描区间',   valueText: `${scanStart} → ${scanEnd}` },
+      { key:'growthDays', label:'增长日数',   valueText: growthDays == null ? '—' : `${growthDays} 天` },
+      { key:'boundary',   label:'边界分类',   valueText: boundary }
+    ];
+
+    return {
+      id: o.id,
+      source: 'energy-growth',
+      type: this.eventTypes[0],
+      subject: o.circuit,
+      path: o.path,
+      dims: this.dimsOf(o),
+      firstSeen: o.firstSeen || '2026-12-08',
+      levelRaw: o.level || '显著',
+      level: this.levelOf(o.level || '显著'),
+      startAt: o.start,
+      status: closed ? 'done' : 'pending',
+      outcome,
+      transferred: !!o.transferred,
+      sourceUrl: o.sourceUrl || '',
+      metrics,
+      /* 固定区由平台画；以下字段是业务特有内容，由适配器声明、内核按顺序渲染 */
+      description: feedback,
+      detailFields: [
+        { key:'deviation', label:'净累计偏差', value: dev == null ? '—' : `+${fmt(dev)}`, unit:'kWh',
+          emphasis:true, note:`增长起点 ${o.start}` },
+        { key:'scan', label:'扫描区间', value:`${scanStart} → ${scanEnd}` },
+        { key:'growthDays', label:'增长日数', value: growthDays == null ? '—' : `${growthDays} 天` },
+        { key:'baselineVersion', label:'基线版本', value: baselineVersion,
+          hint:'第一托管期基线 · 冻结于扫描起点 · 样本 90 天 · 已剔除节假日' },
+        { key:'boundary', label:'边界分类', value: boundary }
+      ],
+      sourceBlock: {
+        title: '完整曲线',
+        note: '曲线与基线由用能增长应用提供；工作台不重画。',
+        action: '在用能增长中查看 ↗'
+      },
+      raw: { deviation: dev, scanStart, scanEnd, growthDays, boundary, baselineVersion, feedback,
+             seed: o.seed || 1, baseline: o.baseline || 110 },
+      form: {
+        /* 业务声明的组件值，键名由业务定；平台只做存取，不认识字段含义 */
+        values: {
+          /* 不预填结论：没处理过的事件，结论就是空的，由人确认或 AI 从会话里识别 */
+          outcome: o.destination || '',
+          type: o.type || '',
+          boundaryStatus: o.boundaryStatus || '',
+          record: o.record !== undefined ? o.record : ''
+        },
+        /* 每个 file 组件一个列表，键名同上 */
+        files: { evidence: (o.files || []).slice() },
+        aiFields: [],
+        aiSources: {},
+        aiConfidence: {},
+        /* 人手动改过的字段：只有比这次手填更晚的人的原话能改它。
+           业务系统里已有的草稿也算“人填的”。 */
+        manualFields: [
+          ...['type','boundaryStatus','record'].filter(k => o[k] !== undefined && o[k] !== null && o[k] !== ''),
+          ...(o.destination ? ['outcome'] : []),
+          ...((o.files || []).length ? ['evidence'] : [])
+        ],
+        /* 人工填写的先后不再单独记：看会话里该字段最近一条 form_edit 提示的位置 */
+        aiScanned: false
+      },
+      /* 留痕：AI 回填和人工修改都记，数据分析要还原“AI 建议 → 人最终确认”的过程 */
+      audit: [],
+      messages: o.messages || [
+        { role:'system', time:'09:12', text:`事件进入工作台 · 已按「${aggregateTextOf(this)}」聚合为任务` },
+        { role:'ai', time:'09:12',
+          text: `初判：净累计偏差 ${dev == null ? '未返回' : '+' + fmt(dev) + ' kWh'}，增长起点 ${o.start}${growthDays == null ? '' : `，增长 ${growthDays} 天`}。建议先核对基线版本、现场用电变化与计量范围。`,
+          cites: ['日能耗曲线','基线版本'] }
+      ]
+    };
+  },
+
+  /* 反馈结论：业务从平台组件库挑组件、按顺序声明，再声明按钮和动作。
+     平台不认识字段名，也不要求必须有“结论选择”。 */
+  feedback: {
+    fields: [
+      { key:'outcome', component:'radio', label:'处理结论', required:true, requiredMsg:'请先选择处理结论',
+        options:[
+          { value:'boundary', label:'边界问题', hint:'合同 / 区域变化' },
+          { value:'management', label:'管理节能问题', hint:'运行 / 管理导致' },
+          { value:'excluded', label:'排除', hint:'不属于用能增长' }
+        ] },
+      { key:'type', component:'select', label:'确认类型', showIf:{ field:'outcome', equals:'boundary' },
+        options:['供冷供暖时间偏差','用能设备及器具调整','业务面积或业务用途调整','工程施工用能','第三方经营业务服务范围扩大','医院综合业务量变化','兜底条款','其他'],
+        placeholder:'请选择确认类型' },
+      { key:'boundaryStatus', component:'select', label:'边界状态', showIf:{ field:'outcome', equals:'boundary' },
+        options:['边界1（合同支持&已核定）','边界2（合同支持&未核定）','边界3（合同未明确&未核定）','边界4（合同不支持）'],
+        placeholder:'请选择边界状态' },
+      { key:'record', component:'textarea', label:'处理记录',
+        placeholder:'记录现场核实、判断和措施；排除时写明原因',
+        requiredWhen:{ field:'outcome', in:['management','excluded'] },
+        requiredMsg:'请先填写处理记录' },
+      { key:'evidence', component:'file', label:'证据上传',
+        hint:'图片 / PDF / Office / TXT / CSV，单个 ≤ 20MB，本事件合计不超过 20 个；除图片外不提供在线预览，上传后可下载',
+        showIf:{ field:'outcome', in:['boundary','management'] },
+        requiredWhen:{ field:'outcome', equals:'management' },
+        requiredMsg:'请先上传证据' }
+    ],
+    /* 动作只有提交：结果差异用字段表达，不按结论拆按钮 */
+    actions: [
+      { key:'submit', label:'提交', kind:'submit' }
+    ]
+  },
+
+  /* 结论展示名：只是列表筛选和状态文案用，不参与表单 */
+  outcomeLabels: { boundary:'边界问题', management:'管理节能', excluded:'已排除' },
+
+  /* AI 话术也归源，不归内核 */
+  ai: {
+    cites: ['日能耗曲线','基线版本'],
+    /* 真实接入时换视觉模型；这里按文件名和事件对象给出识别文本和置信度。
+       平台只负责把可信的 recognized 存到附件上，再交给 extract；
+       识别不确定时不阻断上传、不硬填，只提示人工确认。 */
+    recognize(file, ev){
+      const name = file?.name || '';
+      if (/模糊|看不清|反光|太远|遮挡|不确定/.test(name)) {
+        return { text:'', confidence:0.3 };
+      }
+      if (/药房|配电箱/.test(name) || /药房/.test(ev.subject)) {
+        return { text:'照片显示柜内新增 2 路插座出线，柜面标签为药房专用。', confidence:0.92 };
+      }
+      if (/临时|施工|B2F/.test(name)) {
+        return { text:'照片显示配电柜柜内有一路未挂牌出线，柜面未见临时接线。', confidence:0.86 };
+      }
+      if (/照明|灯/.test(name)) {
+        return { text:'照片显示照明回路正常，未见新增灯具。', confidence:0.88 };
+      }
+      return { text:'', confidence:0.45 };
+    },
+    attachment(ev){
+      const last = [...messagesOfEvent(ev)].reverse().find(m => m.attach);
+      if (last?.attach?.recognizeUncertain) {
+        return `照片已收到，但内容识别不确定，先不自动回填。请人工核对照片里的设备、接线或标签，再把处理记录补在右侧。`;
+      }
+      const seen = last?.attach?.recognized;
+      return seen
+        ? `识别结果：${seen} 结合曲线看，时间点和增长起点 ${ev.startAt} 前后吻合。建议先核对照片里的出线/设备是否已入台账，再确认合同范围。`
+        : `照片已收到。结合曲线看，和增长起点 ${ev.startAt} 前后的负荷抬升吻合。建议先核对照片里的新增出线/设备是否已入台账，再确认合同范围。`;
+    },
+    reply(text, ev){
+      /* 否定的现场说法不跟前面的话对质，一律按最新这条记 */
+      const deniesEquip = /(?<!有)(没有|未见|未)[^。；]{0,6}(新增|设备|临时接线|临时用电|施工用电|插座|出线)/.test(text);
+      if (deniesEquip) {
+        return '收到。同一件事前面有不同说法，按最新这条来：右侧建议值跟着更新，之前说的留在会话里，以现场最后核实为准。';
+      }
+      if (text.includes('合同') || text.includes('边界')) {
+        return '合同范围我查不到，需要后勤或合同管理员确认。边界状态一时定不下来时，可以先选「边界3（合同未明确&未核定）」，提交前再核对。';
+      }
+      if (text.includes('新增') || text.includes('设备')) {
+        if (/有没有|是否|吗/.test(text)) {
+          return '这个问题需要现场确认；确认后我再把结果填进右侧。';
+        }
+        return '新增设备信息已记录。建议确认类型选「用能设备及器具调整」；合同归属确认后再提交。';
+      }
+      if (text.includes('管理') || text.includes('运行')) {
+        return '如果是运行时段或管理方式导致的增长，问题去向改选「管理节能问题」，再补充证据后提交。';
+      }
+      return `已记录。结合曲线看，负荷从 ${ev.startAt} 开始抬升，和现场反馈的时间点吻合。`;
+    },
+    extract(ev){
+      /* 业务只声明“会话里哪些话能落成哪些字段”。
+         平台不认字段名，只按 feedback.fields 的声明校验后回填。
+         只读人说过的内容（含照片识别结果），不拿 AI 自己的推测当证据。 */
+      /* 只读人说过的内容。原话和照片识别结果分开记：
+         原话可以改人工值，照片识别结果不行。 */
+      const humans = messagesOfEvent(ev)
+        .map((m, idx) => ({ m, order: typeof m.seq === 'number' ? m.seq : idx }))
+        .filter(x => x.m.role === 'user' && (x.m.text || x.m.attach?.recognized));
+
+      /* 否定句不能当成“有”：把“没有/未/无…”所在的整句去掉，剩下的才是正面陈述 */
+      const positiveOf = t => (t || '').replace(/(没有|未见|未|无|不是|不属于)[^，,。；;、]*/g, '');
+      /* 取这句话里命中的那一小句，用作来源原话 */
+      const clauseOf = (t, re) => {
+        const parts = String(t || '').split(/[。；;]/).map(x => x.trim()).filter(Boolean);
+        return parts.find(x => re.test(positiveOf(x))) || parts[0] || '';
+      };
+
+      /* 单条说法能落成什么：只从这一条里取，不跨消息拼 */
+      const classify = text => {
+        const pos = positiveOf(text);
+        const pen = /可能|好像|也许|不确定|待确认|疑似|大概/.test(pos) ? 0.25 : 0;
+        const picks = {};
+        const put = (k, v, c, re) => { picks[k] = { value: v, conf: Math.max(0.3, c - pen), re }; };
+
+        let type = '', typeConf = 0, typeRe = null;
+        if (/临时(?:施工)?用电|临时接线|施工用电|施工/.test(pos)) { type = '工程施工用能'; typeConf = 0.86; typeRe = /临时(?:施工)?用电|临时接线|施工用电|施工/; }
+        else if (/床位|病区|业务量|门诊量/.test(pos)) { type = '医院综合业务量变化'; typeConf = 0.88; typeRe = /床位|病区|业务量|门诊量/; }
+        else if (/面积|用途|改造|处理间/.test(pos)) { type = '业务面积或业务用途调整'; typeConf = 0.84; typeRe = /面积|用途|改造|处理间/; }
+        else if (/插座|出线|设备|麻醉机|新增|新加/.test(pos)) { type = '用能设备及器具调整'; typeConf = 0.82; typeRe = /插座|出线|设备|麻醉机|新增|新加/; }
+
+        /* 结论优先级：明确排除 > 明确管理原因 > 能归到边界类型 > 只提合同/边界 */
+        if (/排除|不属于|误报|正常陪护/.test(pos)) put('outcome', 'excluded', 0.90, /排除|不属于|误报|正常陪护/);
+        else if (/管理|运行时段|维修|更换|疏水阀|运行方式/.test(pos)) put('outcome', 'management', 0.82, /管理|运行时段|维修|更换|疏水阀|运行方式/);
+        else if (type) put('outcome', 'boundary', typeConf - 0.04, typeRe);
+        else if (/合同|边界|归属|区域范围/.test(pos)) put('outcome', 'boundary', 0.70, /合同|边界|归属|区域范围/);
+
+        if (type) put('type', type, typeConf, typeRe);
+
+        /* 合同状态只有人说清楚才填，AI 不猜 */
+        if (/已核定|合同支持/.test(pos)) put('boundaryStatus', '边界1（合同支持&已核定）', 0.90, /已核定|合同支持/);
+        else if (/合同未明确|未明确/.test(pos)) put('boundaryStatus', '边界3（合同未明确&未核定）', 0.88, /合同未明确|未明确/);
+        else if (/未核定|待确认|待合同/.test(pos)) put('boundaryStatus', '边界3（合同未明确&未核定）', 0.86, /未核定|待确认|待合同/);
+
+        return picks;
+      };
+
+      /* 纯否定：同一件事后来有人说“没有 / 未见 / 不确定”，那不是新结论，
+         不拿来覆盖，只把这个字段的置信度降一档。问句（“有没有…”）不算否定。 */
+      const deniesAbout = (text, re) => String(text || '')
+        .split(/[。；;，,]/)
+        .some(x => /(?<!有)(没有|未见|未|无|不是|不属于|不确定)/.test(x) && re.test(x));
+
+      const values = {};
+      const sources = {};
+      const confidence = {};
+      /* 每个值还要记住：依据是第几条消息、来自原话还是照片、原话是谁在几点说的 */
+      const seq = {};
+      const evidence = {};
+      const trace = {};
+
+      /* 一律取最新：从最后一条往前收，某个键第一次被认出来（且给出了结论）就用这一条，
+         更旧的说法不再看。不判断谁对，不并列，不提示不一致。 */
+      for (let i = humans.length - 1; i >= 0; i--) {
+        const { m, order } = humans[i];
+        /* 先看人的原话；原话没有结论，才看照片识别结果 */
+        let picks = classify(m.text || '');
+        let kind = 'conversation';
+        let text = m.text || '';
+        if (!Object.keys(picks).length && m.attach?.recognized) {
+          picks = classify(m.attach.recognized);
+          kind = 'photo';
+          text = m.attach.recognized;
+        }
+        for (const [k, p] of Object.entries(picks)) {
+          if (values[k] !== undefined) continue;
+          values[k] = p.value;
+          /* 后面有人否认过同一件事：结论不动，置信度降一档 */
+          const denied = humans.slice(i + 1).some(x =>
+            deniesAbout([x.m.text, x.m.attach?.recognized].filter(Boolean).join('。'), p.re));
+          confidence[k] = Math.round((denied ? Math.max(0.3, p.conf - 0.2) : p.conf) * 100) / 100;
+          const who = m.who || '会话';
+          const quote = clauseOf(text, p.re);
+          seq[k] = order;
+          evidence[k] = kind;
+          trace[k] = { who, time: m.time, quote };
+          sources[k] = `${who} ${m.time} ·「${quote}」`;
+        }
+      }
+
+      /* 处理记录是人的原话摘要，不是 AI 的结论：所有说法都留在记录里。
+         摘要不能拿来改人写过的记录，所以单独标成 summary。 */
+      const notes = humans
+        .map(x => (x.m.text || '').trim())
+        .filter(t => t && t !== '现场照片已上传。');
+      if (notes.length) {
+        let record = notes.map(t => t.replace(/[。；;]+$/, '')).join('；') + '。';
+        if (record.length > 260) record = record.slice(0, 260) + '…';
+        values.record = record;
+        sources.record = '会话记录';
+        confidence.record = 0.95;
+        seq.record = humans[humans.length - 1].order;
+        evidence.record = 'summary';
+      }
+
+      return { values, sources, confidence, seq, evidence, trace };
+    }
+  }
+};
+
+const ACTIVE_ADAPTER = ADAPTERS['energy-growth'];
+
+/* ═══════════════════════════════════════════
+   2. 数据（事件源原始载荷，字段属于用能增长）
+   ═══════════════════════════════════════════ */
+function mkEv(o){ return ACTIVE_ADAPTER.normalize(o); }
+
+const EVENTS = [
+  mkEv({ firstSeen:'2026-12-02', id:'E-001', circuit:'AA2-8_备用', path:'华北医院 / 7号楼 / 7号楼B2F / 7号楼B2F配电室',
+        deviation:3667, start:'2026-05-01', growthDays:74, seed:11, baseline:92, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=718&status=0',
+        messages:[
+          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'ai', time:'09:12', text:'初判：净累计偏差 +3,667 kWh，增长起点 2026-05-01，增长 74 天。该对象为备用设备，建议先核对是否有临时用电接入。', cites:['日能耗曲线','边界分类'] },
+          { role:'user', who:'杨宇', time:'09:18', text:'我到 7号楼 B2F 配电室了，AA2-8 是备用回路，柜面没有看到临时接线。' },
+          { role:'user', who:'张工', time:'09:21', text:'我查了 5 月巡检记录，B2F 配电室做过一次临时施工用电，可能接在这路。', attach:{ name:'B2F配电室现场.jpg', kind:'图片', recognized:'照片显示配电柜柜内有一路未挂牌出线，柜面未见临时接线。' } },
+          { role:'ai', time:'09:22', text:'两条现场信息合起来看：备用回路没有明显固定负荷，但 5 月有临时施工用电记录，时间和增长起点 2026-05-01 接近。建议先核实临时用电是否已拆除、计量是否仍串接；若已拆除，再查电表接线。', cites:['现场照片','巡检记录','日能耗曲线'] },
+          { role:'user', who:'杨宇', time:'09:24', text:'收到，我让施工方补一份临时用电拆除记录。' }
+        ] }),
+  mkEv({ firstSeen:'2026-12-02', id:'E-002', circuit:'AL-B1-1', path:'华北医院 / 7号楼 / 7号楼B2F / 7号楼B2其他用电',
+        deviation:2414, start:'2026-05-26', growthDays:68, seed:12, baseline:78, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=723&status=0',
+        messages:[
+          { role:'ai', time:'09:12', text:'初判：净累计偏差 +2,414 kWh，增长起点 2026-05-26，增长 68 天。建议先核对基线版本、现场用电变化与计量范围。', cites:['日能耗曲线','基线版本'] },
+          { role:'user', who:'杨宇', time:'09:26', text:'AL-B1-1 我先到现场看下，配电间在北侧走廊。' },
+          { role:'ai', time:'09:27', text:'已记录。AL-B1-1 增长起点 2026-05-26；现场看到的情况直接发这里，会写到这张表。', cites:['日能耗曲线'] }
+        ] }),
+  mkEv({ firstSeen:'2026-12-02', id:'E-003', circuit:'AP-B2-Z1', path:'华北医院 / 7号楼 / 7号楼B2F / 7号楼B2F其他用电',
+        deviation:1203, start:'2026-05-01', growthDays:52, seed:13, baseline:58,
+        messages:[
+          { role:'ai', time:'09:12', text:'初判：净累计偏差 +1,203 kWh，增长起点 2026-05-01，增长 52 天。建议先核对基线版本、现场用电变化与计量范围。', cites:['日能耗曲线','基线版本'] },
+          { role:'user', who:'张工', time:'09:28', text:'AP-B2-Z1 这条我下午过去看。' },
+          { role:'ai', time:'09:29', text:'好的。AP-B2-Z1 已记录，下午现场情况直接发这里就行。', cites:['日能耗曲线'] }
+        ] }),
+  mkEv({ firstSeen:'2026-12-03', id:'E-010', circuit:'药房配电箱', path:'华北医院 / 7号楼 / 7号楼B1F / B1F药房区域',
+        deviation:4355, start:'2026-05-15', growthDays:81, seed:21, baseline:120, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=717&status=0',
+        messages:[
+          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'ai', time:'09:12', text:'初判：净累计偏差 +4,355 kWh，增长起点 2026-05-15，增长 81 天。起点前日能耗约 120 kWh，起点后稳定在 170–200 kWh，超出基线约 45%。', cites:['日能耗曲线','基线版本'] },
+          { role:'ai', time:'09:13', text:'建议先核实三件事：① 药房区域是否新增设备或区域改造；② 计量范围是否串接；③ 第一托管期基线是否仍适用。' },
+          { role:'user', who:'杨宇', time:'09:20', text:'先到 B1F 药房配电箱看下，有没有新增设备。' },
+          { role:'user', who:'张工', time:'09:34', text:'到现场了，配电箱标签是药房专用，柜内有 2 路新加的插座出线，应该是 5 月装的。', attach:{ name:'配电箱现场照片.jpg', kind:'图片', recognized:'照片显示柜内新增 2 路插座出线，柜面标签为药房专用。' } },
+          { role:'ai', time:'09:35', text:'现场信息与曲线吻合：新增 2 路插座出线，时间点在增长起点附近。建议问题去向定为「边界问题」，确认类型选「用能设备及器具调整」，边界状态待合同核定。', cites:['现场照片','日能耗曲线'] },
+          { role:'user', who:'杨宇', time:'09:40', text:'先记录，等后勤确认合同范围。' }
+        ] }),
+  mkEv({ firstSeen:'2026-12-01', id:'E-020', circuit:'3FALE', path:'华北医院 / 7号楼 / 7号楼3F',
+        deviation:3826, start:'2026-05-01', growthDays:76, seed:31, baseline:108, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=30010&status=0',
+        messages:[
+          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'ai', time:'09:12', text:'初判：净累计偏差 +3,826 kWh，增长起点 2026-05-01，增长 76 天。3F 为普通病区，建议先核对是否新增床位或设备。', cites:['日能耗曲线'] }
+        ] }),
+  mkEv({ firstSeen:'2026-12-05', id:'E-030', circuit:'3F西侧电表', path:'华北医院 / 6号楼 / 6号楼3F / 暂时空置（西区）',
+        deviation:3455, start:'2026-11-10', growthDays:27, seed:41, baseline:88, boundary:'其他',
+        messages:[
+          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'ai', time:'09:12', text:'初判：净累计偏差 +3,455 kWh，增长起点 2026-11-10，增长 27 天。该区域标注为暂时空置，空置区出现持续增长，建议优先现场核查。', cites:['日能耗曲线','边界分类'] }
+        ] }),
+  mkEv({ firstSeen:'2026-11-29', id:'E-040', circuit:'1AA3-4_配电室照明', path:'华北医院 / 配电室楼',
+        level:'关注', deviation:2381, start:'2026-09-17', growthDays:45, seed:51, baseline:54, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=719&status=0',
+        messages:[
+          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'ai', time:'09:12', text:'初判：净累计偏差 +2,381 kWh，增长起点 2026-09-17，增长 45 天。照明用电增长通常与定时策略或新增灯具有关。', cites:['日能耗曲线'] }
+        ] }),
+  mkEv({ firstSeen:'2026-11-27', id:'E-050', circuit:'ALE-11', path:'华北医院 / 8号楼 / 8号楼11F / 二十一病区（心血管科2）',
+        deviation:1915, start:'2026-05-01', growthDays:63, seed:61, baseline:72, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=30015&status=0', status:'pending',
+        messages:[
+          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'ai', time:'09:12', text:'初判：净累计偏差 +1,915 kWh，增长起点 2026-05-01，增长 63 天。病区用电增长需先排除床位与设备变化。', cites:['日能耗曲线'] },
+          { role:'user', who:'杨宇', time:'09:25', text:'已联系心血管科确认，11F 病区 10 月新增 6 张床位。' },
+          { role:'ai', time:'09:26', text:'床位增加与负荷抬升时间吻合，属真实增长。建议按「边界问题 · 医院综合业务量变化」处理，同时调整该节点基准。', cites:['科室反馈','日能耗曲线'] }
+        ] }),
+  mkEv({ firstSeen:'2026-12-06', id:'E-060', circuit:'AA3-4_超净水机房', path:'华北医院 / 7号楼 / 7号楼1F / 消毒供应中心专属用电',
+        deviation:1687, start:'2026-05-06', growthDays:58, seed:71, baseline:66, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=649&status=0', status:'confirmed',
+        transferred:true, destination:'management', files:['疏水阀维修记录.pdf'],
+        record:'已更换蒸汽疏水阀，夜间负荷回落；已确认管理节能并转处理单。',
+        messages:[
+          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'ai', time:'09:12', text:'初判：净累计偏差 +1,687 kWh，增长起点 2026-05-06，增长 58 天。超净水机房增长通常与制水设备效率或使用量有关。', cites:['日能耗曲线'] },
+          { role:'user', who:'张工', time:'12-05 16:10', text:'已更换蒸汽疏水阀，夜间负荷开始回落。' },
+          { role:'ai', time:'12-05 16:12', text:'已按「管理节能问题 · 设备效率」提交，观察 7 天曲线是否回到基线附近。', cites:['维修记录'] },
+          { role:'system', time:'12-07 08:40', text:'已确认管理节能，已转处理单' }
+        ] }),
+  mkEv({ firstSeen:'2026-12-04', id:'E-070', circuit:'3F 手术部电表', path:'华北医院 / 8号楼 / 8号楼3F / 手术部',
+        deviation:2240, start:'2026-06-03', growthDays:41, seed:81, baseline:95, status:'confirmed',
+        transferred:true, destination:'management', files:['麻醉机台账.pdf'],
+        record:'现场核对为手术部新增 2 台麻醉机，属真实增长；已补录设备并调整基准。',
+        messages:[
+          { role:'system', time:'11-28 09:10', text:'事件进入工作台' },
+          { role:'ai', time:'11-28 09:12', text:'初判：净累计偏差 +2,240 kWh，增长起点 2026-06-03，增长 41 天。', cites:['日能耗曲线'] },
+          { role:'user', who:'杨宇', time:'11-28 10:20', text:'现场核对为手术部新增 2 台麻醉机，属真实增长。' },
+          { role:'ai', time:'11-28 10:22', text:'已按「管理节能问题 · 设备效率」提交，更新基线并观察 14 天。' },
+          { role:'system', time:'12-05 17:20', text:'已确认管理节能，已转处理单' }
+        ] }),
+  mkEv({ firstSeen:'2026-12-02', id:'E-080', circuit:'2F 检验科', path:'华北医院 / 6号楼 / 6号楼2F / 检验科',
+        level:'关注', deviation:1120, start:'2026-08-12', growthDays:36, seed:91, baseline:60, status:'confirmed',
+        destination:'boundary', type:'业务面积或业务用途调整', boundary:'业务面积或业务用途调整', record:'检验科新增 1 间标本处理间，属区域边界变化；合同范围已核定。',
+        messages:[
+          { role:'system', time:'11-30 09:10', text:'事件进入工作台' },
+          { role:'ai', time:'11-30 09:12', text:'初判：净累计偏差 +1,120 kWh，增长起点 2026-08-12，增长 36 天。', cites:['日能耗曲线'] },
+          { role:'user', who:'张工', time:'12-01 14:10', text:'检验科新增 1 间标本处理间，已核实。' },
+          { role:'ai', time:'12-01 14:12', text:'属区域边界变化，建议按「边界问题 · 业务面积或业务用途调整」提交。' },
+          { role:'system', time:'12-06 16:20', text:'已确认边界' }
+        ] }),
+  mkEv({ firstSeen:'2026-11-30', id:'E-090', circuit:'4F 病房', path:'华北医院 / 7号楼 / 7号楼4F / 病房',
+        level:'关注', deviation:860, start:'2026-09-21', growthDays:29, seed:101, baseline:48, status:'excluded',
+        destination:'excluded', record:'经核实属正常陪护用电，排除。',
+        messages:[
+          { role:'system', time:'12-01 09:10', text:'事件进入工作台' },
+          { role:'ai', time:'12-01 09:12', text:'初判：净累计偏差 +860 kWh，增长起点 2026-09-21，增长 29 天。', cites:['日能耗曲线'] },
+          { role:'user', who:'杨宇', time:'12-02 10:10', text:'4F 病房空调运行时段延长 2 小时，已与护士长确认。' },
+          { role:'system', time:'12-03 10:05', text:'已排除' }
+        ] })
+];
+/* ═══════════════════════════════════════════
+   3. 内核：聚合
+   ═══════════════════════════════════════════
+   内核不认识 building / floor / level，只认「业务类型声明的 keys 顺序 + 事件 dims 的值」。
+   新增业务类型不改这段，只加一份 ADAPTERS 配置。 */
+
+/* 标题 = {分组名} · {业务类型}{动作}
+   分组名按 keys 顺序取 dims、空格拼接；没有键或键全缺失才回落到事件 subject。
+   业务不写标题文案，只声明 keys / label / taskVerb。 */
+function taskTitle(ad, ev){
+  const parts = (ad.aggregation.keys || [])
+    .map(k => ev.dims ? ev.dims[k] : null)
+    .filter(v => v && v !== '—');
+  const range = parts.join(' ');
+  const action = `${ad.label}${ad.taskVerb || ''}`;
+  if (range) return `${range} · ${action}`;
+  if (ev.subject) return `${ev.subject} · ${action}`;
+  return action;
+}
+
+function sessionTimeKey(time){
+  const s = String(time || '');
+  return /^\d{2}:\d{2}$/.test(s) ? '2026-12-08 ' + s : '2026-' + s;
+}
+function buildTaskSession(events){
+  const rows = [];
+  events.forEach(ev => (ev.messages || []).forEach(m => {
+    /* 事件初始 AI 初判属于事件，不进任务会话开场：50 个事件不能刷 50 条开场白 */
+    if (m.role === 'ai' && /^初判：/.test(m.text || '')) {
+      ev.initialAI = { text: m.text, cites: m.cites || [], time: m.time };
+      return;
+    }
+    rows.push({ ev, m });
+  }));
+  rows.sort((a, b) => sessionTimeKey(a.m.time).localeCompare(sessionTimeKey(b.m.time)) || a.ev.id.localeCompare(b.ev.id));
+  const session = rows.map(({ ev, m }, i) => ({
+    ...m,
+    eventId: typeof m.eventId === 'string' ? m.eventId : ev.id,
+    seq: typeof m.seq === 'number' ? m.seq : i + 1
+  }));
+  const first = events[0];
+  if (events.length > 1) {
+    /* 任务内只留一条开场：说明覆盖哪些事件，不逐个念初判 */
+    session.unshift({
+      role:'ai', eventId:'all', time:'09:12', seq:0, cites:[],
+      text: `本任务聚合 ${events.length} 个事件：${events.map(e => e.subject).join('、')}。各自的 AI 初判在左侧事件「查看详情」里；个人会话里直接说话即可，AI 会自动识别属于哪个事件或全部事件并回填；拿不准请引用事件。`
+    });
+  } else if (first && first.initialAI) {
+    session.unshift({
+      role:'ai', eventId: first.id, time: first.initialAI.time || '09:12', seq:0,
+      cites: first.initialAI.cites, text: first.initialAI.text
+    });
+  }
+  return session;
+}
+
+function buildTasks(events){
+  const buckets = new Map();
+  events.forEach(ev => {
+    const agg = ADAPTERS[ev.source].aggregation;
+    const key = [ev.source, ...agg.keys.map(k => ev.dims[k] == null ? '∅' : ev.dims[k])].join('|');
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(ev);
+  });
+  return [...buckets.entries()].map(([key, evs], i) => {
+    const ad = ADAPTERS[evs[0].source];
+    const sorted = evs.slice().sort((a, b) => a.firstSeen < b.firstSeen ? -1 : 1);
+    const t = {
+      id: 'T-' + String(i + 1).padStart(3, '0'),
+      source: evs[0].source,
+      type: ad.label,
+      groupKey: key,
+      mergeKeys: { ...sorted[0].dims },
+      acceptedTypes: ad.eventTypes,
+      title: taskTitle(ad, sorted[0]),
+      createdAt: sorted[0].firstSeen,
+      events: sorted,
+      multi: sorted.length > 1
+    };
+    /* 默认只有个人处理会话，仅本人可见；需要多人协作时再创建频道。
+       频道创建后不可撤销，个人会话历史整体搬进频道作为上下文。 */
+    t.mode = 'session';
+    t.session = buildTaskSession(sorted);
+    t.channel = null;
+    /* 任务等级在 syncTask 里算：组内未完成事件的最高，全部完成为 — */
+    syncTask(t);
+    return t;
+  });
+}
+
+const TASKS = buildTasks(EVENTS);
+
+
+/* ═══════════════════════════════════════════
+   2. 状态
+   ═══════════════════════════════════════════ */
+const state = {
+  view: 'home',
+  project: '华北医院',
+  status: 'all',
+  type: 'all',
+  building: 'all',
+  level: 'all',
+  sort: 'default',
+  taskId: null,
+  eventId: null,
+  rightMode: 'batch',
+  eventFilter: 'all',
+  evSearch: '',
+  batchFilter: 'complete',
+  batchChecked: {},
+  chatDraft: '',
+  mentions: [],
+  mentionSearch: '',
+  mentionAI: false,
+  pickerOpen: false,
+  drawerEventId: null,
+  page: 1,
+  pageSize: 10
+};
+
+/* 当前登录人；真实实现从项目成员表取。
+   一期没有字段级角色：有项目权限就能看、能聊、能改、能点按钮。 */
+const CURRENT_USER = '杨宇';
+const PROJECT_MEMBERS = ['杨宇', '张工'];
+function canEnterProject(){ return PROJECT_MEMBERS.includes(CURRENT_USER); }
+function canEdit(ev){ return !!ev && canEnterProject(); }
+
+/* AI 回填门槛：低于这个置信度宁可不填，也不猜 */
+const AI_FILL_MIN_CONFIDENCE = 0.75;
+/* 图片识别门槛：低于这个置信度只提示“需人工确认”，不把识别文本当证据 */
+const RECOGNIZE_MIN_CONFIDENCE = 0.6;
+
+/* 证据附件：按扩展名白名单收，任何格式都能下载，只有图片能预览。
+   平台统一口径，业务不改；压缩包、视频不在白名单。 */
+/* 全局时序：消息和手填共用一个计数器，"谁更晚"按它比，不按钟点 */
+let SEQ = 100;
+const nextSeq = () => ++SEQ;
+
+const ATTACH_EXTS = ['jpg','jpeg','png','gif','webp','pdf','doc','docx','xls','xlsx','ppt','pptx','txt','csv'];
+const ATTACH_ACCEPT = ATTACH_EXTS.map(e => '.' + e).join(',');
+const ATTACH_MAX_MB = 20;
+const ATTACH_MAX_COUNT = 20;
+const extOf = name => (String(name || '').split('.').pop() || '').toLowerCase();
+const isImageName = name => ['jpg','jpeg','png','gif','webp'].includes(extOf(name));
+function fileTypeLabel(name){
+  const e = extOf(name);
+  if (isImageName(name)) return '图片';
+  if (e === 'pdf') return 'PDF';
+  if (e === 'doc' || e === 'docx') return 'Word';
+  if (e === 'xls' || e === 'xlsx') return 'Excel';
+  if (e === 'ppt' || e === 'pptx') return 'PPT';
+  return (e || '文件').toUpperCase();
+}
+/* 原型不落真实文件；正式环境这里走附件下载接口，权限按项目成员校验 */
+function downloadFile(key, i){
+  const ev = currentEvent();
+  const name = (ev.form.files[key] || [])[i];
+  if (!name) return;
+  toast(`原型不生成真实文件：正式环境在此下载「${name}」`);
+}
+
+/* 留痕：AI 回填、AI 改值、人工修改都记一条，数据分析用。
+   人打字是逐键触发，5 秒内同一个字段合并，保留最终值。 */
+function audit(ev, entry){
+  if (!ev) return;
+  if (!ev.audit) ev.audit = [];
+  const now = Date.now();
+  const last = ev.audit[ev.audit.length - 1];
+  if (entry.source === 'human' && last && last.source === 'human' &&
+      last.key === entry.key && now - last.ts < 5000) {
+    last.to = entry.to;
+    last.at = nowClock();
+    last.ts = now;
+    return;
+  }
+  ev.audit.push({ at: nowClock(), ts: now, ...entry });
+}
+
+/* 留痕里存业务声明的字段名，分析时不用再回去查 key */
+function fieldLabel(ev, key){
+  const fd = (adapterOf(ev)?.feedback?.fields || []).find(f => f.key === key);
+  return fd ? fd.label : key;
+}
+
+function currentTask(){ return TASKS.find(t => t.id === state.taskId) || null; }
+function currentEvent(){
+  const t = currentTask();
+  if (!t) return null;
+  return t.events.find(e => e.id === state.eventId) || null;
+}
+function taskOfEvent(ev){
+  return ev ? (TASKS.find(t => t.events.includes(ev)) || null) : null;
+}
+/* 该事件能看到的个人会话消息：标签指向该事件的，加上整组消息 */
+function messagesOfEvent(ev){
+  if (!ev) return [];
+  const t = taskOfEvent(ev);
+  if (t) return activeMessages(t).filter(m =>
+    m.eventId === ev.id || m.eventId === 'all' ||
+    (Array.isArray(m.mentions) && m.mentions.includes(ev.id)) ||
+    (Array.isArray(m.aiTargets) && m.aiTargets.includes(ev.id))
+  );
+  return ev.messages || [];
+}
+function activeMessages(t){
+  if (!t) return [];
+  return t.mode === 'channel' ? (t.channel || []) : (t.session || []);
+}
+function pushActiveMessage(t, msg){
+  if (!t) return msg;
+  const list = t.mode === 'channel'
+    ? (t.channel || (t.channel = []))
+    : (t.session || (t.session = []));
+  list.push(msg);
+  return msg;
+}
+function pushChannelMessage(ev, msg){
+  const t = taskOfEvent(ev);
+  if (t) {
+    pushActiveMessage(t, msg);
+  } else {
+    if (!ev.messages) ev.messages = [];
+    ev.messages.push(msg);
+  }
+  return msg;
+}
+function jumpEvent(eventId, e){
+  if (e) e.stopPropagation();
+  selectEvent(eventId, 'single');
+}
+function syncTask(t){
+  const total = t.events.length;
+  const done = t.events.filter(e => e.status !== 'pending').length;
+  t.totalCount = total;
+  t.doneCount = done;
+  t.status = done === 0 ? 'todo' : done === total ? 'done' : 'in_progress';
+  /* 任务等级 = 组内未完成事件的最高，派生不落库；
+     已办完的高等级事件不再顶住整组，全部完成时为 null，列表显示 — */
+  const openEvents = t.events.filter(e => e.status === 'pending');
+  t.level = (t.status === 'done' || !openEvents.length)
+    ? null
+    : openEvents.slice().sort((a, b) => levelRank(a.level) - levelRank(b.level))[0].level;
+  /* 结论不参与筛选：各业务结论不统一，列表不提供结论维度 */
+  /* 放置天数 = 今天 − 建任务时间，派生不存 */
+  t.placedDays = Math.max(0, daysBetween(parseDate(t.createdAt), parseDate('2026-12-08')));
+  /* 最近事件时间，列表「完成/更新」列用 */
+  t.lastEventAt = t.events.map(e => e.firstSeen).sort().slice(-1)[0] || t.createdAt;
+  t.updatedAt = t.lastEventAt;
+}
+
+/* ═══════════════════════════════════════════
+
+/* ═══════════════════════════════════════════
+   3. 顶栏
+   ═══════════════════════════════════════════ */
+function renderTopbar(){
+  const top = document.getElementById('topbar');
+  if (state.view === 'home') {
+    top.innerHTML = `
+      <div class="project-wrap">
+        <span class="project-label">项目</span>
+        <button class="project-btn" onclick="toggleProject(event)">
+          <b>${esc(state.project)}</b><svg class="chev" width="8" height="5" viewBox="0 0 8 5" aria-hidden="true"><path d="M1 1l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="project-menu" id="projectMenu">
+          <button class="on" onclick="pickProject('华北医院')">华北医院<span>当前</span></button>
+          <button onclick="pickProject('申城中心医院')">申城中心医院<span>暂无数据</span></button>
+        </div>
+      </div>
+      <div class="top-right">
+        <div class="date-text"><span class="dot"></span>2026年12月8日 周二 · 09:42</div>
+        <button class="icon-btn" title="刷新" onclick="toast('已刷新 · 09:42')">↻</button>
+        <div class="user"><span class="u-avatar">杨</span><div class="u-meta"><b>杨宇</b><small>能源经理</small></div></div>
+      </div>`;
+  } else {
+    const t = currentTask();
+    top.innerHTML = `
+      <button class="back" onclick="goHome()">‹ 今日工作</button>
+      <div class="case-crumb">
+        <b>${esc(t.title)}</b>
+        ${taskTypes(t).length > 1 ? `<span class="type-chip">${esc(t.type)}</span>` : ''}
+        ${t.multi ? `<span class="top-prog" title="组内已处理事件数 / 组内事件总数">${t.doneCount}/${t.totalCount} 已处理</span>` : ''}
+      </div>
+      <div class="top-right">
+        ${t.mode === 'channel'
+          ? `<div class="shared"><span class="avs">${sharedAvatars()}</span> ${sharedCount()} 方共享</div>`
+          : `<div class="shared">个人会话 · 仅自己可见</div>`}
+        <div class="date-text">${esc(state.project)} · 09:42</div>
+        <div class="user"><span class="u-avatar">杨</span><div class="u-meta"><b>杨宇</b><small>能源经理</small></div></div>
+      </div>`;
+  }
+}
+
+function toggleProject(e){
+  e.stopPropagation();
+  const m = document.getElementById('projectMenu');
+  if (m) m.classList.toggle('open');
+}
+function pickProject(name){
+  if (name !== '华北医院') {
+    toast('原型仅演示华北医院数据');
+  } else {
+    toast('当前项目：华北医院');
+  }
+  const m = document.getElementById('projectMenu');
+  if (m) m.classList.remove('open');
+}
+document.addEventListener('click', e => {
+  const m = document.getElementById('projectMenu');
+  if (m && !e.target.closest('.project-wrap')) m.classList.remove('open');
+  if (state.view === 'case' && state.pickerOpen && !e.target.closest('.mention-wrap')) {
+    state.pickerOpen = false;
+    renderChatCol();
+  }
+});
+
+/* ═══════════════════════════════════════════
+   4. 首页
+   ═══════════════════════════════════════════ */
+function taskRow(t){
+  const sub = t.events.map(e => e.subject).join('、');
+  const first = t.events.find(e => e.status === 'pending') || t.events[0];
+  const action = t.status === 'done' ? '查看' : '去排查';
+  const multi = t.totalCount > 1;
+  const mode = multi ? 'batch' : 'single';
+  /* 列表页只负责选任务：点行或操作都直接进工作台；
+     组内事件、详情和反馈都在工作台里看，不再列表页下弹展开 */
+  return `<tr class="task-row" onclick="openTask('${t.id}','${first.id}','${mode}')">
+    <td>
+      <div class="task-name"><span class="t-title">${esc(t.title)}</span>${taskTypes(t).length > 1 ? `<span class="type-chip">${esc(t.type)}</span>` : ''}</div>
+      <div class="task-sub" title="${esc(sub)}">${esc(sub)}</div>
+    </td>
+    <td><span class="biz-chip">${esc(t.type)}</span></td>
+    <td><span class="status st-${statusClass(t.status)}">${taskStatusLabel(t.status)}</span></td>
+    <td>${t.level ? `<span class="level ${levelClass(t.level)}">${t.level}</span>` : '<span class="level level-none">—</span>'}</td>
+    <td><span class="prog">${t.doneCount}/${t.totalCount}<em><i style="width:${t.totalCount?Math.round(t.doneCount/t.totalCount*100):0}%"></i></em></span></td>
+    <td class="mono">${t.status === 'done' ? '完成 ' + esc(t.updatedAt || '') : '放置 ' + placedText(t.placedDays)}</td>
+    <td class="go"><span onclick="event.stopPropagation(); openTask('${t.id}','${first.id}','${mode}')">${action} ›</span></td>
+  </tr>`;
+}
+
+/* 组内出现多种事件类型时才显示类型 chip；标题已经含了业务类型 */
+function taskTypes(t){ return [...new Set(t.events.map(e => e.type).filter(Boolean))]; }
+
+/* 统计卡上的细进度条：某状态任务占全部的比例 */
+function pctOf(n){ return TASKS.length ? Math.round(n / TASKS.length * 100) : 0; }
+
+function buildingsOf(){
+  return [...new Set(TASKS.map(t => t.mergeKeys.building).filter(v => v && v !== '—'))].sort();
+}
+
+function filteredTasks(){
+  let list = TASKS.slice();
+  if (state.status !== 'all') list = list.filter(t => t.status === state.status);
+  if (state.type !== 'all') list = list.filter(t => t.type === state.type);
+  if (state.building !== 'all') list = list.filter(t => t.mergeKeys.building === state.building);
+  if (state.level !== 'all') list = list.filter(t => t.level === state.level);
+  const sorters = {
+    /* 默认：待处理 → 处理中 → 已完成，同状态内按等级从高到低 */
+    default: (a,b) => statusRank(a.status) - statusRank(b.status) || levelRank(a.level) - levelRank(b.level),
+    placed: (a,b) => b.placedDays - a.placedDays,
+    events: (a,b) => b.totalCount - a.totalCount
+  };
+  return list.sort(sorters[state.sort] || sorters.default);
+}
+
+function renderHome(){
+  const todo = TASKS.filter(t => t.status === 'todo');
+  const processing = TASKS.filter(t => t.status === 'in_progress');
+  const done = TASKS.filter(t => t.status === 'done');
+  const list = filteredTasks();
+  const totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
+  const page = Math.min(Math.max(1, state.page), totalPages);
+  state.page = page;
+  const pageList = list.slice((page - 1) * state.pageSize, page * state.pageSize);
+
+  document.getElementById('homeView').innerHTML = `
+    <div class="home-inner">
+      <div class="home-head">
+        <div>
+          <h1>今日工作</h1>
+          <div class="home-sub">${esc(state.project)} · ${todo.length} 个待处理任务 · 事件已按业务类型声明的「${esc(aggregateTextOf(ACTIVE_ADAPTER))}」聚合成任务</div>
+        </div>
+        <div class="home-actions">
+          <button class="btn-line" onclick="toast('已刷新 · 09:42')">刷新</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat todo"><div class="k">待处理</div><div class="v">${todo.length}<small>/ ${TASKS.length}</small></div><div class="d">组内一条都没办</div></div>
+        <div class="stat mid"><div class="k">处理中</div><div class="v">${processing.length}<small>/ ${TASKS.length}</small></div><div class="d">办了一部分，未到 100%</div></div>
+        <div class="stat done"><div class="k">已完成</div><div class="v">${done.length}<small>/ ${TASKS.length}</small></div><div class="d">组内事件全部办完</div></div>
+        <div class="stat accent"><div class="k">全部任务</div><div class="v">${TASKS.length}<small>· ${TASKS.reduce((s,t)=>s+t.totalCount,0)} 条事件</small></div><div class="d">已完成 ${done.length} · 待处理 ${todo.length}</div></div>
+        <div class="meter" aria-hidden="true">
+          <i class="seg todo" style="width:${pctOf(todo.length)}%"></i>
+          <i class="seg mid" style="width:${pctOf(processing.length)}%"></i>
+          <i class="seg done" style="width:${pctOf(done.length)}%"></i>
+        </div>
+      </div>
+
+      <div class="home-body">
+        <div class="panel list-panel">
+          <div class="list-head">
+            <div class="list-title">任务列表 <span>${list.length} 个</span></div>
+            <div class="filters">
+              <select onchange="setFilter('status', this.value)" aria-label="状态">
+                <option value="all"${state.status==='all'?' selected':''}>全部状态</option>
+                <option value="todo"${state.status==='todo'?' selected':''}>待处理 ${todo.length}</option>
+                <option value="in_progress"${state.status==='in_progress'?' selected':''}>处理中 ${processing.length}</option>
+                <option value="done"${state.status==='done'?' selected':''}>已完成 ${done.length}</option>
+              </select>
+              <select onchange="setFilter('building', this.value)" aria-label="区域">
+                <option value="all"${state.building==='all'?' selected':''}>全部区域</option>
+                ${buildingsOf().map(b => `<option value="${esc(b)}"${state.building===b?' selected':''}>${esc(b)}</option>`).join('')}
+              </select>
+              <select onchange="setFilter('level', this.value)" aria-label="等级">
+                <option value="all"${state.level==='all'?' selected':''}>全部等级</option>
+                <option value="高"${state.level==='高'?' selected':''}>高</option>
+                <option value="中"${state.level==='中'?' selected':''}>中</option>
+                <option value="低"${state.level==='低'?' selected':''}>低</option>
+              </select>
+              <select onchange="setFilter('type', this.value)" aria-label="业务类型">
+                <option value="all"${state.type==='all'?' selected':''}>全部业务类型</option>
+                ${[...new Set(TASKS.map(t => t.type))].map(ty => `<option value="${esc(ty)}"${state.type===ty?' selected':''}>${esc(ty)}</option>`).join('')}
+              </select>
+              <select onchange="setFilter('sort', this.value)" aria-label="排序">
+                <option value="default"${state.sort==='default'?' selected':''}>默认排序</option>
+                <option value="placed"${state.sort==='placed'?' selected':''}>放置天数</option>
+                <option value="events"${state.sort==='events'?' selected':''}>事件数</option>
+              </select>
+            </div>
+          </div>
+          <table class="task-table">
+            <colgroup>
+              <col style="width:32%"><col style="width:11%"><col style="width:10%">
+              <col style="width:8%"><col style="width:14%"><col style="width:15%"><col style="width:10%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>任务</th><th>业务类型</th><th>状态</th><th>等级</th><th>事件进度</th><th>时间</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${pageList.length ? pageList.map(taskRow).join('') : `<tr><td colspan="7" class="empty">当前筛选下没有任务</td></tr>`}
+            </tbody>
+          </table>
+          <div class="pager">
+            <span>共 ${list.length} 个任务 · 每页 ${state.pageSize}（原型演示，正式 20）</span>
+            <div class="pager-btns">
+              <button ${page <= 1 ? 'disabled' : ''} onclick="goPage(${page - 1})">上一页</button>
+              <span class="pager-num">${page} / ${totalPages}</span>
+              <button ${page >= totalPages ? 'disabled' : ''} onclick="goPage(${page + 1})">下一页</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function setFilter(k, v){ state[k] = v; state.page = 1; renderHome(); }
+function goPage(n){ state.page = n; renderHome(); }
+
+/* ═══════════════════════════════════════════
+   5. 打开 / 返回
+   ═══════════════════════════════════════════ */
+function openTask(id, eventId, rightMode){
+  /* 没有项目权限的人进不到项目页面；真实实现里项目列表也不会出现这个项目 */
+  if (!canEnterProject()) { toast('没有该项目权限'); return; }
+  const t = TASKS.find(x => x.id === id);
+  if (!t) return;
+  state.view = 'case';
+  state.taskId = id;
+  state.rightMode = rightMode || (t.multi ? 'batch' : 'single');
+  /* 聚合任务默认进入反馈处理工作区，不预选事件；点事件或「查看」才选中并打开表单 */
+  state.eventId = state.rightMode === 'single' ? (eventId || t.events[0].id) : null;
+  state.eventFilter = 'all';
+  state.evSearch = '';
+  state.batchFilter = 'complete';
+  state.batchChecked = {};
+  state.chatDraft = '';
+  state.mentions = [];
+  state.mentionSearch = '';
+  state.mentionAI = false;
+  state.pickerOpen = false;
+  state.drawerEventId = null;
+  /* 打开任务先扫一次历史会话，形成 AI 草稿；之后新发言直接触发 AI 回复与回填 */
+  t.events.forEach(ev => scanHistoryOnce(ev));
+  render();
+}
+function goHome(){
+  state.view = 'home';
+  state.taskId = null;
+  state.eventId = null;
+  render();
+}
+function selectEvent(id, mode){
+  const t = currentTask();
+  const ev = t && t.events.find(e => e.id === id);
+  if (!ev) return;
+  state.eventId = id;
+  if (mode === 'single') state.rightMode = 'single';
+  if (ev._aiFilled) ev._aiFilled = false;
+  renderEventCol();
+  renderStructuredCol();
+}
+function switchEvent(id){ selectEvent(id, 'single'); }
+function openSingleForm(id){ selectEvent(id, 'single'); }
+function backToBatch(){ state.rightMode = 'batch'; state.eventId = null; renderEventCol(); renderStructuredCol(); }
+
+/* ═══════════════════════════════════════════
+   6. 排查页
+   ═══════════════════════════════════════════ */
+function renderCase(){
+  document.getElementById('caseView').innerHTML = `
+    <div class="case-grid">
+      <div class="col-event" id="colEvent"></div>
+      <div class="col-chat" id="colChat"></div>
+      <div class="col-structured" id="colStructured"></div>
+    </div>`;
+  renderEventCol();
+  renderChatCol();
+  renderStructuredCol();
+  renderDrawer();
+}
+
+/* ── 6.1 第一栏：事件详情 ───────────────── */
+function fieldMissingList(ev){
+  if (!ev || ev.status !== 'pending') return [];
+  const ad = adapterOf(ev);
+  return (ad.feedback.fields || []).filter(fd => {
+    if (!fieldVisibleFor(fd, ev) || !fieldRequired(fd, ev.form.values)) return false;
+    if (fd.component === 'file') return !(ev.form.files[fd.key] || []).length;
+    return !String(ev.form.values[fd.key] ?? '').trim();
+  });
+}
+function eventStateKey(ev){
+  if (!ev) return 'manual';
+  if (ev.status !== 'pending') return 'done';
+  return fieldMissingList(ev).length ? 'manual' : 'complete';
+}
+function eventStateLabel(ev){
+  return { done:'已提交', complete:'草稿完整', manual:'需人工处理' }[eventStateKey(ev)];
+}
+function workspaceStats(t){
+  const st = { total:t.events.length, done:0, complete:0, manual:0, pending:0 };
+  t.events.forEach(e => {
+    const k = eventStateKey(e);
+    if (k === 'done') st.done++;
+    else if (k === 'complete') st.complete++;
+    else st.manual++;
+  });
+  st.pending = st.complete + st.manual;
+  return st;
+}
+function eventRowSub(ev){
+  const key = eventStateKey(ev);
+  if (key === 'done') {
+    const oc = outcomeLabel(ev.outcome, ev.source);
+    return oc ? `结论：${oc}` : '已提交';
+  }
+  const miss = fieldMissingList(ev);
+  if (!miss.length) return ev.form.aiFields?.length ? 'AI 草稿 · 字段完整' : '字段完整 · 可批量提交';
+  return `缺少 ${miss.map(f => f.label).join('、')}`;
+}
+function renderEventCol(){
+  const t = currentTask(), ev = currentEvent();
+  if (!t) return;
+  const st = workspaceStats(t);
+  const q = (state.evSearch || '').trim().toLowerCase();
+  const sorted = t.events.slice().sort((a, b) =>
+    levelRank(a.level) - levelRank(b.level) || a.id.localeCompare(b.id));
+  const list = sorted.filter(e => {
+    if (state.eventFilter !== 'all' && eventStateKey(e) !== state.eventFilter) return false;
+    if (q && !String(e.subject || '').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const filters = [
+    ['all','全部',st.total],
+    ['complete','草稿完整',st.complete],
+    ['manual','需人工处理',st.manual],
+    ['done','已提交',st.done]
+  ];
+  document.getElementById('colEvent').innerHTML = `
+    <div class="ev-pane">
+      <div class="ev-head">
+        <div class="col-title">任务事件 <span class="ev-count">${st.total} 个</span></div>
+        <span class="ev-sort">按优先级</span>
+      </div>
+      <div class="ev-search-wrap">
+        <input id="evSearch" class="ev-search" placeholder="搜索事件名称…" value="${esc(state.evSearch)}" oninput="setEventSearch(this.value)">
+      </div>
+      <div class="ev-stats">
+        <div><span>事件总数</span><b>${st.total}</b></div>
+        <div><span>已提交</span><b>${st.done}</b></div>
+        <div><span>未提交</span><b>${st.pending}</b></div>
+      </div>
+      <div class="ev-filters">
+        ${filters.map(([k, label, n]) => `<button class="ev-chip ${state.eventFilter === k ? 'on' : ''}" onclick="setEventFilter('${k}')">${label} ${n}</button>`).join('')}
+      </div>
+      <div class="ev-list" id="eventList">
+        ${list.length ? list.map(e => {
+          const key = eventStateKey(e), m = primaryMetric(e);
+          return `<div class="ev-row ${ev && e.id === ev.id ? 'on' : ''}" onclick="switchEvent('${e.id}')">
+            <div class="ev-row-top">
+              <b>${esc(e.subject)} <small>· ${esc(e.id)}</small></b>
+              <span class="ev-state-tag st-${key}">${eventStateLabel(e)}</span>
+            </div>
+            <div class="ev-row-meta">
+              <span class="mono">${esc(m.valueText)} ${esc(m.unit || '')}</span>
+              <span class="ev-row-reason">${esc(eventRowSub(e))}</span>
+            </div>
+            <div class="ev-row-foot">
+              <span class="level ${levelClass(e.level)}">${esc(e.level)}</span>
+              <button class="ev-detail-btn" onclick="openEventDrawer('${e.id}', event)">查看详情 ›</button>
+            </div>
+          </div>`;
+        }).join('') : `<div class="ev-empty">没有符合筛选的事件</div>`}
+      </div>
+    </div>`;
+}
+function setEventSearch(v){
+  state.evSearch = v;
+  renderEventCol();
+  const inp = document.getElementById('evSearch');
+  if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); }
+}
+function setEventFilter(k){
+  state.eventFilter = k;
+  renderEventCol();
+}
+
+function eventDetailHTML(ev){
+  const ad = adapterOf(ev);
+  const fields = ev.detailFields || [];
+  const hero = fields.find(f => f.emphasis);
+  const rows = fields.filter(f => !f.emphasis);
+  return `<div class="drawer-head">
+      <div>
+        <div class="col-title">事件详情</div>
+        <div class="drawer-sub">${esc(ad.label)} · ${esc(ev.subject)} · ${esc(ev.id)}</div>
+      </div>
+      <button class="drawer-close" onclick="closeDrawer()" aria-label="关闭">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="event-head" style="padding:0 0 14px;border-bottom:1px solid var(--line2);margin-bottom:14px">
+        <div class="circuit">${esc(ev.subject)}</div>
+        <div class="path">${esc(ev.path)}</div>
+        <p class="event-desc">${esc(ev.description || '')}</p>
+        <div class="event-meta">
+          <span class="meta-item"><span class="meta-k">优先级</span><span class="level ${levelClass(ev.level)}">${ev.level}</span></span>
+          <span class="meta-item"><span class="meta-k">状态</span><span class="status st-${statusClass(ev.status)}">${eventStatusLabel(ev)}</span></span>
+        </div>
+      </div>
+      ${ev.initialAI ? `<div class="ai-brief">
+        <div class="k">AI 初判</div>
+        <p>${esc(ev.initialAI.text.replace(/^初判：/, ''))}</p>
+        ${ev.initialAI.cites?.length ? `<div class="cites">参考：${ev.initialAI.cites.map(esc).join('、')}</div>` : ''}
+      </div>` : ''}
+      ${hero ? `<div class="dev-box">
+        <div class="k">${esc(hero.label)}</div>
+        <div class="v">${esc(hero.value)}<small>${esc(hero.unit || '')}</small></div>
+        ${hero.note ? `<div class="d">${esc(hero.note)}</div>` : ''}
+      </div>` : ''}
+      ${rows.length ? `<div class="facts">
+        ${rows.map(f => `<div class="fact"><span class="k">${esc(f.label)}${f.hint ? `<span class="fact-hint" title="${esc(f.hint)}">ⓘ</span>` : ''}</span><span class="v">${esc(f.value)}</span></div>`).join('')}
+      </div>` : ''}
+      <div class="chart-card">
+        <div class="chart-title">${esc(ev.sourceBlock.title)}</div>
+        <p class="chart-note">${esc(ev.sourceBlock.note)}</p>
+        <button class="mini" style="margin-top:8px" onclick="openSourceById('${ev.id}')">${esc(ev.sourceBlock.action)}</button>
+      </div>
+    </div>`;
+}
+function openEventDrawer(id, e){
+  if (e) e.stopPropagation();
+  state.drawerEventId = id;
+  renderDrawer();
+}
+function closeDrawer(){
+  state.drawerEventId = null;
+  renderDrawer();
+}
+function renderDrawer(){
+  const mask = document.getElementById('drawerMask');
+  const panel = document.getElementById('drawerPanel');
+  if (!mask || !panel) return;
+  if (!state.drawerEventId) {
+    mask.classList.remove('show');
+    mask.setAttribute('aria-hidden', 'true');
+    panel.innerHTML = '';
+    return;
+  }
+  const t = currentTask();
+  const ev = t && t.events.find(x => x.id === state.drawerEventId);
+  if (!ev) { state.drawerEventId = null; renderDrawer(); return; }
+  panel.innerHTML = eventDetailHTML(ev);
+  mask.classList.add('show');
+  mask.setAttribute('aria-hidden', 'false');
+}
+function openSourceById(id){
+  const t = currentTask();
+  const ev = t && t.events.find(x => x.id === id);
+  openSource(ev);
+}
+
+function openSource(ev){
+  if (!ev || !ev.sourceUrl) { toast('未配置源事件链接'); return; }
+  window.open(ev.sourceUrl, '_blank', 'noopener');
+}
+
+function pendingMentionEvents(t){
+  return (state.mentions || []).map(id => t.events.find(e => e.id === id))
+    .filter(e => e && e.status === 'pending');
+}
+function renderChatCol(){
+  const t = currentTask();
+  if (!t) return;
+  state.mentions = (state.mentions || []).filter(id => t.events.some(e => e.id === id && e.status === 'pending'));
+  const pendingCount = t.events.filter(e => e.status === 'pending').length;
+  const selectedEvs = pendingMentionEvents(t);
+  const q = (state.mentionSearch || '').trim().toLowerCase();
+  const pickList = t.events.filter(e => !q || String(e.subject || '').toLowerCase().includes(q));
+  const isChannel = t.mode === 'channel';
+  const placeholder = isChannel
+    ? (state.mentionAI
+        ? (state.mentions.length
+            ? '描述现场情况，@AI 会对照所引用事件回填对应表单…'
+            : '直接问 AI，AI 会自动识别对应事件并回填；也可先引用事件…')
+        : '给任务频道留言；可 @ 引用事件，叫 @AI 帮你看并回填…')
+    : (state.mentions.length
+        ? '描述现场情况，AI 会对照所引用事件回填对应表单…'
+        : '直接说，AI 会识别对应事件并回填…');
+  const canWrite = pendingCount > 0 && canEdit(t.events[0]);
+  document.getElementById('colChat').innerHTML = `
+    <div class="chat-head">
+      <div class="chat-head-main">
+        <div class="chat-title">${isChannel ? '任务频道' : '个人会话'} <span class="shared-chip">${isChannel ? '项目可见' : '仅自己可见'}</span></div>
+        <div class="chat-sub">${isChannel
+          ? `覆盖 ${t.events.length} 个事件 · ${participantLine(t)} · @ 引用事件，@AI 触发回复与回填`
+          : `覆盖 ${t.events.length} 个事件 · 仅 ${CURRENT_USER} 可见 · 直接对话，AI 自动回复并回填`}</div>
+      </div>
+      ${!isChannel && pendingCount > 0 ? `<div class="chat-create-wrap"><span class="chat-create-hint">需多人协作讨论，可创建频道</span><button class="btn-line chat-create" onclick="createChannel()">创建频道</button></div>` : ''}
+    </div>
+    <div class="chat-list" id="chatList">${messagesHTML(t)}</div>
+    <div class="chat-input">
+      ${pendingCount === 0
+        ? `<div class="readonly-note">全部事件已处理完，${isChannel ? '频道' : '个人会话'}只读</div>`
+        : `${canWrite ? `<div class="mention-wrap">
+            <div class="mention-row">
+              <div class="mention-left">
+                ${isChannel ? `<button class="mention-ai ${state.mentionAI ? 'on' : ''}" onclick="toggleMentionAI(event)" title="叫 AI 排查助手回复并回填表单">@AI 排查助手</button>` : ''}
+                ${selectedEvs.map(e => `<span class="mention-chip" title="${esc(e.subject)} · ${esc(e.id)}">@${esc(e.subject)} · ${esc(e.id)}<i onclick="removeEventMention('${e.id}', event)">×</i></span>`).join('')}
+                <button class="mention-pick ${state.pickerOpen ? 'on' : ''}" onclick="toggleMentionPicker(event)">＋ 引用事件</button>
+              </div>
+              <span class="mention-hint">${selectedEvs.length ? `本条引用 ${selectedEvs.length} 个事件` : (isChannel ? '不引用事件 = 任务级讨论' : '不引用事件 = 由 AI 识别属于哪个或全部事件')}</span>
+            </div>
+            ${state.pickerOpen ? `<div class="mention-pop" onclick="event.stopPropagation()">
+              <div class="mention-pop-head">引用事件（可多选；已提交的不可引用）</div>
+              <input class="mention-search" id="mentionSearch" placeholder="搜索事件名称…" value="${esc(state.mentionSearch)}" oninput="setMentionSearch(this.value)">
+              <div class="mention-list">
+                ${pickList.length ? pickList.map(e => {
+                  const on = state.mentions.includes(e.id);
+                  const done = e.status !== 'pending';
+                  return `<button class="mention-opt ${on ? 'on' : ''}" ${done ? 'disabled' : ''} onclick="toggleEventMention('${e.id}', event)">
+                    <span class="mo-check">${on ? '✓' : ''}</span>
+                    <span class="mo-name">${esc(e.subject)} <small>· ${esc(e.id)}</small></span>
+                    ${done ? '<span class="mo-done">已提交</span>' : ''}
+                  </button>`;
+                }).join('') : `<div class="ev-empty">没有匹配的事件</div>`}
+              </div>
+            </div>` : ''}
+          </div>
+          <div class="composer">
+            <label class="attach-btn" title="${selectedEvs.length ? '上传现场照片' : '照片请先引用具体事件'}">
+              <input type="file" accept="image/*" onchange="sendAttachment(this)">
+              ＋
+            </label>
+            <textarea id="chatInput" placeholder="${esc(placeholder)}" oninput="state.chatDraft=this.value" onkeydown="chatKey(event)">${esc(state.chatDraft || '')}</textarea>
+            <button class="send" onclick="sendChat()" aria-label="发送">↑</button>
+          </div>` : `<div class="readonly-note">没有该项目权限，仅可查看</div>`}`}
+    </div>`;
+  requestAnimationFrame(scrollChat);
+}
+function createChannel(){
+  const t = currentTask();
+  if (!t || t.mode === 'channel') return;
+  if (!canEdit(t.events[0])) { toast('没有该项目权限'); return; }
+  /* 频道创建不可撤销；个人会话历史整体搬进频道，作为频道上下文 */
+  t.channel = (t.session || []).slice();
+  t.session = [];
+  t.mode = 'channel';
+  t.channel.push({
+    role:'system', kind:'channel_created', eventId:'all', time:nowClock(),
+    text: `${CURRENT_USER} 创建了频道 · 个人会话历史已带入频道作为上下文，项目成员可见并可参与`
+  });
+  state.mentionAI = false;
+  renderTopbar();
+  renderChatCol();
+  renderEventCol();
+  toast('频道已创建，个人会话已带入作为上下文');
+}
+function toggleMentionAI(e){
+  if (e) e.stopPropagation();
+  state.mentionAI = !state.mentionAI;
+  renderChatCol();
+}
+function toggleMentionPicker(e){
+  if (e) e.stopPropagation();
+  state.pickerOpen = !state.pickerOpen;
+  renderChatCol();
+  if (state.pickerOpen) {
+    const inp = document.getElementById('mentionSearch');
+    if (inp) inp.focus();
+  }
+}
+function setMentionSearch(v){
+  state.mentionSearch = v;
+  renderChatCol();
+  const inp = document.getElementById('mentionSearch');
+  if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); }
+}
+function toggleEventMention(id, e){
+  if (e) e.stopPropagation();
+  const t = currentTask();
+  const ev = t && t.events.find(x => x.id === id);
+  if (!ev || ev.status !== 'pending') return;
+  if (state.mentions.includes(id)) state.mentions = state.mentions.filter(x => x !== id);
+  else state.mentions = [...state.mentions, id];
+  renderChatCol();
+}
+function removeEventMention(id, e){
+  if (e) e.stopPropagation();
+  state.mentions = state.mentions.filter(x => x !== id);
+  renderChatCol();
+}
+function clearChatDraft(){
+  state.chatDraft = '';
+  state.mentions = [];
+  state.pickerOpen = false;
+  state.mentionSearch = '';
+}
+
+function attachmentHTML(a){
+  if (!a) return '';
+  const status = a.recognizeUncertain ? ' · 识别不确定'
+    : a.recognized ? ' · AI 已识别' : '';
+  const note = a.recognizeUncertain
+    ? `<div class="attach-seen uncertain">识别不确定，需人工确认</div>`
+    : a.recognized ? `<div class="attach-seen">识别：${esc(a.recognized)}</div>` : '';
+  return `${a.preview ? `<img class="attach-img" src="${esc(a.preview)}" alt="${esc(a.name)}">` : ''}<div class="attach">▧ ${esc(a.name)}<span>${esc(a.kind)}${status}</span></div>${note}`;
+}
+
+function eventTagText(t, eventId){
+  if (eventId === 'all') return `整组 · ${t.events.length} 个事件`;
+  const e = t.events.find(x => x.id === eventId);
+  return e ? `${e.subject} · ${e.id}` : '';
+}
+function eventTagHTML(t, eventId){
+  if (eventId === 'all') return '';
+  if (!t.events.some(e => e.id === eventId)) return '';
+  const text = eventTagText(t, eventId);
+  if (!text) return '';
+  return `<span class="ev-tag clickable" title="点击查看这个事件的表单" onclick="jumpEvent('${eventId}', event)">${esc(text)}</span>`;
+}
+function msgMentionsHTML(t, m){
+  if (Array.isArray(m.mentions)) {
+    const tags = m.mentions.map(id => eventTagHTML(t, id)).join('');
+    const ai = (t.mode === 'channel' && m.mentionAI) ? '<span class="ev-tag ai">@AI 排查助手</span>' : '';
+    return ai + tags;
+  }
+  return eventTagHTML(t, m.eventId);
+}
+function messagesHTML(t){
+  /* 系统消息里只有“表单修改”提示对外显示；事件进入工作台等系统消息不展示 */
+  return activeMessages(t).filter(m => m.role !== 'system' || m.kind === 'form_edit' || m.kind === 'batch_submit' || m.kind === 'channel_created').map(m => {
+    const tag = m.role === 'system' ? eventTagHTML(t, m.eventId) : msgMentionsHTML(t, m);
+    if (m.role === 'system') {
+      if (m.kind === 'channel_created') return `<div class="msg system"><span>${esc(m.text)}</span></div>`;
+      return `<div class="msg system"><span>${tag}${esc(m.text)}</span></div>`;
+    }
+    if (m.role === 'ai') {
+      return `<div class="msg ai">
+        <div class="avatar ai">AI</div>
+        <div class="bubble">
+          <div class="msg-meta"><b>AI 排查助手</b><span>${esc(m.time)}</span>${tag}</div>
+          <p>${esc(m.text)}</p>
+          ${m.filled?.length ? `<div class="ai-fill">已回填 · ${m.filled.map(esc).join('、')}</div>` : ''}
+        </div>
+      </div>`;
+    }
+    return `<div class="msg user">
+      <div class="avatar ${m.who === '张工' ? 'z' : 'y'}">${esc(m.who[0])}</div>
+      <div class="bubble">
+        <div class="msg-meta"><b>${esc(m.who)}</b><span>${esc(m.time)}</span>${tag}</div>
+        <p>${esc(m.text)}</p>
+        ${attachmentHTML(m.attach)}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function taskParticipants(t){
+  const msgs = activeMessages(t);
+  const humans = [...new Set(msgs.filter(m => m.role !== 'system' && m.role !== 'ai' && m.who).map(m => m.who))];
+  const hasAI = msgs.some(m => m.role === 'ai');
+  return { humans, hasAI, count: humans.length + (hasAI ? 1 : 0) };
+}
+function participantLine(t){
+  const p = taskParticipants(t);
+  const names = [...p.humans, ...(p.hasAI ? ['AI'] : [])];
+  return names.length ? `参与人：${names.join('、')}` : '参与该任务的人可见';
+}
+function sharedAvatars(){
+  const p = taskParticipants(currentTask());
+  return (p.hasAI ? `<span class="av ai" title="AI 排查助手">AI</span>` : '') +
+    p.humans.map(n => `<span class="av ${n === '张工' ? 'z' : 'y'}" title="${esc(n)}">${esc(n[0])}</span>`).join('');
+}
+function sharedCount(){
+  return taskParticipants(currentTask()).count;
+}
+
+function renderChatList(){
+  const t = currentTask();
+  const list = document.getElementById('chatList');
+  if (list) list.innerHTML = messagesHTML(t);
+  scrollChat();
+}
+function scrollChat(){
+  const l = document.getElementById('chatList');
+  if (l) l.scrollTop = l.scrollHeight;
+}
+function chatKey(e){
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendChat();
+  }
+}
+function markAIFilledEvent(t, ev){
+  if (!ev || !t) return;
+  const cur = currentEvent();
+  if (!cur || ev.id !== cur.id) {
+    ev._aiFilled = true;
+    renderEventCol();
+  }
+}
+/* 不引用事件时，AI 根据内容判断属于哪个事件或全部事件；
+   判断不出就返回空，不猜测、不写任何表单。 */
+function resolveUnquotedTargets(t, text){
+  const pending = t.events.filter(e => e.status === 'pending');
+  if (!pending.length) return [];
+  const s = String(text || '');
+  if (/全部事件|所有事件|每个事件|整组|全部按|都按这个|统一按/.test(s)) return pending;
+  const scoreOf = ev => {
+    const bits = [ev.subject, ev.raw?.circuit, ...String(ev.path || '').split(' / ')]
+      .filter(Boolean);
+    let sc = 0;
+    bits.forEach(b => {
+      if (s.includes(b)) sc += 2;
+      else if (b.length >= 3 && s.includes(b.slice(0, 2))) sc += 1;
+    });
+    return sc;
+  };
+  const scored = pending.map(ev => ({ ev, sc: scoreOf(ev) })).filter(x => x.sc > 0);
+  if (!scored.length) return pending.length === 1 ? pending : [];
+  const max = Math.max(...scored.map(x => x.sc));
+  const top = scored.filter(x => x.sc === max).map(x => x.ev);
+  return top.length === 1 ? top : (pending.length === 1 ? pending : []);
+}
+function sendChat(){
+  const t = currentTask();
+  if (!t) return;
+  const input = document.getElementById('chatInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+  const pendingSelected = pendingMentionEvents(t);
+  const mentions = pendingSelected.map(e => e.id);
+  const mentionAI = t.mode === 'channel' ? !!state.mentionAI : true;
+  const hasStaleMention = (state.mentions || []).some(id => !pendingSelected.some(e => e.id === id));
+  if (hasStaleMention) {
+    toast('引用的事件已被处理，不能再写入，请移除后再发送');
+    return;
+  }
+  if (!canEdit(t.events[0])) { toast('没有该项目权限'); return; }
+  if (mentions.length && !pendingSelected.every(e => e.status === 'pending')) {
+    toast('引用的事件已被处理，不能再写入');
+    return;
+  }
+  /* 引用事件时只处理被引用事件；未引用时由 AI 识别属于哪个事件或全部事件 */
+  let targets = pendingSelected.filter(e => e.status === 'pending');
+  if (!targets.length && mentionAI && !mentions.length) targets = resolveUnquotedTargets(t, text);
+  pushActiveMessage(t, {
+    role:'user', eventId: mentions.length === 1 ? mentions[0] : null,
+    mentions, mentionAI, who:CURRENT_USER, time:nowClock(), text, seq:nextSeq(),
+    aiTargets: mentionAI ? targets.map(e => e.id) : []
+  });
+  clearChatDraft();
+  renderChatCol();
+
+  if (!mentionAI) return;
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    targets = targets.filter(e => e.status === 'pending');
+    if (!targets.length) {
+      /* 没引用事件且 AI 识别不出属于哪个事件：只回复，不写任何表单 */
+      const msg = {
+        role:'ai', eventId:null, mentions:[], mentionAI:true, time:nowClock(),
+        text: taskLevelReply(t, text), cites: adapterOf(t.events[0]).ai.cites
+      };
+      pushActiveMessage(t, msg);
+      renderChatCol();
+      return;
+    }
+    const res = targets.map(ev => ({ ev, out: aiFillFromConversation(ev) }));
+    const filledRes = res.filter(r => r.out.filled.length);
+    let replyText;
+    if (targets.length === 1) {
+      replyText = adapterOf(targets[0]).ai.reply(text, targets[0]);
+    } else {
+      const filledText = filledRes.length
+        ? filledRes.map(r => `${r.ev.subject} 填了 ${r.out.filled.join('、')}`).join('；')
+        : '现有信息不足以回填任何一张表，缺少直接依据的事件请补充现场情况或单独查看';
+      replyText = `已对照${mentions.length ? '引用的' : '识别到的'} ${targets.length} 个事件：${filledText}。AI 只回填有直接依据的字段，不提交。`;
+    }
+    const msg = {
+      role:'ai', eventId: targets.length === 1 ? targets[0].id : null,
+      mentions: targets.map(e => e.id), mentionAI: true,
+      time:nowClock(), text: replyText, cites: adapterOf(targets[0]).ai.cites
+    };
+    pushActiveMessage(t, msg);
+    msg.filled = filledRes.flatMap(r => r.ev === targets[0] && targets.length === 1
+      ? r.out.filled
+      : r.out.filled.map(f => `${r.ev.subject} · ${f}`));
+    res.forEach(r => {
+      announceOverwrites(r.ev, r.out.overwrites);
+      if (r.out.filled.length) markAIFilledEvent(t, r.ev);
+    });
+    renderChatCol();
+    renderEventCol();
+    renderStructuredCol();
+    if (msg.filled.length) {
+      toast(targets.length === 1
+        ? (t.multi ? `已回填「${targets[0].subject}」${r(res[0])}，请核对` : `已按最新说法回填 ${res[0].out.filled.length} 项，请核对`)
+        : `已回填 ${filledRes.length} 个事件，请核对`);
+    }
+  }, 850);
+}
+function r(res){ return `${res.out.filled.length} 项`; }
+function taskLevelReply(t, text){
+  const pending = t.events.filter(e => e.status === 'pending');
+  const subjects = pending.slice(0, 3).map(e => e.subject).join('、');
+  const how = t.mode === 'channel' ? '引用具体事件后再 @AI' : '引用具体事件后再发送';
+  return `我没能判断这句话属于哪个事件，没有写入任何表单。当前还有 ${pending.length} 个事件未提交${subjects ? `（${subjects}${pending.length > 3 ? ' 等' : ''}）` : ''}；请点名事件或位置，或 ${how}；如果适用于全部未提交事件，请说明「全部事件」。`;
+}
+function sendAttachment(input){
+  const t = currentTask();
+  if (!t) return;
+  let targets = pendingMentionEvents(t);
+  const mentions = targets.map(e => e.id);
+  const mentionAI = t.mode === 'channel' ? !!state.mentionAI : true;
+  if (!targets.length) {
+    const file0 = input.files && input.files[0];
+    targets = resolveUnquotedTargets(t, file0 ? file0.name : '');
+    if (!targets.length) {
+      targets = t.events.filter(e => e.status === 'pending');
+      if (targets.length > 1) {
+        toast('没能识别照片属于哪个事件，请引用具体事件，或让文件名包含事件名称/编号');
+        input.value = '';
+        return;
+      }
+    }
+  }
+  if (!targets.length) { toast('没有待处理事件'); input.value = ''; return; }
+  if (!canEdit(targets[0])) { toast('没有该项目权限'); input.value = ''; return; }
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) {
+    toast('文件不能超过 20MB');
+    input.value = '';
+    return;
+  }
+  if (!file.type.startsWith('image/')) {
+    toast('会话只支持图片；其他文件请在右侧证据上传');
+    input.value = '';
+    return;
+  }
+  const first = targets[0];
+  const ad = adapterOf(first);
+  let attach = { name:file.name, kind:'图片', preview:URL.createObjectURL(file) };
+  if (mentionAI) {
+    /* 照片先过视觉模型。识别置信度不足时不阻断上传，也不把文本当证据；
+       附件上只标“识别不确定”，由人看照片后补处理记录。 */
+    const raw = ad.ai.recognize ? ad.ai.recognize(file, first) : null;
+    const rec = typeof raw === 'string' ? { text:raw, confidence:1 } : (raw || {});
+    const recognized = String(rec.text || '').trim();
+    const confidence = Number(rec.confidence ?? 0);
+    const recognizeUncertain = !recognized || confidence < RECOGNIZE_MIN_CONFIDENCE;
+    attach.recognized = recognizeUncertain ? '' : recognized;
+    attach.recognizeUncertain = recognizeUncertain;
+    attach.recognizeConfidence = confidence;
+  }
+  pushActiveMessage(t, {
+    role:'user', eventId: mentions.length === 1 ? mentions[0] : null,
+    mentions, mentionAI, who:CURRENT_USER, time:nowClock(), seq:nextSeq(),
+    text: '现场照片已上传。', attach,
+    aiTargets: mentionAI ? targets.map(e => e.id) : []
+  });
+  input.value = '';
+  clearChatDraft();
+  renderChatCol();
+  if (!mentionAI) return;
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    const live = targets.filter(e => e.status === 'pending');
+    if (!live.length) return;
+    const res = live.map(ev => ({ ev, out: aiFillFromConversation(ev) }));
+    const filledRes = res.filter(rr => rr.out.filled.length);
+    const text = live.length === 1 ? adapterOf(live[0]).ai.attachment(live[0])
+      : `已对照 ${live.length} 个引用事件查看照片：${filledRes.length
+          ? filledRes.map(rr => `${rr.ev.subject} 填了 ${rr.out.filled.join('、')}`).join('；')
+          : '照片没有足够依据回填表单，请人工核对'}。AI 只回填不提交。`;
+    const msg = {
+      role:'ai', eventId: live.length === 1 ? live[0].id : null,
+      mentions: live.map(e => e.id), mentionAI:true, time:nowClock(),
+      text, cites:['现场照片', ...adapterOf(live[0]).ai.cites]
+    };
+    pushActiveMessage(t, msg);
+    msg.filled = filledRes.flatMap(rr => live.length === 1
+      ? rr.out.filled : rr.out.filled.map(f => `${rr.ev.subject} · ${f}`));
+    res.forEach(rr => {
+      announceOverwrites(rr.ev, rr.out.overwrites);
+      markAIFilledEvent(t, rr.ev);
+    });
+    renderChatCol();
+    renderEventCol();
+    renderStructuredCol();
+    if (attach.recognizeUncertain) toast('识别不确定，请人工确认');
+    else if (msg.filled.length) toast(live.length === 1
+      ? (t.multi ? `已回填「${live[0].subject}」${msg.filled.length} 项，请核对` : `已按最新说法回填 ${msg.filled.length} 项，请核对`)
+      : `已回填 ${filledRes.length} 个事件，请核对`);
+  }, 900);
+}
+function showTyping(){
+  const list = document.getElementById('chatList');
+  if (!list) return;
+  const el = document.createElement('div');
+  el.className = 'msg ai';
+  el.id = 'typing';
+  el.innerHTML = `<div class="avatar ai">AI</div><div class="bubble">
+    <div class="msg-meta"><b>AI 排查助手</b><span>正在输入</span></div>
+    <div class="dots"><i></i><i></i><i></i></div>
+  </div>`;
+  list.appendChild(el);
+  scrollChat();
+}
+function removeTyping(){
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+}
+/* AI 回填：平台只做“按声明校验后写入”，不认识字段含义。
+   约束：
+   1. 只写 feedback.fields 里声明过、且当前可见的组件；
+   2. 值必须符合组件类型（select/radio 必须在声明的选项里）；
+   3. 置信度达到 AI_FILL_MIN_CONFIDENCE 才写，没给按 0；
+   4. 人手动改过的字段不覆盖，附件字段 AI 不造；
+   5. 同一事实有多条说法时取最后一条有效说法，只覆盖 AI 自己持有、没被人工改过的值。 */
+function normalizeAIFieldValue(fd, raw){
+  if (raw == null || raw === '') return null;
+  const type = fd.component || 'text';
+  if (type === 'file') return null;
+  if (type === 'select' || type === 'radio') {
+    for (const o of fd.options || []) {
+      const value = typeof o === 'string' ? o : o.value;
+      const label = typeof o === 'string' ? o : (o.label ?? o.value);
+      if (raw === value || raw === label) return value;
+    }
+    return null;
+  }
+  if (type === 'number') {
+    const n = Number(raw);
+    return Number.isFinite(n) ? String(n) : null;
+  }
+  if (type === 'date') {
+    return /^\d{4}-\d{2}-\d{2}$/.test(String(raw)) ? String(raw) : null;
+  }
+  return String(raw).trim() || null;
+}
+
+function applyAIFields(ev, s){
+  const ad = adapterOf(ev);
+  const f = ev.form;
+  if (!f.aiFields) f.aiFields = [];
+  if (!f.aiSources) f.aiSources = {};
+  if (!f.aiConfidence) f.aiConfidence = {};
+  const vals = s.values || {};
+  const confs = s.confidence || {};
+  const seqs = s.seq || {};
+  const kinds = s.evidence || {};
+  const traces = s.trace || {};
+  const filled = [], cleared = [], overwrites = [];
+  /* 按声明顺序走：前面的字段先落，后面组件的 showIf 才有值可判 */
+  (ad.feedback.fields || []).forEach(fd => {
+    if (fd.component === 'file') return;
+    const isManual = (f.manualFields || []).includes(fd.key);
+
+    if (!Object.prototype.hasOwnProperty.call(vals, fd.key)) return;
+    /* 人工填过的字段只接受一种依据：比这次手填更晚的人的原话。
+       照片识别、原话摘要、AI 自己的推断一律不改人工值。 */
+    if (isManual) {
+      /* “更晚”按会话顺序比：依据这条消息要排在该字段最近一条表单修改提示之后；
+         来源草稿预填的值没有提示，视为早于所有消息（0）。 */
+      const noticeSeq = lastManualNoticeSeq(ev, fd.key);
+      const later = Number(seqs[fd.key] ?? -1) > noticeSeq;
+      if (kinds[fd.key] !== 'conversation' || !later) return;
+    }
+    if (!fieldVisible(fd, f.values)) return;
+
+    /* 置信度不够就不写；没给置信度按 0 处理。
+       已经由 AI 填着的值不动，只把置信度压下来——后来有人否认，值可以留，把握要降。 */
+    const conf = Number(confs[fd.key] ?? 0);
+    if (!(conf >= AI_FILL_MIN_CONFIDENCE)) {
+      if (f.aiFields.includes(fd.key) && Object.prototype.hasOwnProperty.call(confs, fd.key)) {
+        f.aiConfidence[fd.key] = Math.min(f.aiConfidence[fd.key] ?? 1, conf);
+      }
+      return;
+    }
+
+    const v = normalizeAIFieldValue(fd, vals[fd.key]);
+    if (v == null) return;
+    if (!f.aiFields.includes(fd.key)) f.aiFields.push(fd.key);
+    /* 来源跟着最后一条有效说法走：谁说的、什么时候、原话哪句 */
+    f.aiSources[fd.key] = s.sources?.[fd.key] || '会话记录';
+    f.aiConfidence[fd.key] = conf;
+    if (f.values[fd.key] === v) return;
+    const from = f.values[fd.key];
+    f.values[fd.key] = v;
+    /* 这是一次覆盖人工值：值改由 AI 持有，但要留痕并说出来 */
+    if (isManual) f.manualFields = f.manualFields.filter(x => x !== fd.key);
+    audit(ev, { key:fd.key, label:fd.label, from, to:v, source:'ai', who:'AI',
+                confidence:conf, reason:'extract', prevSource: isManual ? 'human' : 'ai' });
+    filled.push(fd.label);
+    if (isManual) overwrites.push({
+      key:fd.key, label:fd.label,
+      fromLabel: optionLabelOf(fd, from), toLabel: optionLabelOf(fd, v),
+      trace: traces[fd.key] || null
+    });
+  });
+  return { filled, cleared, overwrites };
+}
+
+/* 该字段最近一条“表单修改”系统提示的位置（顺序号）；没有提示 = 0，早于所有消息 */
+function lastManualNoticeSeq(ev, key){
+  let n = 0;
+  /* 只认这个事件自己（含整组）的消息，别的表单修改提示不算 */
+  messagesOfEvent(ev).forEach(m => {
+    if (m.kind === 'form_edit' && m.key === key && typeof m.seq === 'number' && m.seq > n) n = m.seq;
+  });
+  return n;
+}
+
+/* 选项值翻译成人看的字，避免会话里出现 boundary / management 这种编码 */
+function optionLabelOf(fd, v){
+  for (const o of fd.options || []) {
+    const val = typeof o === 'string' ? o : o.value;
+    if (val === v) return typeof o === 'string' ? o : (o.label ?? o.value);
+  }
+  return v;
+}
+
+/* 覆盖人工值必须在会话里说清楚：从哪个值改成哪个值、依据谁在几点说的哪句话 */
+function announceOverwrites(ev, list){
+  const task = taskOfEvent(ev);
+  const side = task && task.multi ? `在「${ev.subject}」右侧` : '右侧';
+  (list || []).forEach(o => {
+    const t = o.trace;
+    const basis = t ? `依据 ${t.time} ${t.who}说的「${t.quote}」` : '依据本轮会话';
+    pushChannelMessage(ev, {
+      role:'ai', eventId: ev.id, time:nowClock(),
+      text: o.fromLabel
+        ? `${side}「${o.label}」从「${o.fromLabel}」改为「${o.toLabel}」，${basis}。`
+        : `${side}「${o.label}」原来是空的，改为「${o.toLabel}」，${basis}。`
+    });
+  });
+}
+
+function aiFillFromConversation(ev){
+  const empty = { filled:[], cleared:[], overwrites:[] };
+  if (!ev || ev.status !== 'pending') return empty;
+  const ad = adapterOf(ev);
+  if (!ad.ai || !ad.ai.extract) return empty;
+  return applyAIFields(ev, ad.ai.extract(ev));
+}
+
+/* 打开事件时扫一次历史会话；之后每轮 AI 回复再增量识别 */
+function scanHistoryOnce(ev){
+  const empty = { filled:[], cleared:[], overwrites:[] };
+  if (!ev || ev.status !== 'pending' || ev.form.aiScanned) return empty;
+  ev.form.aiScanned = true;
+  const hasHuman = messagesOfEvent(ev).some(m => m.role === 'user');
+  if (!hasHuman) return empty;
+  const out = aiFillFromConversation(ev);
+  announceOverwrites(ev, out.overwrites);
+  return out;
+}
+
+/* ── 6.4 第三栏：反馈结论 ─────────────── */
+/* 平台只提供组件与动作：
+   组件   text / textarea / number / date / select / radio / file
+   动作   submit（校验通过后关事件，可带结论、可转处理单）
+   业务声明 fields[] 的顺序、类型、条件与 actions[] 的按钮；
+   内核不认识字段名，也不要求必须有“结论选择”。 */
+
+function condMet(cond, values){
+  if (!cond) return true;
+  const v = values[cond.field];
+  if (Array.isArray(cond.in)) return cond.in.includes(v);
+  return v === cond.equals;
+}
+function fieldVisible(fd, values){ return condMet(fd.showIf, values); }
+function fieldVisibleFor(fd, ev){ return fieldVisible(fd, ev.form.values); }
+
+function fieldRequired(fd, values){
+  if (fd.required) return true;
+  if (!fd.requiredWhen) return false;
+  return condMet(fd.requiredWhen, values);
+}
+
+function options(arr, cur, placeholder){
+  const head = placeholder && !cur ? `<option value="" selected disabled>${esc(placeholder)}</option>` : '';
+  return head + (arr || []).map(o => {
+    const value = typeof o === 'string' ? o : o.value;
+    const label = typeof o === 'string' ? o : (o.label ?? o.value);
+    return `<option value="${esc(value)}"${value === cur ? ' selected' : ''}>${esc(label)}</option>`;
+  }).join('');
+}
+
+function componentHTML(fd, ev, readOnly, aiTag){
+  const f = ev.form;
+  if (!fieldVisible(fd, f.values)) return '';
+  const required = fieldRequired(fd, f.values);
+  const star = required ? ' <b>*</b>' : '';
+  const label = `<label>${esc(fd.label)}${star} ${aiTag(fd.key, f.aiSources?.[fd.key])}</label>`;
+  const dis = readOnly ? 'disabled' : '';
+  const val = f.values[fd.key] ?? '';
+  const type = fd.component || 'text';
+
+  if (type === 'radio') {
+    return `<div class="field">${label}
+      <div class="dest" style="--n:${(fd.options || []).length}">
+        ${(fd.options || []).map(o => `<label class="${val === o.value ? 'on' : ''}" onclick="${readOnly ? '' : `setValue('${fd.key}','${o.value}', true)`}">
+          <span class="radio"></span><b>${esc(o.label)}</b>${o.hint ? `<small>${esc(o.hint)}</small>` : ''}
+        </label>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  if (type === 'file') {
+    const files = f.files[fd.key] || [];
+    return `<div class="field">${label}
+      ${readOnly ? '' : `<label class="upload">
+        <input type="file" multiple accept="${ATTACH_ACCEPT}" onchange="addFiles('${fd.key}', this.files)">
+        <span class="up-ico">＋</span>
+        <div><b>选择文件</b>${fd.hint ? `<em>${esc(fd.hint)}</em>` : ''}</div>
+      </label>`}
+      <div class="files">${files.map((name, i) => `<span class="file"><em class="ftype">${esc(fileTypeLabel(name))}</em>${esc(name)}<i class="dl" onclick="downloadFile('${fd.key}', ${i})">下载</i>${readOnly ? '' : `<i onclick="removeFile('${fd.key}', ${i})">×</i>`}</span>`).join('')}</div>
+    </div>`;
+  }
+
+  if (type === 'select') {
+    return `<div class="field">${label}<select ${dis} onchange="setValue('${fd.key}', this.value)">
+      ${options(fd.options, val, fd.placeholder)}</select></div>`;
+  }
+
+  if (type === 'textarea') {
+    return `<div class="field">${label}<textarea ${dis} oninput="setValue('${fd.key}', this.value)"
+      placeholder="${esc(fd.placeholder || '')}">${esc(val)}</textarea></div>`;
+  }
+
+  const inputType = type === 'date' ? 'date' : type === 'number' ? 'number' : 'text';
+  return `<div class="field">${label}<input type="${inputType}" ${dis} value="${esc(val)}"
+    placeholder="${esc(fd.placeholder || '')}" oninput="setValue('${fd.key}', this.value)"></div>`;
+}
+
+function renderStructuredCol(){
+  const t = currentTask(), ev = currentEvent();
+  if (!t) return;
+  if (t.events.length > 1 && state.rightMode === 'batch') renderBatchWorkspace(t);
+  else if (ev) renderSingleForm();
+}
+
+function isBatchChecked(ev){
+  return state.batchChecked[ev.id] !== false;
+}
+function setBatchFilter(k){
+  state.batchFilter = k;
+  renderStructuredCol();
+}
+function toggleBatchCheck(id, checked){
+  state.batchChecked[id] = !!checked;
+  renderStructuredCol();
+}
+function toggleBatchAll(){
+  const t = currentTask();
+  if (!t) return;
+  const sel = t.events.filter(e => e.status === 'pending' && eventStateKey(e) === 'complete');
+  const all = sel.length > 0 && sel.every(isBatchChecked);
+  sel.forEach(e => { state.batchChecked[e.id] = !all; });
+  renderStructuredCol();
+}
+function batchRowSub(ev){
+  const key = eventStateKey(ev);
+  const oc = ev.form.values.outcome ? outcomeLabel(ev.form.values.outcome, ev.source) : '未选结论';
+  const miss = fieldMissingList(ev);
+  const complete = key === 'complete';
+  const detail = complete ? '字段完整' : `缺少${miss.map(f => f.label).join('、')}`;
+  const prefix = ev.form.aiFields?.length ? 'AI 草稿 · ' : '';
+  return `结论：${oc} · ${prefix}${detail}`;
+}
+function batchRowHTML(ev){
+  const complete = eventStateKey(ev) === 'complete';
+  const checked = complete && isBatchChecked(ev);
+  return `<div class="ws-row ${checked ? 'on' : ''} ${complete ? '' : 'manual'}">
+    <label class="ws-check">
+      <input type="checkbox" ${checked ? 'checked' : ''} ${complete ? '' : 'disabled'} onchange="toggleBatchCheck('${ev.id}', this.checked)">
+    </label>
+    <div class="ws-row-main">
+      <div class="ws-row-title"><b>${esc(ev.subject)}</b><span class="ws-eid">· ${esc(ev.id)}</span></div>
+      <div class="ws-row-meta">${esc(batchRowSub(ev))}</div>
+    </div>
+    <button class="ws-view-btn" onclick="openSingleForm('${ev.id}')">查看</button>
+  </div>`;
+}
+function renderBatchWorkspace(t){
+  const st = workspaceStats(t);
+  const pending = t.events.filter(e => e.status === 'pending');
+  const filter = state.batchFilter === 'manual' ? 'manual' : 'complete';
+  const rows = pending.filter(e => eventStateKey(e) === filter);
+  const selectable = pending.filter(e => eventStateKey(e) === 'complete');
+  const checkedList = selectable.filter(isBatchChecked);
+  const allChecked = selectable.length > 0 && checkedList.length === selectable.length;
+  const selectableInFilter = filter === 'complete' && selectable.length > 0;
+  document.getElementById('colStructured').innerHTML = `
+    <div class="col-head ws-head">
+      <div>
+        <div class="ws-title">反馈处理工作区</div>
+        <div class="ws-sub">批量审核 · 统一反馈表单</div>
+      </div>
+    </div>
+    <div class="ws-body">
+      <div class="ws-progress">
+        <div class="ws-progress-k">当前任务反馈进度</div>
+        <div class="ws-progress-main"><b>${st.done}</b><span class="total">/ ${st.total}</span><span class="unit">个事件已完成</span></div>
+        <div class="ws-bar"><i style="width:${st.total ? Math.round(st.done / st.total * 100) : 0}%"></i></div>
+        <div class="ws-progress-grid">
+          <div><b>${st.complete}</b><span>草稿完整</span></div>
+          <div><b>${st.manual}</b><span>需人工处理</span></div>
+        </div>
+      </div>
+      <div class="ws-list-head">
+        <div class="ws-list-title">未提交事件 <span>${st.pending}</span></div>
+        <span class="ws-list-note">逐事件记录提交结果</span>
+      </div>
+      <div class="ws-filters">
+        <div class="ws-tabs">
+          <button class="ws-chip ${filter === 'complete' ? 'on' : ''}" onclick="setBatchFilter('complete')">草稿完整 ${st.complete}</button>
+          <button class="ws-chip ${filter === 'manual' ? 'on' : ''}" onclick="setBatchFilter('manual')">需人工处理 ${st.manual}</button>
+        </div>
+        <label class="ws-all ${selectableInFilter ? '' : 'disabled'}">
+          <input type="checkbox" ${selectableInFilter && allChecked ? 'checked' : ''} ${selectableInFilter ? '' : 'disabled'} onchange="toggleBatchAll()">
+          全选
+        </label>
+      </div>
+      <div class="ws-list">
+        ${rows.length ? rows.map(batchRowHTML).join('') : `<div class="ws-empty">${filter === 'complete' ? '没有草稿完整的事件，切到「需人工处理」查看缺什么。' : '没有需要人工处理的事件。'}</div>`}
+      </div>
+    </div>
+    <div class="ws-foot">
+      <div class="ws-foot-note">批量提交时，系统会逐事件提交各自的反馈表单数据。允许部分成功；每个事件分别记录提交结果。未选中或校验未通过的事件不会提交。</div>
+      <div class="ws-foot-actions">
+        <span class="ws-selected">已选 <b>${checkedList.length}</b> 个</span>
+        <button class="btn primary" ${checkedList.length ? '' : 'disabled'} onclick="runWorkspaceBatchSubmit()">提交所选${checkedList.length ? `（${checkedList.length}）` : ''}</button>
+      </div>
+    </div>`;
+}
+function runWorkspaceBatchSubmit(){
+  const t = currentTask();
+  if (!t) return;
+  if (!canEdit(t.events[0])) { toast('没有该项目权限'); return; }
+  const selected = t.events.filter(e => e.status === 'pending' && eventStateKey(e) === 'complete' && isBatchChecked(e));
+  if (!selected.length) { toast('请先勾选草稿完整的事件'); return; }
+  const ad = adapterOf(selected[0]);
+  const outFd = (ad.feedback.fields || []).find(f => f.key === 'outcome');
+  const outcomeName = v => outFd ? (optionLabelOf(outFd, v) || '未选结论') : '—';
+  const lines = selected.slice(0, 6).map(e => `${esc(e.subject)} · ${esc(e.id)}：${esc(outcomeName(e.form.values.outcome))}`).join('<br>');
+  const body = `<p>将对所选 ${selected.length} 个事件按各自当前反馈表单提交，不互相覆盖。</p>`
+    + `<div class="confirm-list mono">${lines}${selected.length > 6 ? `<br>…等 ${selected.length} 个事件` : ''}</div>`
+    + `<p>逐事件校验、留痕、回写；允许部分成功。提交后不能再修改。</p>`;
+  askConfirm(() => executeWorkspaceBatchSubmit(t, selected.map(e => e.id)), {
+    title: `提交所选 ${selected.length} 个事件？`, body, okLabel: '确认提交'
+  });
+}
+function executeWorkspaceBatchSubmit(t, ids){
+  if (!canEdit(t.events[0])) { toast('没有该项目权限'); return; }
+  let done = 0, failed = 0;
+  ids.forEach(id => {
+    const ev = t.events.find(e => e.id === id);
+    if (!ev || ev.status !== 'pending') return;
+    if (fieldMissingList(ev).length) { failed++; return; }
+    const ad = adapterOf(ev);
+    const action = (ad.feedback.actions || []).find(a => a.kind === 'submit') || { label:'提交' };
+    const fromStatus = ev.status;
+    ev.status = 'done';
+    ev.outcome = ev.form.values.outcome || null;
+    audit(ev, { key:'__action__', label:action.label, from:fromStatus, to:'done',
+                source:'human', who:CURRENT_USER, reason:'batch_submit', outcome:ev.form.values.outcome || '' });
+    delete state.batchChecked[ev.id];
+    done++;
+  });
+  syncTask(t);
+  if (done) t.updatedAt = '今天 ' + nowClock();
+  if (done) {
+    pushActiveMessage(t, { role:'system', kind:'batch_submit', eventId:'all', time:nowClock(),
+      text: `${CURRENT_USER} 批量提交 ${done} 个事件${failed ? `，${failed} 个未通过校验` : ''}（反馈处理工作区）` });
+  }
+  if (!t.events.some(e => e.status === 'pending' && eventStateKey(e) === 'complete')
+      && t.events.some(e => e.status === 'pending' && eventStateKey(e) === 'manual')) {
+    state.batchFilter = 'manual';
+  }
+  renderTopbar();
+  renderEventCol();
+  renderChatCol();
+  renderStructuredCol();
+  toast(done ? `已提交 ${done} 个事件${failed ? `，${failed} 个失败` : ''}` : '没有可提交的事件');
+}
+
+function renderSingleForm(){
+  const t = currentTask();
+  const ev = currentEvent();
+  const ad = adapterOf(ev);
+  const readOnly = ev.status !== 'pending';
+  const f = ev.form;
+  const stateKey = eventStateKey(ev);
+  const headLabel = stateKey === 'done' ? eventStatusLabel(ev) : eventStateLabel(ev);
+  const aiTag = (k, src) => {
+    if (!f.aiFields?.includes(k)) return '';
+    const conf = f.aiConfidence?.[k];
+    const tip = `来源：${src || ''}${conf ? ` · 置信度 ${Math.round(conf * 100)}%` : ''}`;
+    return `<span class="ai-tag" title="${esc(tip)}">AI</span>`;
+  };
+  const actions = (ad.feedback.actions || []).filter(a => condMet(a.showIf, f.values));
+  document.getElementById('colStructured').innerHTML = `
+    <div class="col-head ws-single-head">
+      <div class="ws-single-left">
+        ${t.multi ? `<button class="ws-back" onclick="backToBatch()">← 批量处理</button>` : ''}
+        <div class="col-title">事件反馈</div>
+      </div>
+      <button class="btn-line ws-detail-btn" onclick="openEventDrawer('${ev.id}', event)">查看事件详情 ↗</button>
+    </div>
+    <div class="struct-body">
+      <div class="ws-single-ev">
+        <div><b>${esc(ev.subject)}</b><span class="ws-eid">· ${esc(ev.id)}</span></div>
+        <span class="status st-${stateKey === 'complete' ? 'complete' : stateKey === 'manual' ? 'manual' : 'done'}">${esc(headLabel)}</span>
+      </div>
+      ${readOnly ? `<div class="readonly-banner">事件已处理完，以下为归档记录，不可修改。</div>` : ''}
+
+      <section class="form-sec">
+        ${(ad.feedback.fields || []).map(fd => componentHTML(fd, ev, readOnly, aiTag)).join('')}
+
+        <div class="struct-actions">
+          ${readOnly
+            ? `<div class="archived-note">事件已归档，证据附件可在此下载。</div>`
+            : actions.map(a => `<button class="btn primary" onclick="runAction('${a.key}')">${esc(a.label)}</button>`).join('')}
+        </div>
+      </section>
+    </div>`;
+}
+
+function setValue(k, v, rerender){
+  const ev = currentEvent();
+  if (!ev) return;
+  if (ev.status !== 'pending') { toast('该事件已被处理，不能再修改'); return; }
+  if (!canEdit(ev)) return;
+  const from = ev.form.values[k];
+  if (from === v) return;
+  ev.form.values[k] = v;
+  /* 人一改，这个字段就归人：AI 不能拿自己的推断改它；
+     只有比这次手填更晚的人的原话，才能再改（见 applyAIFields） */
+  if (!ev.form.manualFields.includes(k)) ev.form.manualFields.push(k);
+  const seq = nextSeq();
+  ev.form.aiFields = (ev.form.aiFields || []).filter(x => x !== k);
+  if (ev.form.aiSources) delete ev.form.aiSources[k];
+  if (ev.form.aiConfidence) delete ev.form.aiConfidence[k];
+  audit(ev, { key:k, label:fieldLabel(ev, k), from, to:v, source:'human', who:CURRENT_USER, reason:'manual' });
+  noteManualEdit(ev, k, from, v, seq);
+  if (rerender) renderStructuredCol();
+  renderEventCol();
+}
+
+/* 人工改字段在会话里留一句，让其他参与者和 AI 都知道当前取值。
+   它是系统提示，不是“人说的话”：extract 只读 role==='user'，不会拿它当依据；
+   连续改同一格（打字、点选项看条件字段）合并成一条，顺序号跟着最后一次改走。 */
+function manualValueText(fd, v){
+  if (v == null || v === '') return '';
+  const s = String(optionLabelOf(fd, v));
+  return s.length > 40 ? s.slice(0, 40) + '…' : s;
+}
+function noteManualEdit(ev, key, from, to, seq){
+  const fd = (adapterOf(ev)?.feedback?.fields || []).find(f => f.key === key);
+  if (!fd) return;
+  const task = taskOfEvent(ev);
+  const label = fd.label || key;
+  const side = task && task.multi ? `在「${ev.subject}」右侧` : '在右侧';
+  const a = manualValueText(fd, from), b = manualValueText(fd, to);
+  const text = b
+    ? (a ? `${CURRENT_USER} ${side}把「${label}」从「${a}」改为「${b}」`
+         : `${CURRENT_USER} ${side}填写「${label}」：「${b}」`)
+    : `${CURRENT_USER} ${side}清空「${label}」`;
+  const list = task ? (task.mode === 'channel' ? (task.channel || (task.channel = [])) : (task.session || (task.session = []))) : (ev.messages || (ev.messages = []));
+  const last = list[list.length - 1];
+  if (last && last.kind === 'form_edit' && last.who === CURRENT_USER && last.key === key && last.eventId === ev.id) {
+    last.text = text; last.from = from; last.to = to; last.seq = seq; last.time = nowClock();
+  } else {
+    list.push({ role:'system', kind:'form_edit', eventId: ev.id, who:CURRENT_USER, key, from, to, seq,
+                time:nowClock(), text });
+  }
+  renderChatList();
+}
+function addFiles(key, fileList){
+  const ev = currentEvent();
+  if (!ev) return;
+  if (ev.status !== 'pending') { toast('该事件已被处理，不能再修改'); return; }
+  if (!canEdit(ev)) return;
+  const list = ev.form.files[key] || (ev.form.files[key] = []);
+  const from = list.slice();
+  const incoming = Array.from(fileList);
+  const badExt = incoming.find(f => !ATTACH_EXTS.includes(extOf(f.name)));
+  if (badExt) { toast(`不支持 ${extOf(badExt.name).toUpperCase() || '该'} 格式，只能传图片、PDF、Office、TXT、CSV`); return; }
+  const tooBig = incoming.find(f => f.size > ATTACH_MAX_MB * 1024 * 1024);
+  if (tooBig) { toast(`单个文件不能超过 ${ATTACH_MAX_MB}MB`); return; }
+  /* 会话图片和证据文件合计 20 个 */
+  const chatImages = messagesOfEvent(ev).filter(m => m.attach).length;
+  if (list.length + chatImages + incoming.length > ATTACH_MAX_COUNT) {
+    toast(`本事件附件合计最多 ${ATTACH_MAX_COUNT} 个，请先删除或减少后重试`);
+    return;
+  }
+  incoming.forEach(f => list.push(f.name));
+  if (!ev.form.manualFields.includes(key)) ev.form.manualFields.push(key);
+  audit(ev, { key, label:fieldLabel(ev, key), from:from.join('、'), to:list.join('、'), source:'human', who:CURRENT_USER, reason:'manual' });
+  renderStructuredCol();
+  renderEventCol();
+}
+function removeFile(key, i){
+  const ev = currentEvent();
+  if (!ev) return;
+  if (ev.status !== 'pending') { toast('该事件已被处理，不能再修改'); return; }
+  if (!canEdit(ev)) return;
+  const list = ev.form.files[key] || [];
+  const from = list.slice();
+  list.splice(i, 1);
+  if (!ev.form.manualFields.includes(key)) ev.form.manualFields.push(key);
+  audit(ev, { key, label:fieldLabel(ev, key), from:from.join('、'), to:list.join('、'), source:'human', who:CURRENT_USER, reason:'manual' });
+  renderStructuredCol();
+  renderEventCol();
+}
+
+function runAction(key){
+  const t = currentTask(), ev = currentEvent();
+  if (!t || !ev) return;
+  /* 先提交者胜：后到者的提交/修改一律拒绝，提示已被处理。
+     真实实现由服务端在 submit 时做状态校验，第二个请求返回“已被处理”。 */
+  if (ev.status !== 'pending') {
+    toast('该事件已被处理');
+    renderChatCol();
+    renderStructuredCol();
+    return;
+  }
+  if (!canEdit(ev)) { toast('没有该项目权限'); return; }
+  const ad = adapterOf(ev);
+  const action = (ad.feedback.actions || []).find(a => a.key === key);
+  if (!action || action.kind !== 'submit') return;
+
+  /* 只校验“当前可见且必填”的组件，规则全由声明决定 */
+  const missing = (ad.feedback.fields || []).find(fd => {
+    if (!fieldVisibleFor(fd, ev) || !fieldRequired(fd, ev.form.values)) return false;
+    if (fd.component === 'file') return !(ev.form.files[fd.key] || []).length;
+    return !String(ev.form.values[fd.key] ?? '').trim();
+  });
+  if (missing) {
+    const verb = missing.component === 'file' ? '请先上传'
+      : missing.component === 'select' || missing.component === 'radio' ? '请先选择' : '请先填写';
+    toast(missing.requiredMsg || `${verb}${missing.label}`);
+    return;
+  }
+  /* 校验通过后再做通用二次确认；确认框不提示说法差异，也不额外拦截 */
+  askConfirm(() => commitSubmit(t, ev, action));
+}
+
+function commitSubmit(t, ev, action){
+  /* 确认期间事件可能已被别人提交，落地前再校验一次 */
+  if (!ev || ev.status !== 'pending') {
+    toast('该事件已被处理');
+    if (t) syncTask(t);
+    renderTopbar();
+    renderEventCol();
+    renderChatCol();
+    renderStructuredCol();
+    return;
+  }
+  if (!canEdit(ev)) { toast('没有该项目权限'); return; }
+  const fromStatus = ev.status;
+  ev.status = 'done';
+  ev.outcome = ev.form.values.outcome || null;   // 结论是表单字段，按钮不携带
+
+  audit(ev, { key:'__action__', label:action.label, from:fromStatus, to:'done',
+              source:'human', who:CURRENT_USER, reason:'submit', outcome:ev.form.values.outcome || '' });
+  toast('已提交，事件已关闭');
+
+  syncTask(t);
+  if (ev.status !== 'pending') t.updatedAt = '今天 ' + nowClock();
+
+  renderTopbar();
+  renderEventCol();
+  renderChatCol();
+  renderStructuredCol();
+}
+
+/* ═══════════════════════════════════════════
+   7. 总渲染
+   ═══════════════════════════════════════════ */
+function render(){
+  renderTopbar();
+  const home = document.getElementById('homeView');
+  const cs = document.getElementById('caseView');
+  if (state.view === 'home') {
+    home.style.display = 'block';
+    cs.style.display = 'none';
+    renderHome();
+  } else {
+    home.style.display = 'none';
+    cs.style.display = 'flex';
+    renderCase();
+  }
+}
+
+render();
+</script>
+</body>
+</html>

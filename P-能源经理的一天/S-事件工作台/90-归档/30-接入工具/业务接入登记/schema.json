@@ -1,0 +1,153 @@
+{
+  "_说明": "接入登记的合法形状。业务填的 JSON 必须符合这里；validate.py 按此判定。改白名单只改这个文件。",
+  "detail_components": [
+    {
+      "key": "text",
+      "label": "文本",
+      "requires": [],
+      "note": "名称、编码、备注"
+    },
+    {
+      "key": "number",
+      "label": "数字",
+      "requires": [
+        "unit"
+      ],
+      "note": "必须给单位"
+    },
+    {
+      "key": "date",
+      "label": "日期",
+      "requires": [],
+      "note": "单个时间点"
+    },
+    {
+      "key": "date_range",
+      "label": "日期区间",
+      "requires": [],
+      "note": "起止两个日期"
+    },
+    {
+      "key": "tag",
+      "label": "标签",
+      "requires": [
+        "options"
+      ],
+      "note": "值要命中枚举"
+    },
+    {
+      "key": "link",
+      "label": "链接",
+      "requires": [],
+      "note": "仅 HTTPS"
+    },
+    {
+      "key": "metric",
+      "label": "指标块",
+      "requires": [
+        "unit"
+      ],
+      "note": "主指标专用，全详情区只有一个"
+    },
+    {
+      "key": "image",
+      "label": "图片",
+      "requires": [],
+      "note": "来源给的缩略图，一期可不做"
+    }
+  ],
+  "form_components": [
+    {
+      "key": "text",
+      "label": "单行文本",
+      "requires": []
+    },
+    {
+      "key": "textarea",
+      "label": "多行文本",
+      "requires": []
+    },
+    {
+      "key": "number",
+      "label": "数字",
+      "requires": []
+    },
+    {
+      "key": "date",
+      "label": "日期",
+      "requires": []
+    },
+    {
+      "key": "select",
+      "label": "下拉",
+      "requires": [
+        "options"
+      ],
+      "when": "选项多于 5 项"
+    },
+    {
+      "key": "radio_card",
+      "label": "单选卡片",
+      "requires": [
+        "options"
+      ],
+      "when": "选项 ≤5 项且要突出选择"
+    },
+    {
+      "key": "attachment",
+      "label": "附件",
+      "requires": [],
+      "when": "类型与数量按平台统一口径：图片 / PDF / Office / TXT / CSV，单文件 20MB，单事件 20 个"
+    }
+  ],
+  "priority_levels": [
+    "高",
+    "中",
+    "低"
+  ],
+  "time_windows": [
+    "until_closed",
+    "fixed_hours"
+  ],
+  "task_verbs": [
+    "排查",
+    "核查",
+    "处置",
+    "复核"
+  ],
+  "ai_fill_modes": [
+    "auto",
+    "manual_only"
+  ],
+  "ai_evidence": [
+    "conversation",
+    "photo",
+    "tool",
+    "event_field"
+  ],
+  "analysis_kinds": [
+    "series",
+    "table"
+  ],
+  "writeback_default_payload": [
+    "outcome",
+    "confirm_type",
+    "boundary_status",
+    "record",
+    "operator",
+    "closed_at"
+  ],
+  "limits": {
+    "max_detail_items": 6,
+    "max_form_fields": 8,
+    "max_options": 12,
+    "max_select_options_recommended": 5,
+    "one_level_condition_only": true
+  },
+  "code_rule": "^[a-z][a-z0-9_]{1,39}$",
+  "scope": {
+    "manual_only": true,
+    "criteria": "必填：什么算需要人工介入",
+    "not_pushed": "建议至少 2 类不推的事件例子（不足会提醒 W009）"
+  }
+}

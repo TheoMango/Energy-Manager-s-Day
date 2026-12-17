@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>能源经理的一天 · 工作台原型</title>
+<style>
+:root{
+  --paper:#F1EEE4;
+  --paper-2:#F7F4EA;
+  --card:#FCFAF3;
+  --ink:#16211C;
+  --ink-2:#4B564E;
+  --ink-3:#8B948B;
+  --line:#DCD6C4;
+  --line-2:#EBE6D6;
+  --green:#12382B;
+  --green-2:#2C7358;
+  --green-3:#7FA694;
+  --red:#A93B26;
+  --red-bg:#F6EAE6;
+  --amber:#A2701A;
+  --amber-bg:#F8F0DF;
+  --blue:#31536B;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+  --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 12% -8%, #FFFDF6 0%, transparent 60%),
+    radial-gradient(900px 500px at 92% 4%, #E8EEE6 0%, transparent 55%),
+    var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  line-height:1.62;
+  padding-bottom:80px;
+}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ───── masthead ───── */
+.masthead{max-width:1240px;margin:0 auto;padding:72px 32px 0}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--green-2);text-transform:uppercase}
+.masthead h1{
+  font-family:var(--serif);font-size:clamp(40px,6vw,74px);font-weight:600;
+  letter-spacing:.02em;line-height:1.1;margin:16px 0 0;color:var(--green);
+}
+.masthead .sub{font-family:var(--serif);font-size:clamp(15px,1.6vw,19px);color:var(--ink-2);margin:14px 0 0;letter-spacing:.04em}
+.rule{height:1px;background:var(--line);margin:34px 0 0;position:relative}
+.rule::after{content:"";position:absolute;left:0;top:-3px;width:64px;height:7px;background:var(--green)}
+.thesis{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:36px 0 0;border:1px solid var(--line);border-radius:2px;overflow:hidden;background:var(--card)}
+.thesis > div{padding:22px 26px;font-size:14.5px;color:var(--ink-2);line-height:1.7}
+.thesis > div + div{border-left:1px solid var(--line)}
+.thesis b{display:block;font-family:var(--serif);font-size:19px;color:var(--green);margin-bottom:8px;letter-spacing:.02em}
+.thesis em{font-style:normal;color:var(--red);font-weight:600}
+
+/* ───── section heads ───── */
+.sec{max-width:1240px;margin:78px auto 0;padding:0 32px}
+.sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.sec-head .idx{font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:.1em}
+.sec-head h2{font-family:var(--serif);font-size:27px;font-weight:600;margin:0;color:var(--green);letter-spacing:.02em}
+.sec-head .note{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
+
+/* ───── phone ───── */
+.phones{display:flex;flex-wrap:wrap;gap:56px 44px;justify-content:flex-start;margin-top:44px}
+.phone-wrap{width:375px}
+.phone-cap{margin-bottom:16px}
+.phone-cap .n{font-family:var(--mono);font-size:11px;color:var(--green-2);letter-spacing:.16em}
+.phone-cap .t{font-family:var(--serif);font-size:18px;color:var(--green);margin-top:3px;letter-spacing:.03em}
+.phone-cap .d{font-size:12.5px;color:var(--ink-3);margin-top:5px;line-height:1.55}
+.phone{
+  width:375px;height:812px;background:#fff;border-radius:46px;
+  border:11px solid #1C2421;position:relative;overflow:hidden;
+  box-shadow:0 30px 60px -26px rgba(18,56,43,.42), 0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.1);
+}
+.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:106px;height:27px;background:#1C2421;border-radius:15px;z-index:70}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:#fff}
+.screen::-webkit-scrollbar{display:none}
+
+/* status bar */
+.sbar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 26px;font-size:13.5px;font-weight:600;letter-spacing:.02em;position:relative;z-index:50}
+.sbar .r{display:flex;align-items:center;gap:5px}
+.sig{display:flex;align-items:flex-end;gap:1.5px;height:10px}
+.sig i{display:block;width:2.5px;background:currentColor;border-radius:1px}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:10px}
+.bat{width:20px;height:10px;border:1.4px solid currentColor;border-radius:2.5px;position:relative;opacity:.9}
+.bat::after{content:"";position:absolute;left:1.4px;top:1.4px;bottom:1.4px;width:72%;background:currentColor;border-radius:1px}
+.bat::before{content:"";position:absolute;right:-3px;top:3px;height:4px;width:1.6px;background:currentColor;border-radius:0 1px 1px 0}
+
+/* dark header block */
+.dhead{background:var(--green);color:#F4F1E6;padding:6px 22px 20px;position:relative}
+.dhead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(255,255,255,.12)}
+.dhead .row1{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#9FBDAD;letter-spacing:.06em}
+.dhead .who{font-family:var(--serif);font-size:15px;color:#E9EFE4;letter-spacing:.06em}
+.dhead .proj{font-family:var(--serif);font-size:25px;font-weight:600;margin-top:14px;letter-spacing:.03em;display:flex;align-items:center;gap:7px;color:#FFFDF5}
+.dhead .proj svg{opacity:.55}
+.dhead .meta{margin-top:9px;font-size:12.5px;color:#9FBDAD;letter-spacing:.04em;display:flex;gap:10px;align-items:center}
+.dhead .meta b{color:#E8C98A;font-weight:600}
+.chips{display:flex;gap:7px;margin-top:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid rgba(255,255,255,.22);border-radius:3px;padding:5px 11px;font-size:12px;color:#C6D6CB;letter-spacing:.03em;white-space:nowrap}
+.chip.on{background:#F4F1E6;border-color:#F4F1E6;color:var(--green);font-weight:600}
+.chip .c{font-family:var(--mono);font-size:10.5px;opacity:.75;margin-left:4px}
+
+/* paper body */
+.pbody{padding:0 0 96px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line-2)}
+.counts > div{padding:14px 0 13px;text-align:center;border-right:1px solid var(--line-2)}
+.counts > div:last-child{border-right:0}
+.counts .v{font-family:var(--mono);font-size:21px;font-weight:600;line-height:1}
+.counts .k{font-size:11px;color:var(--ink-3);margin-top:6px;letter-spacing:.08em}
+.c-red .v{color:var(--red)} .c-amb .v{color:var(--amber)} .c-ink .v{color:var(--ink-2)}
+
+.grphead{display:flex;align-items:center;gap:9px;padding:20px 22px 9px}
+.grphead .bar{width:3px;height:13px;border-radius:1px}
+.grphead .lb{font-size:12.5px;font-weight:600;letter-spacing:.1em;color:var(--ink-2)}
+.grphead .ct{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+.grphead .more{margin-left:auto;font-size:11.5px;color:var(--ink-3)}
+
+.tcard{margin:0 16px 9px;background:var(--card);border:1px solid var(--line-2);border-left:3px solid var(--line);border-radius:5px;padding:13px 15px;position:relative}
+.tcard.r{border-left-color:var(--red)}
+.tcard.a{border-left-color:var(--amber)}
+.tcard.g{border-left-color:var(--green-3)}
+.tcard .top{display:flex;align-items:flex-start;gap:8px}
+.tcard .ti{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.45;flex:1;letter-spacing:.01em}
+.tcard .sc{font-family:var(--mono);font-size:13px;font-weight:600;white-space:nowrap}
+.tcard .sub{font-size:12px;color:var(--ink-3);margin-top:6px;line-height:1.6}
+.tcard .sub b{color:var(--red);font-weight:600}
+.tcard .sub .am{color:var(--amber)}
+.tcard .acts{display:flex;gap:7px;margin-top:11px;align-items:center}
+.btn{font-size:12.5px;padding:6px 13px;border-radius:3px;border:1px solid var(--green);background:var(--green);color:#F5F2E7;letter-spacing:.04em;font-weight:500}
+.btn.ghost{background:transparent;color:var(--green-2);border-color:var(--line)}
+.btn.mini{padding:4px 10px;font-size:11.5px}
+.meta-line{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+
+/* tabbar */
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:78px;background:rgba(252,250,243,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line-2);display:flex;padding:8px 6px 0;z-index:55}
+.tabbar > div{flex:1;text-align:center;font-size:10.5px;color:var(--ink-3);letter-spacing:.04em}
+.tabbar svg{display:block;margin:0 auto 3px;opacity:.55}
+.tabbar .on{color:var(--green)}
+.tabbar .on svg{opacity:1}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;background:#1C2421;opacity:.28;border-radius:3px;z-index:60}
+
+/* ───── screen 2/共性 appbar ───── */
+.appbar{height:52px;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid var(--line-2);gap:10px;background:#fff;position:relative;z-index:20}
+.appbar .bk{display:flex;align-items:center;gap:4px;font-size:13.5px;color:var(--ink-2)}
+.appbar .ti{font-family:var(--serif);font-size:16px;color:var(--green);letter-spacing:.03em}
+.appbar .rt{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
+
+.pad{padding:18px 20px 104px}
+.tagline{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.tag{border-radius:2px;padding:2.5px 7px;font-size:10.5px;letter-spacing:.08em;font-weight:600}
+.tag.rd{background:var(--red-bg);color:var(--red)}
+.tag.am{background:var(--amber-bg);color:var(--amber)}
+.tag.gn{background:#E8EFE8;color:var(--green-2)}
+.tag.gy{background:#EFEDE4;color:var(--ink-3)}
+.tag.bk{background:var(--green);color:#F3F0E4}
+.h1m{font-family:var(--serif);font-size:23px;line-height:1.35;color:var(--green);letter-spacing:.02em;margin:0}
+.h2m{font-size:11.5px;letter-spacing:.12em;color:var(--ink-3);margin:20px 0 9px;display:flex;align-items:center;gap:8px}
+.h2m::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.lbl{font-size:12px;color:var(--ink-3);letter-spacing:.04em}
+.val{font-family:var(--mono);font-size:13px;color:var(--ink)}
+
+.alertbox{border:1px solid #E7CFC6;background:var(--red-bg);border-radius:5px;padding:12px 14px;margin-top:14px}
+.alertbox .k{font-size:11px;color:var(--red);letter-spacing:.1em;font-weight:600}
+.alertbox .v{font-size:12.5px;color:#6E2E1F;margin-top:5px;line-height:1.65}
+
+.prog{height:5px;background:#E9E5D6;border-radius:3px;overflow:hidden;margin-top:9px}
+.prog > i{display:block;height:100%;background:var(--green-2);border-radius:3px}
+
+.steps{margin-top:6px}
+.step{display:flex;gap:11px;padding:9px 0;border-bottom:1px dashed var(--line-2)}
+.step:last-child{border-bottom:0}
+.step .dot{width:17px;height:17px;border-radius:50%;border:1.4px solid var(--line);flex:0 0 auto;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--ink-3)}
+.step.done .dot{background:var(--green-2);border-color:var(--green-2);color:#fff}
+.step.now .dot{border-color:var(--amber);background:var(--amber-bg);color:var(--amber)}
+.step .tx{font-size:13px;color:var(--ink);line-height:1.55}
+.step.done .tx{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line)}
+.step .tx small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+
+.slot{border:1px dashed var(--line);border-radius:4px;padding:10px 12px;display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink-2);margin-bottom:7px;background:#FEFCF6}
+.slot .st{margin-left:auto;font-size:11px;font-family:var(--mono)}
+.slot.miss{border-color:#E7CFC6;background:var(--red-bg);color:#7A3524}
+.slot.ok .st{color:var(--green-2)}
+.slot.miss .st{color:var(--red)}
+
+.gate{background:#EFEDE4;border-radius:5px;padding:12px 14px;margin-top:10px}
+.gate .k{font-size:11px;letter-spacing:.1em;color:var(--ink-3)}
+.gate .i{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.7}
+.gate .i b{color:var(--red)}
+.disabled{background:#D8D4C6 !important;border-color:#D8D4C6 !important;color:#fff !important}
+
+.bottomact{position:absolute;bottom:0;left:0;right:0;padding:12px 18px 30px;background:linear-gradient(to top,#fff 58%,rgba(255,255,255,0));display:flex;gap:9px;z-index:40}
+.bottomact .btn{flex:1;text-align:center;padding:12px;font-size:14px;border-radius:5px}
+
+/* lifecycle */
+.track{margin-top:4px}
+.tk-item{display:grid;grid-template-columns:20px 1fr auto;gap:12px;position:relative;padding-bottom:16px}
+.tk-item:last-child{padding-bottom:0}
+.tk-item::before{content:"";position:absolute;left:9px;top:20px;bottom:2px;width:1.5px;background:var(--line-2)}
+.tk-item:last-child::before{display:none}
+.tk-item.done::before{background:var(--green-3)}
+.tk-node{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--line);background:#fff;z-index:2;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--ink-3)}
+.tk-item.done .tk-node{background:var(--green);border-color:var(--green);color:#fff}
+.tk-item.now .tk-node{background:var(--amber);border-color:var(--amber);color:#fff;box-shadow:0 0 0 4px var(--amber-bg)}
+.tk-body .n{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:.02em}
+.tk-item.wait .tk-body .n{color:var(--ink-3);font-weight:500}
+.tk-body .d{font-size:11.5px;color:var(--ink-3);margin-top:2px;line-height:1.55}
+.tk-time{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);padding-top:2px}
+
+.aibox{border:1px solid #D9E2D9;background:#F1F5EC;border-radius:5px;padding:13px 14px;margin-top:14px}
+.aibox .k{font-size:10.5px;letter-spacing:.12em;color:var(--green-2);font-weight:600;display:flex;align-items:center;gap:5px}
+.aibox .v{font-size:12.5px;color:#3A4A3C;margin-top:7px;line-height:1.7}
+
+/* capture */
+.cap{background:linear-gradient(160deg,#2A3833,#141C19);border-radius:6px;height:238px;position:relative;overflow:hidden;display:flex;align-items:flex-end}
+.cap::before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 34px),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 34px)}
+.cap .wm{position:relative;z-index:2;padding:0 14px 14px;font-family:var(--mono);font-size:11px;color:#B9D3C4;line-height:1.85;letter-spacing:.02em;text-shadow:0 1px 3px #000}
+.cap .wm b{color:#E4C986;font-weight:500}
+.cap .corner{position:absolute;width:16px;height:16px;border:1.5px solid rgba(232,201,134,.65)}
+.cap .c1{top:14px;left:14px;border-right:0;border-bottom:0}
+.cap .c2{top:14px;right:14px;border-left:0;border-bottom:0}
+.cap .c3{bottom:14px;left:14px;border-right:0;border-top:0;display:none}
+.cap .c4{bottom:14px;right:14px;border-left:0;border-top:0;display:none}
+.cap .rec{position:absolute;top:16px;right:44px;font-family:var(--mono);font-size:10px;color:#E8C986;letter-spacing:.14em}
+
+.picker{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin-top:10px}
+.picker::-webkit-scrollbar{display:none}
+.pick{flex:0 0 auto;border:1px solid var(--line);border-radius:3px;padding:7px 12px;font-size:12.5px;color:var(--ink-2);background:#fff}
+.pick.on{background:var(--green);border-color:var(--green);color:#F4F1E6;font-weight:600}
+
+.field{display:flex;align-items:center;padding:11px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+.field .k{color:var(--ink-3);width:64px;flex:0 0 auto;font-size:12.5px}
+.field .v{color:var(--ink);flex:1}
+.field .v em{font-style:normal;color:var(--ink-3);font-size:12px}
+
+.voice{border:1px solid var(--line);border-radius:5px;padding:12px 14px;display:flex;align-items:center;gap:10px;background:#FEFCF6}
+.voice .wave{display:flex;align-items:center;gap:2px;height:18px}
+.voice .wave i{display:block;width:2px;background:var(--green-3);border-radius:1px}
+.voice .tx{font-size:12.5px;color:var(--ink-2);line-height:1.55;flex:1}
+
+/* money rows */
+.mrow{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line-2)}
+.mrow:last-child{border-bottom:0}
+.mrow .who2{flex:1}
+.mrow .who2 .a{font-size:13.5px;color:var(--ink);font-weight:500}
+.mrow .who2 .b{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.mrow .amt{font-family:var(--mono);font-size:14px;color:var(--ink);text-align:right;font-weight:500}
+.mrow .amt small{display:block;font-size:10.5px;letter-spacing:.04em;margin-top:2px;color:var(--ink-3)}
+.mrow .amt small.rd{color:var(--red)}
+.mrow .amt small.gn{color:var(--green-2)}
+
+.kpi2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line-2);border-radius:5px;overflow:hidden;background:var(--card)}
+.kpi2 > div{padding:14px 16px}
+.kpi2 > div + div{border-left:1px solid var(--line-2)}
+.kpi2 .k{font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+.kpi2 .v{font-family:var(--mono);font-size:19px;color:var(--ink);margin-top:6px;font-weight:600}
+.kpi2 .v small{font-size:11px;color:var(--ink-3);font-weight:400;margin-left:3px}
+
+.chk{display:flex;align-items:center;gap:10px;border:1px solid #CFE0D2;background:#EEF4EC;border-radius:5px;padding:12px 14px;margin-top:12px}
+.chk .ic{width:20px;height:20px;border-radius:50%;background:var(--green-2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;flex:0 0 auto}
+.chk .tx{font-size:12.5px;color:#2F4A36;line-height:1.5;flex:1}
+
+.offbar{background:var(--amber-bg);border:1px solid #E6D3AE;border-radius:4px;padding:8px 12px;font-size:11.5px;color:#7A5714;margin-bottom:12px;display:flex;gap:7px;align-items:flex-start;line-height:1.5}
+
+.ilist .irow{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.ilist .irow:last-child{border-bottom:0}
+.ilist .st2{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--line);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--ink-3)}
+.ilist .st2.ok{background:var(--green-2);border-color:var(--green-2);color:#fff}
+.ilist .st2.warn{background:var(--red-bg);border-color:#E7CFC6;color:var(--red)}
+.ilist .l{flex:1;font-size:13px;color:var(--ink)}
+.ilist .l small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.ilist .r{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+
+/* ───── PC ───── */
+.pc-grid{display:flex;flex-wrap:wrap;gap:52px 40px;margin-top:44px}
+.pc-wrap{max-width:100%}
+.pc-cap{margin-bottom:14px}
+.pc-cap .n{font-family:var(--mono);font-size:11px;color:var(--green-2);letter-spacing:.16em}
+.pc-cap .t{font-family:var(--serif);font-size:18px;color:var(--green);margin-top:3px}
+.pc-cap .d{font-size:12.5px;color:var(--ink-3);margin-top:4px}
+.pc-slot{width:794px;height:471px;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:#fff;box-shadow:0 30px 60px -30px rgba(18,56,43,.4)}
+.pc-win{width:1280px;height:760px;transform:scale(.6203);transform-origin:top left;display:flex;background:var(--paper-2);font-size:13px;line-height:1.55}
+.pc-side{width:208px;flex:0 0 208px;background:var(--green);color:#C9DACF;padding:20px 0;display:flex;flex-direction:column}
+.pc-side .brand{padding:0 20px 18px;font-family:var(--serif);font-size:17px;color:#FFFDF4;letter-spacing:.06em;line-height:1.4}
+.pc-side .brand small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:#7FA694;margin-top:5px}
+.pc-nav{padding:6px 0;margin-top:6px}
+.pc-nav a{display:flex;align-items:center;gap:9px;padding:9px 20px;font-size:12.5px;color:#C9DACF;text-decoration:none;letter-spacing:.03em;border-left:2px solid transparent}
+.pc-nav a.on{background:rgba(255,255,255,.07);border-left-color:#E8C986;color:#FFFDF4;font-weight:600}
+.pc-nav .dotm{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5}
+.pc-side .foot{margin-top:auto;padding:16px 20px;font-size:10.5px;color:#6E9481;line-height:1.7;border-top:1px solid rgba(255,255,255,.1)}
+.pc-main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.pc-top{height:60px;flex:0 0 60px;background:#FFFDF7;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:14px}
+.pc-top .ttl{font-family:var(--serif);font-size:19px;color:var(--green);letter-spacing:.04em}
+.pc-top .crumb{font-size:11.5px;color:var(--ink-3)}
+.pc-top .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pc-pill{border:1px solid var(--line);border-radius:3px;padding:5px 10px;font-size:11.5px;color:var(--ink-2);background:#fff}
+.pc-body{flex:1;overflow:hidden;display:flex}
+
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--line)}
+.gauge{padding:16px 20px;border-right:1px solid var(--line);background:#FFFDF7}
+.gauge:last-child{border-right:0}
+.gauge .k{font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.gauge .v{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--ink);margin-top:6px;line-height:1}
+.gauge .v small{font-size:11.5px;color:var(--ink-3);font-weight:400}
+.gauge .ticks{display:flex;gap:2px;margin-top:10px}
+.gauge .ticks i{flex:1;height:3px;background:#E7E2D3;border-radius:1px}
+.gauge .ticks i.on{background:var(--green-2)}
+.gauge .ticks i.amb{background:var(--amber)}
+.gauge .ticks i.red{background:var(--red)}
+
+.cal{padding:16px 20px;flex:1;overflow:hidden}
+.cal-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cal-head .m{font-family:var(--serif);font-size:15px;color:var(--green)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line-2);border:1px solid var(--line-2)}
+.ck{background:#FFFDF7;padding:6px 8px;height:80px;position:relative;overflow:hidden}
+.ck .d{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.ck .d b{color:var(--ink);font-weight:600}
+.ck.wk .d b{color:var(--ink-3)}
+.ck.today{background:#F3F7EF;box-shadow:inset 0 0 0 1.5px var(--green-2)}
+.ck .ev{margin-top:5px;font-size:9.5px;line-height:1.45;padding:1.5px 4px;border-radius:2px;margin-bottom:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ck .ev.r{background:var(--red-bg);color:var(--red)}
+.ck .ev.a{background:var(--amber-bg);color:var(--amber)}
+.ck .ev.g{background:#E8EFE8;color:var(--green-2)}
+.ck .ev.gy{background:#EFEDE4;color:var(--ink-3)}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-bottom:1px}
+.wd div{text-align:center;font-size:10px;color:var(--ink-3);padding:4px 0;background:#F4F1E6;letter-spacing:.08em}
+
+.riskpanel{width:310px;flex:0 0 310px;border-left:1px solid var(--line);background:#FFFDF7;padding:16px 18px;overflow:hidden}
+.riskpanel .hd{font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin-bottom:10px}
+.rcard{border:1px solid var(--line-2);border-left:3px solid var(--red);border-radius:4px;padding:10px 11px;margin-bottom:8px;background:#fff}
+.rcard.a{border-left-color:var(--amber)}
+.rcard.g{border-left-color:var(--green-3)}
+.rcard .t{font-size:12px;font-weight:600;color:var(--ink);line-height:1.4}
+.rcard .s{font-size:10.5px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+.rcard .f{font-family:var(--mono);font-size:10.5px;color:var(--red);margin-top:5px}
+
+/* workbench tables */
+.tree{width:236px;flex:0 0 236px;border-right:1px solid var(--line);background:#FFFDF7;padding:14px 0;overflow:hidden}
+.tree .tn{padding:8px 16px;font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:7px}
+.tree .tn.lv1{font-weight:600;color:var(--green);padding-left:16px}
+.tree .tn.lv2{padding-left:32px;font-size:11.5px}
+.tree .tn.sel{background:#EFF4EA;border-right:2px solid var(--green-2);color:var(--green);font-weight:600}
+.tree .tn .st{margin-left:auto;font-family:var(--mono);font-size:10px}
+.tree .tn .st.ok{color:var(--green-2)} .tree .tn .st.no{color:var(--red)}
+
+.gridwrap{flex:1;overflow:hidden;padding:14px 18px;background:#FFFDF7}
+.gtitle{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.gtitle .t{font-size:13px;font-weight:600;color:var(--ink)}
+.gtitle .r{margin-left:auto;display:flex;gap:7px}
+table.dt{width:100%;border-collapse:collapse;font-size:11.5px}
+table.dt th{background:#F1EEE2;color:#4C5A50;font-weight:600;text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);letter-spacing:.04em;font-size:10.5px}
+table.dt td{padding:7px 9px;border-bottom:1px solid var(--line-2);color:var(--ink-2)}
+table.dt tr:hover td{background:#FBF8EE}
+table.dt td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+table.dt td.miss{color:var(--red);font-family:var(--mono);font-size:11px}
+table.dt td.okm{color:var(--green-2);font-family:var(--mono);font-size:11px}
+.badge{display:inline-block;font-size:9.5px;padding:1px 5px;border-radius:2px;background:#EFEDE4;color:var(--ink-3);letter-spacing:.04em}
+.badge.b1{background:#E8EFE8;color:var(--green-2)}
+.badge.b2{background:var(--amber-bg);color:var(--amber)}
+.badge.b4{background:var(--red-bg);color:var(--red)}
+
+.cpanel{width:318px;flex:0 0 318px;border-left:1px solid var(--line);background:#FFFDF7;padding:14px 16px;overflow:hidden}
+.cpanel .hd{font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.redline{border-radius:4px;padding:9px 11px;font-size:11.5px;margin-bottom:7px;border:1px solid}
+.redline.pass{background:#EEF4EC;border-color:#CFE0D2;color:#2F4A36}
+.redline.fail{background:var(--red-bg);border-color:#E7CFC6;color:#7A3524}
+.redline .eq{font-family:var(--mono);font-size:10.5px;display:block;margin-top:3px;opacity:.85}
+
+/* deviation */
+.devsteps{width:250px;flex:0 0 250px;border-right:1px solid var(--line);background:#FFFDF7;padding:14px 0}
+.dstep{padding:10px 16px 10px 18px;border-left:2px solid transparent;position:relative}
+.dstep .h{display:flex;align-items:center;gap:8px}
+.dstep .i{font-family:var(--mono);font-size:10px;width:17px;height:17px;border-radius:50%;border:1.2px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-3)}
+.dstep.done .i{background:var(--green);border-color:var(--green);color:#fff}
+.dstep.cur{background:#F1F6EC;border-left-color:var(--green-2)}
+.dstep.cur .i{background:var(--amber);border-color:var(--amber);color:#fff}
+.dstep .n{font-size:12px;color:var(--ink-2)}
+.dstep.done .n{color:var(--ink-3)}
+.dstep.cur .n{color:var(--green);font-weight:600}
+.dstep .x{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);padding-left:25px;margin-top:2px}
+.dstep.cur .x{color:var(--amber)}
+
+.devmain{flex:1;overflow:hidden;padding:14px 20px;background:#FFFDF7}
+.water{display:flex;align-items:flex-end;gap:0;height:150px;margin-top:6px;position:relative;border-bottom:1px solid var(--line)}
+.wcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.wbar{width:52%;border-radius:1px 1px 0 0;background:var(--green-2);opacity:.85}
+.wbar.dn{background:var(--blue)}
+.wbar.neg{background:var(--red)}
+.wcol .lb{position:absolute;top:-16px;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);white-space:nowrap}
+.wfoot{display:flex;margin-top:4px}
+.wfoot div{flex:1;text-align:center;font-size:9.5px;color:var(--ink-3);line-height:1.35}
+
+.draft{margin-top:14px;border:1px solid var(--line-2);border-radius:4px;background:#FEFCF6;padding:12px 14px;font-size:11.5px;color:var(--ink-2);line-height:1.75;font-family:var(--serif)}
+.draft .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--green-2);margin-bottom:6px}
+.draft b{color:var(--ink);font-weight:600}
+
+.pool{width:300px;flex:0 0 300px;border-left:1px solid var(--line);background:#FFFDF7;padding:14px 16px;overflow:hidden}
+.pcard{border:1px solid var(--line-2);border-radius:4px;padding:9px 10px;margin-bottom:7px;background:#fff}
+.pcard .t{font-size:11.5px;font-weight:600;color:var(--ink)}
+.pcard .m{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:3px}
+.pcard .a{display:flex;gap:6px;margin-top:6px}
+.pcard .a span{font-size:9.5px;padding:2px 6px;border-radius:2px;border:1px solid var(--line);color:var(--ink-2)}
+
+/* settlement */
+.settle{flex:1;overflow:hidden;padding:0;background:var(--paper-2);display:flex;flex-direction:column}
+.countband{background:var(--green);color:#F4F1E6;padding:18px 26px;display:flex;align-items:center;gap:26px}
+.countband .big{font-family:var(--mono);font-size:38px;font-weight:600;line-height:1;color:#E8C986}
+.countband .big small{font-size:12px;color:#9FBDAD;margin-left:4px;font-weight:400}
+.countband .tx .k{font-size:11px;letter-spacing:.14em;color:#9FBDAD}
+.countband .tx .v{font-family:var(--serif);font-size:16px;margin-top:5px;color:#FFFDF4}
+.countband .phases{margin-left:auto;display:flex;gap:0}
+.phase{padding:0 14px;border-left:1px solid rgba(255,255,255,.16);font-size:11px;color:#8FB0A0}
+.phase:first-child{border-left:0}
+.phase.on{color:#E8C986}
+.phase .d{display:block;font-family:var(--mono);font-size:9.5px;margin-top:4px;opacity:.75}
+.settle-body{flex:1;overflow:hidden;padding:16px 26px;display:flex;gap:18px}
+.sblock{background:#FFFDF7;border:1px solid var(--line);border-radius:4px;padding:14px 16px;flex:1}
+.sblock .h{font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin-bottom:10px}
+.srow{display:flex;justify-content:space-between;font-size:11.5px;padding:6px 0;border-bottom:1px dashed var(--line-2)}
+.srow:last-child{border-bottom:0}
+.srow .l{color:var(--ink-2)}
+.srow .r{font-family:var(--mono);color:var(--ink);font-weight:500}
+.srow.tot .l{font-weight:600;color:var(--green)} .srow.tot .r{color:var(--green);font-weight:600}
+
+.footer{max-width:1240px;margin:88px auto 0;padding:26px 32px 0;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+@media(max-width:860px){
+  .thesis{grid-template-columns:1fr}
+  .thesis > div + div{border-left:0;border-top:1px solid var(--line)}
+  .phones{justify-content:center}
+  .pc-slot{width:100%;height:auto}
+  .pc-win{transform:none;width:100%;height:auto;flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="kicker">Prototype · 2026.11 · v1</div>
+  <h1>能源经理的一天</h1>
+  <p class="sub">统一工作台 · 移动端 6 屏 ＋ PC 端 4 屏</p>
+  <div class="rule"></div>
+  <div class="thesis">
+    <div>
+      <b>移动端管「接下来几小时」</b>
+      巡检、抄表、现场取证、到点提醒。这些事只发生在医院现场，手机是唯一载体；也只有在手机上，提醒才追得上人。
+    </div>
+    <div>
+      <b>PC 端管「这个月怎么闭环」</b>
+      实缴录入、附件齐备、偏差推导、期末结算。这些事需要密度、钻取与长文本，<em>在手机上做必然出错</em>。
+    </div>
+  </div>
+</header>
+
+<!-- ══════════ 移动端 ══════════ -->
+<section class="sec">
+  <div class="sec-head">
+    <span class="idx">01</span>
+    <h2>移动端 · 六屏</h2>
+    <span class="note">375 × 812 · 现场与提醒的主场</span>
+  </div>
+
+  <div class="phones">
+
+    <!-- ─── 屏 1 今日 ─── -->
+    <div class="phone-wrap">
+      <div class="phone-cap">
+        <div class="n">M-01</div>
+        <div class="t">今日</div>
+        <div class="d">跨项目聚合的四层任务。顶部先给一条最贵的风险，再按「影响收入 / 今日到点 / 逾期未办 / 日常固定」分组。</div>
+      </div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="screen">
+          <div class="dhead">
+            <div class="sbar" style="color:#F4F1E6;padding-left:4px;padding-right:4px">
+              <span class="num">9:41</span>
+              <span class="r">
+                <span class="sig"><i></i><i></i><i></i><i></i></span>
+                <svg width="14" height="11" viewBox="0 0 14 11" fill="none"><path d="M1 4.2a8.6 8.6 0 0 1 12 0M3.4 6.6a5.2 5.2 0 0 1 7.2 0M6 9a1.4 1.4 0 0 1 2 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                <span class="bat"></span>
+              </span>
+            </div>
+            <div class="row1"><span class="who">杨宇 · 华东大区</span><span>26 日 周三</span></div>
+            <div class="proj">申城中心医院
+              <svg width="11" height="7" viewBox="0 0 11 7" fill="none"><path d="M1 1.5 5.5 5.5 10 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="meta">
+              <span>托管第 <b>14</b> 月 / 36</span><span>·</span><span>期末 <b>T-38 天</b></span>
+            </div>
+            <div class="chips">
+              <span class="chip on">申城中心<span class="c">3</span></span>
+              <span class="chip">皖南人民<span class="c">2</span></span>
+              <span class="chip">临江社区<span class="c">1</span></span>
+              <span class="chip">合计<span class="c">6</span></span>
+            </div>
+          </div>
+
+          <div class="pbody">
+            <div class="counts">
+              <div class="c-red"><div class="v num">3</div><div class="k">影响收入</div></div>
+              <div class="c-amb"><div class="v num">5</div><div class="k">今日到点</div></div>
+              <div class="c-ink"><div class="v num">2</div><div class="k">逾期未办</div></div>
+            </div>
+
+            <div class="grphead"><span class="bar" style="background:var(--red)"></span><span class="lb">影响收入</span><span class="ct">3</span></div>
+
+            <div class="tcard r">
+              <div class="top">
+                <div class="ti">B2 边界已搁置 47 天未确签</div>
+                <div class="sc" style="color:var(--red)">¥86,400</div>
+              </div>
+              <div class="sub">门诊楼 2F 新增 CT 机房 · 128,400 kWh/年<br>证据包 <b>2/4</b>，缺《月度边界确认单》、量化计算书</div>
+              <div class="acts">
+                <span class="btn">推动确签</span>
+                <span class="btn ghost">看证据</span>
+                <span class="meta-line">第 1 条</span>
+              </div>
+            </div>
+
+            <div class="tcard r">
+              <div class="top">
+                <div class="ti">OA 边界分析流程 · 已逾期 1 天</div>
+                <div class="sc" style="color:var(--red)">-5 分</div>
+              </div>
+              <div class="sub">25 日截止 · 卡在：偏差说明未按模板<br>再拖 3 天，本月边界数据无法进期末口径</div>
+              <div class="acts">
+                <span class="btn">继续提交</span>
+                <span class="btn ghost">还差什么</span>
+              </div>
+            </div>
+
+            <div class="tcard r">
+              <div class="top">
+                <div class="ti">3 户号账单附件缺失</div>
+                <div class="sc" style="color:var(--red)">审计</div>
+              </div>
+              <div class="sub">0301-8823 / 0301-8824 / 0301-9107<br>代缴项目需同时上传账单与发票</div>
+              <div class="acts"><span class="btn">去补录</span></div>
+            </div>
+
+            <div class="grphead"><span class="bar" style="background:var(--amber)"></span><span class="lb">今日到点</span><span class="ct">5</span></div>
+
+            <div class="tcard a">
+              <div class="top"><div class="ti">预估数据录入（月末最后 3 天窗口）</div></div>
+              <div class="sub"><span class="am">今日 23:59 截止</span> · 偏差率须 ≤ ±5%</div>
+              <div class="acts"><span class="btn mini">录入</span><span class="meta-line">3 分钟</span></div>
+            </div>
+
+            <div class="tcard a">
+              <div class="top"><div class="ti">上门抄表 · 2 个预充值户号</div></div>
+              <div class="sub">水印相机 · 需含表号 / 读数 / 时间 / 位置</div>
+              <div class="acts"><span class="btn mini">扫码抄表</span><span class="meta-line">8 分钟</span></div>
+            </div>
+
+            <div class="grphead"><span class="bar" style="background:var(--ink-3)"></span><span class="lb">日常固定</span></div>
+
+            <div class="tcard g">
+              <div class="top"><div class="ti">巡检 · 住院楼 3F–5F</div><div class="sc num" style="color:var(--ink-3)">8/12</div></div>
+              <div class="prog"><i style="width:66%"></i></div>
+              <div class="acts"><span class="btn ghost mini">继续巡检</span></div>
+            </div>
+          </div>
+
+        </div>
+        <div class="tabbar">
+            <div class="on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V21H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>今日</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="19" cy="18" r="2.4" stroke="currentColor" stroke-width="1.6"/></svg>巡检</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 3 3 8v8l9 5 9-5V8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>事件</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v8M9.6 10.2c0-1.2 1.1-2 2.4-2s2.4.8 2.4 2c0 1.9-4.8 1.6-4.8 3.6 0 1.2 1.1 2 2.4 2s2.4-.8 2.4-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>资金</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3.6" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>我的</div>
+          </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+
+    <!-- ─── 屏 2 任务执行 ─── -->
+    <div class="phone-wrap">
+      <div class="phone-cap">
+        <div class="n">M-02</div>
+        <div class="t">任务执行页</div>
+        <div class="d">点任务不是跳模块首页，而是进执行页：为什么做、做到哪、怎么做、要什么材料、什么条件才算完成。</div>
+      </div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="screen">
+          <div class="sbar" style="background:#fff"><span class="num">9:41</span><span class="r" style="color:var(--ink-2)"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span></span></div>
+          <div class="appbar">
+            <span class="bk">‹ 返回</span>
+            <span class="ti">任务</span>
+            <span class="rt">⋯</span>
+          </div>
+          <div class="pad">
+            <div class="tagline">
+              <span class="tag gy">能耗分析</span>
+              <span class="tag am">周期任务</span>
+              <span class="tag rd">截止今日</span>
+            </div>
+            <h2 class="h1m">上月实缴数据修正</h2>
+            <div class="lbl" style="margin-top:8px">申城中心医院 · 11 月 15 日前 · 剩余 <span class="num" style="color:var(--red)">2</span> 天</div>
+
+            <div class="alertbox">
+              <div class="k">未完成的后果</div>
+              <div class="v">月度考核扣 1 分；预估偏差超 ±5% 会带入期末模拟测算，导致返工与收入口径争议。</div>
+            </div>
+
+            <div class="h2m">现在的情况</div>
+            <div style="font-size:13px;color:var(--ink-2);line-height:1.75">
+              上月预估 <span class="mono">1,284,600</span> kWh，账单已到，实际 <span class="mono">1,315,800</span> kWh，差 <span class="mono" style="color:var(--red)">+31,200（+2.4%）</span>。需逐户号修正。
+            </div>
+            <div class="prog"><i style="width:43%"></i></div>
+            <div class="lbl" style="margin-top:7px">进度 <span class="mono" style="color:var(--ink)">3 / 7</span> 户号</div>
+
+            <div class="h2m">怎么做</div>
+            <div class="steps">
+              <div class="step done"><span class="dot">✓</span><span class="tx">核对账单户号与 TOC 一致</span></div>
+              <div class="step done"><span class="dot">✓</span><span class="tx">按实际发生月逐月录入实缴量</span></div>
+              <div class="step done"><span class="dot">✓</span><span class="tx">上传账单与发票</span></div>
+              <div class="step now"><span class="dot">4</span><span class="tx">单价校准<small>实缴单价 / 合同单价 / 综合平均单价</small></span></div>
+              <div class="step"><span class="dot">5</span><span class="tx">红线校验<small>TOC = 边界报告 = 结算报告</small></span></div>
+              <div class="step"><span class="dot">6</span><span class="tx">记录修正原因</span></div>
+            </div>
+
+            <div class="h2m">需要材料</div>
+            <div class="slot ok"><span>账单扫描件</span><span class="st">3/7</span></div>
+            <div class="slot miss"><span>发票</span><span class="st">3/7 缺 4</span></div>
+
+            <div class="gate">
+              <div class="k">完成条件</div>
+              <div class="i">• 7 个户号附件齐备 <b>（差 4）</b><br>• 红线校验通过 —<br>• 修正说明已填写</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="bottomact">
+            <span class="btn ghost">转交同事</span>
+            <span class="btn disabled">提交完成</span>
+          </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+
+    <!-- ─── 屏 3 事件生命周期 ─── -->
+    <div class="phone-wrap">
+      <div class="phone-cap">
+        <div class="n">M-03</div>
+        <div class="t">边界事件 · 生命周期</div>
+        <div class="d">工作台最值钱的一屏。一条边界从「巡检发现」到「回款入账」要跨 5 个系统、3 个人，现在是靠记忆串起来的。</div>
+      </div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="screen">
+          <div class="sbar" style="background:#fff"><span class="num">9:41</span><span class="r" style="color:var(--ink-2)"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span></span></div>
+          <div class="appbar"><span class="bk">‹ 事件</span><span class="ti">边界事件</span><span class="rt">⋯</span></div>
+          <div class="pad">
+            <div class="tagline">
+              <span class="tag bk">B2</span>
+              <span class="tag rd">●● 直接影响收入</span>
+              <span class="tag gy">搁置 47 天</span>
+            </div>
+            <h2 class="h1m">门诊楼新增 CT 机房</h2>
+            <div class="lbl" style="margin-top:6px">申城中心医院 · 门诊楼 2F 配电间 · 09-12 巡检发现</div>
+
+            <div class="kpi2" style="margin-top:16px">
+              <div><div class="k">年化影响金额</div><div class="v">¥86,400</div></div>
+              <div><div class="k">边界量</div><div class="v">128,400<small>kWh</small></div></div>
+            </div>
+
+            <div class="h2m">生命周期</div>
+            <div class="track">
+              <div class="tk-item done">
+                <span class="tk-node">✓</span>
+                <div class="tk-body"><div class="n">发现</div><div class="d">巡检 · 住院楼巡线时发现新增机组</div></div>
+                <div class="tk-time">09-12</div>
+              </div>
+              <div class="tk-item done">
+                <span class="tk-node">✓</span>
+                <div class="tk-body"><div class="n">登记 · 定为 B2</div><div class="d">合同 7.2 条支持新增面积调整</div></div>
+                <div class="tk-time">09-12</div>
+              </div>
+              <div class="tk-item done">
+                <span class="tk-node">✓</span>
+                <div class="tk-body"><div class="n">量化计算书</div><div class="d">按实测功率 68 kW × 12 h 推导</div></div>
+                <div class="tk-time">09-20</div>
+              </div>
+              <div class="tk-item now">
+                <span class="tk-node">4</span>
+                <div class="tk-body"><div class="n">证据收集</div><div class="d">2 / 4 · 缺确认单与计算书归档</div></div>
+                <div class="tk-time">进行中</div>
+              </div>
+              <div class="tk-item wait">
+                <span class="tk-node">5</span>
+                <div class="tk-body"><div class="n">医院确签</div><div class="d">总务处待约 · 已告知 2 次</div></div>
+                <div class="tk-time">—</div>
+              </div>
+              <div class="tk-item wait">
+                <span class="tk-node">6</span>
+                <div class="tk-body"><div class="n">B2 → B1 转化报备</div><div class="d">同步提交合同事项报备，联系总部改状态</div></div>
+                <div class="tk-time">—</div>
+              </div>
+              <div class="tk-item wait">
+                <span class="tk-node">7</span>
+                <div class="tk-body"><div class="n">计入边界 1 · 开票 · 回款</div></div>
+                <div class="tk-time">—</div>
+              </div>
+            </div>
+
+            <div class="h2m">证据包 2 / 4</div>
+            <div class="slot ok"><span>原始凭证 · 9 月账单</span><span class="st">已传</span></div>
+            <div class="slot ok"><span>计量留痕 · 表号 0231 照片</span><span class="st">已传</span></div>
+            <div class="slot miss"><span>商务确认 · 月度边界确认单</span><span class="st">未签</span></div>
+            <div class="slot miss"><span>节能量化 · 量化计算书</span><span class="st">待归档</span></div>
+
+            <div class="aibox">
+              <div class="k">◆ AI 建议</div>
+              <div class="v">该设备长期未确签将无法计入边界 1，期末模拟测算会直接缺 128,400 kWh。建议本周内约总务处，并附合同 7.2 条款页与计算书。</div>
+            </div>
+          </div>
+        </div>
+        <div class="bottomact">
+            <span class="btn ghost">生成确签函</span>
+            <span class="btn">记录沟通进展</span>
+          </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+
+    <!-- ─── 屏 4 现场登记 ─── -->
+    <div class="phone-wrap">
+      <div class="phone-cap">
+        <div class="n">M-04</div>
+        <div class="t">现场登记</div>
+        <div class="d">拍照即取证：水印里带表号、读数、时间、坐标。AI 先给分类建议，人再确认——分类错了比没登记更贵。</div>
+      </div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="screen">
+          <div class="sbar" style="background:#fff"><span class="num">14:32</span><span class="r" style="color:var(--ink-2)"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span></span></div>
+          <div class="appbar"><span class="bk">✕</span><span class="ti">登记能源事件</span><span class="rt">草稿</span></div>
+          <div class="pad">
+            <div class="cap">
+              <div class="corner c1"></div><div class="corner c2"></div>
+              <div class="rec">● REC 14:32</div>
+              <div class="wm">
+                表号 <b>0231</b> ｜ 读数 <b>1482.6</b> kWh<br>
+                2026-11-26 14:32:07<br>
+                申城中心医院 · 门诊楼2F配电间<br>
+                31.2361°N 121.4803°E ±3m
+              </div>
+            </div>
+            <div class="picker" style="margin-top:12px">
+              <span class="pick">重拍</span><span class="pick on">水印相机</span><span class="pick">相册</span><span class="pick">连拍</span>
+            </div>
+
+            <div class="h2m">现场判定</div>
+            <div class="picker">
+              <span class="pick on">新增设备</span><span class="pick">私接</span><span class="pick">临时用电</span><span class="pick">未计量</span><span class="pick">区域变更</span>
+            </div>
+
+            <div class="aibox" style="margin-top:12px">
+              <div class="k">◆ 分类建议 · 待你确认</div>
+              <div class="v">合同 7.2 条支持「新增面积按实际用量调整」，预计为 <b style="color:var(--green)">B2</b>。若该机房属租赁方自行加建，可能落入 B4（不计收入）。</div>
+              <div style="display:flex;gap:6px;margin-top:9px">
+                <span class="pick on" style="padding:5px 10px;font-size:11.5px">确认 B2</span>
+                <span class="pick" style="padding:5px 10px;font-size:11.5px">改为 B3</span>
+                <span class="pick" style="padding:5px 10px;font-size:11.5px">不确定</span>
+              </div>
+            </div>
+
+            <div class="h2m">设备信息</div>
+            <div class="field"><span class="k">名称</span><span class="v">新增 CT 机房</span></div>
+            <div class="field"><span class="k">功率</span><span class="v">68 kW</span></div>
+            <div class="field"><span class="k">运行时段</span><span class="v">08:00 — 20:00</span></div>
+            <div class="field"><span class="k">位置</span><span class="v">门诊楼 2F <em>· 定位已记录</em></span></div>
+
+            <div class="h2m">备注</div>
+            <div class="voice">
+              <span class="wave"><i style="height:8px"></i><i style="height:14px"></i><i style="height:18px"></i><i style="height:10px"></i><i style="height:15px"></i><i style="height:7px"></i><i style="height:12px"></i><i style="height:17px"></i><i style="height:9px"></i></span>
+              <span class="tx">「总务处王主任口头确认，书面未签」<br><span class="lbl">长按说话 · 已转文字</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="bottomact">
+            <span class="btn" style="flex:1;text-align:center">提交并生成确签任务</span>
+          </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+
+    <!-- ─── 屏 5 资金 ─── -->
+    <div class="phone-wrap">
+      <div class="phone-cap">
+        <div class="n">M-05</div>
+        <div class="t">资金</div>
+        <div class="d">钱这条线上最容易漏的是「三方一致」与「实际付款回填」。校验不通过，付款按钮直接不可点。</div>
+      </div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="screen">
+          <div class="sbar" style="background:#fff"><span class="num">9:41</span><span class="r" style="color:var(--ink-2)"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span></span></div>
+          <div class="appbar"><span class="ti" style="font-size:19px">资金</span><span class="rt">11 月</span></div>
+          <div class="pad">
+            <div class="kpi2">
+              <div><div class="k">本月回款计划</div><div class="v">¥214.6<small>万</small></div></div>
+              <div><div class="k">已到账</div><div class="v" style="color:var(--green-2)">¥138.0<small>万</small></div></div>
+            </div>
+
+            <div class="h2m">回款 · 4 笔</div>
+            <div class="mrow">
+              <div class="who2"><div class="a">申城中心 · 单价调差</div><div class="b">11-08 到账</div></div>
+              <div class="amt">640,000<small class="gn">已到账</small></div>
+            </div>
+            <div class="mrow">
+              <div class="who2"><div class="a">申城中心 · 能源事件</div><div class="b">11-12 开票，待收</div></div>
+              <div class="amt">186,000<small>待收</small></div>
+            </div>
+            <div class="mrow">
+              <div class="who2"><div class="a">皖南人民 · 月度费用</div><div class="b">11-05 到账</div></div>
+              <div class="amt">520,000<small class="gn">已到账</small></div>
+            </div>
+            <div class="mrow">
+              <div class="who2"><div class="a">临江社区 · 月度费用</div><div class="b">计划 11-20，超期 6 天</div></div>
+              <div class="amt">34,000<small class="rd">异常</small></div>
+            </div>
+
+            <div class="h2m">付款 · 三方一致校验</div>
+            <div style="font-size:12.5px;color:var(--ink-3);margin-bottom:8px">申城中心 · 10 月电费 · 户号 0301-8823</div>
+            <div class="chk">
+              <span class="ic">✓</span>
+              <span class="tx"><b>TOC</b> ¥186,420 ＝ <b>用友</b> ¥186,420 ＝ <b>申请</b> ¥186,420</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:11px">
+              <span class="btn" style="flex:1;text-align:center">去 OA 提交</span>
+              <span class="btn ghost">回填实际付款</span>
+            </div>
+
+            <div class="h2m">风险上报</div>
+            <div class="tcard r" style="margin:0">
+              <div class="top"><div class="ti">临江社区回款超期 6 天</div></div>
+              <div class="sub">医院财务负责人 11 月变更 · 已电话沟通 2 次无果<br>建议升级至客户经理推动</div>
+              <div class="acts"><span class="btn mini">上报异常</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V21H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>今日</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="19" cy="18" r="2.4" stroke="currentColor" stroke-width="1.6"/></svg>巡检</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 3 3 8v8l9 5 9-5V8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>事件</div>
+            <div class="on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v8M9.6 10.2c0-1.2 1.1-2 2.4-2s2.4.8 2.4 2c0 1.9-4.8 1.6-4.8 3.6 0 1.2 1.1 2 2.4 2s2.4-.8 2.4-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>资金</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3.6" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>我的</div>
+          </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+
+    <!-- ─── 屏 6 巡检 ─── -->
+    <div class="phone-wrap">
+      <div class="phone-cap">
+        <div class="n">M-06</div>
+        <div class="t">巡检</div>
+        <div class="d">任务驱动而非空间查找——这是现有 APP 被弃用的主要原因。配电房没信号，所以必须离线可用。</div>
+      </div>
+      <div class="phone">
+        <div class="island"></div>
+        <div class="screen">
+          <div class="sbar" style="background:#fff"><span class="num">13:26</span><span class="r" style="color:var(--ink-2)"><span class="sig"><i></i><i></i><i></i></span><span class="bat"></span></span></div>
+          <div class="appbar"><span class="ti" style="font-size:19px">巡检</span><span class="rt">申城中心 ▾</span></div>
+          <div class="pad">
+            <div class="offbar">
+              <span>⚡ 离线作业</span>
+              <span>地下配电间无信号 · 已缓存 8 条记录，联网后自动同步</span>
+            </div>
+
+            <div style="display:flex;align-items:baseline;gap:10px">
+              <span class="mono" style="font-size:30px;font-weight:600;color:var(--green)">8</span>
+              <span class="lbl">/ 12 点位 · 今日计划</span>
+              <span class="lbl" style="margin-left:auto;color:var(--red)">逾期 0</span>
+            </div>
+            <div class="prog" style="margin-top:10px"><i style="width:66%"></i></div>
+
+            <div class="h2m">今日路线</div>
+            <div class="ilist">
+              <div class="irow"><span class="st2 ok">✓</span><span class="l">住院楼 3F 空调机房<small>供水 7.2℃ · 回水 12.4℃ · 运行 2 台</small></span><span class="r">09:12</span></div>
+              <div class="irow"><span class="st2 ok">✓</span><span class="l">住院楼 4F 配电间<small>三相电流平衡 · 无异常</small></span><span class="r">09:40</span></div>
+              <div class="irow"><span class="st2 ok">✓</span><span class="l">门诊楼 2F 水泵房<small>2# 泵电流偏高 18%</small></span><span class="r">10:05</span></div>
+              <div class="irow"><span class="st2 warn">!</span><span class="l">门诊楼 2F 新增 CT 机房<small>非计划点位 · 疑似新增设备 · 已生成边界事件</small></span><span class="r">—</span></div>
+              <div class="irow"><span class="st2"></span><span class="l">锅炉房 · 燃气机组<small>冬季切换专项</small></span><span class="r">13:30</span></div>
+            </div>
+
+            <div class="h2m">本周专项</div>
+            <div class="tcard a" style="margin:0">
+              <div class="top"><div class="ti">冬季空调 → 锅炉切换</div></div>
+              <div class="sub">4 个点位需重配巡检计划 · 截止 11-30</div>
+              <div class="acts"><span class="btn mini">调整计划</span></div>
+            </div>
+
+            <div class="h2m">异常转办</div>
+            <div class="tcard g" style="margin:0">
+              <div class="top"><div class="ti">WO-2611 · 2# 水泵电流偏高</div></div>
+              <div class="sub">已转交付维修 · 责任人 张工 · 状态：待接单</div>
+              <div class="acts"><span class="btn ghost mini">查看工单</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V21H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>今日</div>
+            <div class="on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="19" cy="18" r="2.4" stroke="currentColor" stroke-width="1.6"/></svg>巡检</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 3 3 8v8l9 5 9-5V8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>事件</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v8M9.6 10.2c0-1.2 1.1-2 2.4-2s2.4.8 2.4 2c0 1.9-4.8 1.6-4.8 3.6 0 1.2 1.1 2 2.4 2s2.4-.8 2.4-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>资金</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3.6" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>我的</div>
+          </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ PC 端 ══════════ -->
+<section class="sec">
+  <div class="sec-head">
+    <span class="idx">02</span>
+    <h2>PC 端 · 四屏</h2>
+    <span class="note">只做重活 · 不做移动端的放大版</span>
+  </div>
+
+  <div class="pc-grid">
+
+    <!-- ─── PC 1 月度作战图 ─── -->
+    <div class="pc-wrap">
+      <div class="pc-cap">
+        <div class="n">D-01</div>
+        <div class="t">月度作战图</div>
+        <div class="d">PC 的「今日」不是照抄手机首页，而是把一个月的节点、风险和缺口摊在一张图上。</div>
+      </div>
+      <div class="pc-slot">
+        <div class="pc-win">
+          <aside class="pc-side">
+            <div class="brand">能源经理工作台<small>OPERATIONS DESK</small></div>
+            <nav class="pc-nav">
+              <a class="on"><span class="dotm"></span>月度作战图</a>
+              <a><span class="dotm"></span>我的任务</a>
+              <a><span class="dotm"></span>数据作业台</a>
+              <a><span class="dotm"></span>偏差分析</a>
+              <a><span class="dotm"></span>期末结算舱</a>
+              <a><span class="dotm"></span>业务中心</a>
+              <a><span class="dotm"></span>资料中心</a>
+            </nav>
+            <div class="foot">当前身份<br>杨宇 · 能源经理<br>华东大区 · 3 个项目</div>
+          </aside>
+          <div class="pc-main">
+            <div class="pc-top">
+              <span class="ttl">月度作战图</span>
+              <span class="crumb">华东大区 / 申城中心医院</span>
+              <div class="right">
+                <span class="pc-pill">2026 年 11 月</span>
+                <span class="pc-pill" style="background:var(--green);color:#F4F1E6;border-color:var(--green)">托管第 14 月 · T-38</span>
+              </div>
+            </div>
+            <div class="gauges">
+              <div class="gauge"><div class="k">本月节点完成</div><div class="v">6<small>/9</small></div>
+                <div class="ticks"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="amb"></i><i></i><i></i></div></div>
+              <div class="gauge"><div class="k">边界待转化</div><div class="v" style="color:var(--amber)">¥31.4<small>万</small></div>
+                <div class="ticks"><i class="amb"></i><i class="amb"></i><i class="amb"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+              <div class="gauge"><div class="k">附件齐备率</div><div class="v">78<small>%</small></div>
+                <div class="ticks"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="red"></i><i class="red"></i></div></div>
+              <div class="gauge"><div class="k">数据异常点位</div><div class="v" style="color:var(--red)">4</div>
+                <div class="ticks"><i class="red"></i><i class="red"></i><i class="red"></i><i class="red"></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            </div>
+            <div style="display:flex;flex:1;overflow:hidden">
+              <div class="cal">
+                <div class="cal-head"><span class="m">11 月</span><span style="font-size:10.5px;color:var(--ink-3)">节点即考核 · 灰底为周末</span></div>
+                <div class="wd"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
+                <div class="cal-grid">
+                  <div class="ck wk"><div class="d">26</div></div>
+                  <div class="ck wk"><div class="d">27</div></div>
+                  <div class="ck wk"><div class="d">28</div></div>
+                  <div class="ck wk"><div class="d">29</div></div>
+                  <div class="ck wk"><div class="d">30</div></div>
+                  <div class="ck wk"><div class="d">31</div></div>
+                  <div class="ck wk"><div class="d">1</div><div class="ev gy">月初抄表</div></div>
+
+                  <div class="ck"><div class="d"><b>2</b></div><div class="ev gy">抄表 · 2 户号</div></div>
+                  <div class="ck"><div class="d"><b>3</b></div></div>
+                  <div class="ck"><div class="d"><b>4</b></div></div>
+                  <div class="ck"><div class="d"><b>5</b></div><div class="ev g">实缴录入</div></div>
+                  <div class="ck"><div class="d"><b>6</b></div></div>
+                  <div class="ck wk"><div class="d"><b>7</b></div></div>
+                  <div class="ck wk"><div class="d"><b>8</b></div></div>
+
+                  <div class="ck"><div class="d"><b>9</b></div></div>
+                  <div class="ck"><div class="d"><b>10</b></div></div>
+                  <div class="ck"><div class="d"><b>11</b></div></div>
+                  <div class="ck"><div class="d"><b>12</b></div><div class="ev g">事件排查</div></div>
+                  <div class="ck"><div class="d"><b>13</b></div></div>
+                  <div class="ck wk"><div class="d"><b>14</b></div></div>
+                  <div class="ck wk"><div class="d"><b>15</b></div><div class="ev a">预估改实际</div></div>
+
+                  <div class="ck"><div class="d"><b>16</b></div></div>
+                  <div class="ck"><div class="d"><b>17</b></div><div class="ev g">付款窗口</div></div>
+                  <div class="ck"><div class="d"><b>18</b></div><div class="ev a">总监盯进度</div></div>
+                  <div class="ck"><div class="d"><b>19</b></div></div>
+                  <div class="ck"><div class="d"><b>20</b></div></div>
+                  <div class="ck wk"><div class="d"><b>21</b></div></div>
+                  <div class="ck wk"><div class="d"><b>22</b></div><div class="ev a">偏差同步 TOC</div></div>
+
+                  <div class="ck"><div class="d"><b>23</b></div></div>
+                  <div class="ck"><div class="d"><b>24</b></div></div>
+                  <div class="ck"><div class="d"><b>25</b></div><div class="ev r">OA 提交</div></div>
+                  <div class="ck today"><div class="d"><b>26</b> 今天</div><div class="ev r">OA 逾期 1 天</div><div class="ev r">B2 确签 47 天</div></div>
+                  <div class="ck"><div class="d"><b>27</b></div></div>
+                  <div class="ck wk"><div class="d"><b>28</b></div><div class="ev g">附件齐备</div></div>
+                  <div class="ck wk"><div class="d"><b>29</b></div></div>
+
+                  <div class="ck"><div class="d"><b>30</b></div><div class="ev a">预估录入截止</div></div>
+                  <div class="ck"><div class="d"></div></div>
+                  <div class="ck"><div class="d"></div></div>
+                  <div class="ck"><div class="d"></div></div>
+                  <div class="ck"><div class="d"></div></div>
+                  <div class="ck"><div class="d"></div></div>
+                  <div class="ck"><div class="d"></div></div>
+                </div>
+              </div>
+              <div class="riskpanel">
+                <div class="hd">本月未闭环 · 按金额排序</div>
+                <div class="rcard"><div class="t">B2 · 门诊楼新增 CT 机房</div><div class="s">搁置 47 天未确签 · 证据 2/4</div><div class="f">¥86,400</div></div>
+                <div class="rcard"><div class="t">B3 · 检验科业务量增长</div><div class="s">算法未明确 · 待合同解释</div><div class="f">¥142,000</div></div>
+                <div class="rcard a"><div class="t">OA 边界分析流程</div><div class="s">逾期 1 天 · 退回原因：未按模板</div><div class="f">考核 -5 分</div></div>
+                <div class="rcard a"><div class="t">3 户号附件缺失</div><div class="s">0301-8823 / 8824 / 9107</div><div class="f">审计风险</div></div>
+                <div class="rcard g"><div class="t">临江社区回款</div><div class="s">超期 6 天 · 已上报</div><div class="f" style="color:var(--ink-3)">¥34,000</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PC 2 数据作业台 ─── -->
+    <div class="pc-wrap">
+      <div class="pc-cap">
+        <div class="n">D-02</div>
+        <div class="t">数据作业台</div>
+        <div class="d">实缴录入 + 附件齐备 + 红线校验一屏并置。红线不通过，输入框直接标红、提交按钮禁用。</div>
+      </div>
+      <div class="pc-slot">
+        <div class="pc-win">
+          <aside class="pc-side">
+            <div class="brand">能源经理工作台<small>OPERATIONS DESK</small></div>
+            <nav class="pc-nav">
+              <a><span class="dotm"></span>月度作战图</a>
+              <a><span class="dotm"></span>我的任务</a>
+              <a class="on"><span class="dotm"></span>数据作业台</a>
+              <a><span class="dotm"></span>偏差分析</a>
+              <a><span class="dotm"></span>期末结算舱</a>
+              <a><span class="dotm"></span>业务中心</a>
+              <a><span class="dotm"></span>资料中心</a>
+            </nav>
+            <div class="foot">当前身份<br>杨宇 · 能源经理<br>华东大区 · 3 个项目</div>
+          </aside>
+          <div class="pc-main">
+            <div class="pc-top">
+              <span class="ttl">数据作业台</span>
+              <span class="crumb">申城中心医院 / 10 月实缴 · 截止 11-15</span>
+              <div class="right"><span class="pc-pill">全部能源</span><span class="pc-pill">7 户号</span></div>
+            </div>
+            <div style="display:flex;flex:1;overflow:hidden">
+              <div class="tree">
+                <div class="tn lv1">▾ 申城中心医院</div>
+                <div class="tn lv2">▾ 电</div>
+                <div class="tn lv2 sel" style="padding-left:44px">0301-8823 <span class="st no">缺附件</span></div>
+                <div class="tn lv2" style="padding-left:44px">0301-8824 <span class="st no">缺附件</span></div>
+                <div class="tn lv2" style="padding-left:44px">0301-9107 <span class="st no">缺附件</span></div>
+                <div class="tn lv2" style="padding-left:44px">0301-9108 <span class="st ok">齐备</span></div>
+                <div class="tn lv2">▾ 水</div>
+                <div class="tn lv2" style="padding-left:44px">0402-1101 <span class="st ok">齐备</span></div>
+                <div class="tn lv2" style="padding-left:44px">0402-1102 <span class="st ok">齐备</span></div>
+                <div class="tn lv2">▾ 蒸汽</div>
+                <div class="tn lv2" style="padding-left:44px">0601-3302 <span class="st ok">齐备</span></div>
+                <div class="tn lv1" style="margin-top:10px">▸ 皖南市人民医院</div>
+                <div class="tn lv1">▸ 临江社区卫生中心</div>
+              </div>
+              <div class="gridwrap">
+                <div class="gtitle">
+                  <span class="t">户号 0301-8823 · 电</span>
+                  <span class="badge b2">预估改实际</span>
+                  <div class="r"><span class="pc-pill">上月 ±5%</span><span class="pc-pill">导入</span></div>
+                </div>
+                <table class="dt">
+                  <thead><tr><th>发生月</th><th style="text-align:right">预估量</th><th style="text-align:right">实际量</th><th style="text-align:right">偏差</th><th style="text-align:right">单价</th><th>附件</th></tr></thead>
+                  <tbody>
+                    <tr><td>2026-06</td><td class="n">106,200</td><td class="n">107,940</td><td class="n">+1.6%</td><td class="n">0.812</td><td class="okm">齐</td></tr>
+                    <tr><td>2026-07</td><td class="n">118,400</td><td class="n">121,060</td><td class="n">+2.2%</td><td class="n">0.812</td><td class="okm">齐</td></tr>
+                    <tr><td>2026-08</td><td class="n">124,900</td><td class="n">125,020</td><td class="n">+0.1%</td><td class="n">0.816</td><td class="okm">齐</td></tr>
+                    <tr><td>2026-09</td><td class="n">131,500</td><td class="n">138,420</td><td class="n" style="color:var(--amb)">+5.3%</td><td class="n">0.816</td><td class="miss">缺发票</td></tr>
+                    <tr><td>2026-10</td><td class="n">128,460</td><td class="n">—</td><td class="n">—</td><td class="n">0.816</td><td class="miss">缺账单</td></tr>
+                  </tbody>
+                </table>
+                <div style="margin-top:10px;display:flex;gap:16px;font-size:10.5px;color:var(--ink-3)">
+                  <span>合计预估 <b class="mono" style="color:var(--ink)">609,460</b></span>
+                  <span>合计实际 <b class="mono" style="color:var(--ink)">492,440</b></span>
+                  <span>9 月偏差超 5% → <b style="color:var(--amber)">需在偏差分析中归因</b></span>
+                </div>
+              </div>
+              <div class="cpanel">
+                <div class="hd">红线校验</div>
+                <div class="redline fail">TOC ≠ 结算报告
+                  <span class="eq">TOC 1,315,800 · 结算 1,284,600</span>
+                </div>
+                <div class="redline pass">TOC 边界 1 ＝ 开票申请
+                  <span class="eq">¥186,420 ＝ ¥186,420</span>
+                </div>
+                <div class="hd" style="margin-top:14px">附件齐备 <span style="margin-left:auto;color:var(--red);font-family:var(--mono)">4/7</span></div>
+                <div class="slot ok"><span>06–08 月账单</span><span class="st">已传</span></div>
+                <div class="slot ok"><span>06–08 月发票</span><span class="st">已传</span></div>
+                <div class="slot miss"><span>09 月发票</span><span class="st">缺</span></div>
+                <div class="slot miss"><span>10 月账单</span><span class="st">缺</span></div>
+                <div class="slot miss"><span>10 月发票</span><span class="st">缺</span></div>
+                <div class="hd" style="margin-top:14px">AI 提示</div>
+                <div style="font-size:11px;color:var(--ink-2);line-height:1.7;background:#F1F5EC;border:1px solid #D9E2D9;border-radius:4px;padding:9px 11px">
+                  9 月偏差 +5.3% 与「检验科业务量 +18%」时间吻合，建议在 B3 中量化。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PC 3 偏差分析工作台 ─── -->
+    <div class="pc-wrap">
+      <div class="pc-cap">
+        <div class="n">D-03</div>
+        <div class="t">偏差分析工作台</div>
+        <div class="d">六步法不该靠人记。左边是步骤与当前差额，中间是瀑布图，右边是待归因的事件池，底部自动起草说明。</div>
+      </div>
+      <div class="pc-slot">
+        <div class="pc-win">
+          <aside class="pc-side">
+            <div class="brand">能源经理工作台<small>OPERATIONS DESK</small></div>
+            <nav class="pc-nav">
+              <a><span class="dotm"></span>月度作战图</a>
+              <a><span class="dotm"></span>我的任务</a>
+              <a><span class="dotm"></span>数据作业台</a>
+              <a class="on"><span class="dotm"></span>偏差分析</a>
+              <a><span class="dotm"></span>期末结算舱</a>
+              <a><span class="dotm"></span>业务中心</a>
+              <a><span class="dotm"></span>资料中心</a>
+            </nav>
+            <div class="foot">当前身份<br>杨宇 · 能源经理<br>华东大区 · 3 个项目</div>
+          </aside>
+          <div class="pc-main">
+            <div class="pc-top">
+              <span class="ttl">深度偏差分析</span>
+              <span class="crumb">申城中心医院 / 2026-10 · 最迟 11-22 同步 TOC</span>
+              <div class="right"><span class="pc-pill">导出说明</span><span class="pc-pill" style="background:var(--green);color:#F4F1E6;border-color:var(--green)">提交 OA</span></div>
+            </div>
+            <div style="display:flex;flex:1;overflow:hidden">
+              <div class="devsteps">
+                <div class="dstep done"><div class="h"><span class="i">1</span><span class="n">实缴总偏差 A</span></div><div class="x">+31,200 kWh</div></div>
+                <div class="dstep done"><div class="h"><span class="i">2</span><span class="n">剔除边界 1</span></div><div class="x">+8,600 · 余额 +22,600</div></div>
+                <div class="dstep cur"><div class="h"><span class="i">3</span><span class="n">剔除边界 2</span></div><div class="x">剩余 +14,200 待归因</div></div>
+                <div class="dstep"><div class="h"><span class="i">4</span><span class="n">剔除边界 3 / 4</span></div><div class="x">—</div></div>
+                <div class="dstep"><div class="h"><span class="i">5</span><span class="n">继续找边界</span></div><div class="x">—</div></div>
+                <div class="dstep"><div class="h"><span class="i">6</span><span class="n">偏差说明</span></div><div class="x">—</div></div>
+              </div>
+              <div class="devmain">
+                <div style="display:flex;align-items:baseline;gap:14px">
+                  <span style="font-family:var(--serif);font-size:15px;color:var(--green)">从实缴总偏差到不明能耗归零</span>
+                  <span style="margin-left:auto;font-size:10.5px;color:var(--ink-3)">单位 kWh · 环比同期</span>
+                </div>
+                <div class="water">
+                  <div class="wcol"><span class="lb">+31,200</span><div class="wbar" style="height:118px"></div></div>
+                  <div class="wcol"><span class="lb">-8,600</span><div class="wbar dn" style="height:34px"></div></div>
+                  <div class="wcol"><span class="lb">-9,800</span><div class="wbar dn" style="height:38px"></div></div>
+                  <div class="wcol"><span class="lb" style="color:var(--red)">+14,200</span><div class="wbar neg" style="height:56px"></div></div>
+                  <div class="wcol"><span class="lb">—</span><div class="wbar" style="height:0"></div></div>
+                  <div class="wcol"><span class="lb">—</span><div class="wbar" style="height:0"></div></div>
+                </div>
+                <div class="wfoot" style="margin-top:6px">
+                  <div>实缴<br>总偏差</div><div>边界 1<br>修正</div><div>边界 2<br>修正</div><div style="color:var(--red)">剩余<br>待归因</div><div>边界 3/4</div><div>不明<br>能耗</div>
+                </div>
+                <div class="draft">
+                  <div class="k">偏差说明 · AI 草稿（待你确认）</div>
+                  <b>一、本期实缴</b>：本月实缴 1,315,800 kWh，同期 1,284,600 kWh，上升 31,200 kWh。<br>
+                  <b>二、修正边界 1</b>：本月边界 1 净增 8,600 kWh，已全部完成医院确签。<br>
+                  <b>三、修正边界 2</b>：本月边界 2 合计 9,800 kWh，其中门诊楼新增 CT 机房 6,400 kWh，预计 12 月 15 日前完成确签。<br>
+                  <b>四、边界结论</b>：修正边界 1、2 后仍上升 14,200 kWh，需继续归因（见第五步）。
+                </div>
+              </div>
+              <div class="pool">
+                <div class="hd" style="font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin-bottom:9px">待归因事件池 · AI 从数据异常捞取</div>
+                <div class="pcard"><div class="t">检验科业务量增长</div><div class="m">09-15 起日均 +18%</div><div class="a"><span>建议 B3</span><span>量化 0.9 万</span></div></div>
+                <div class="pcard"><div class="t">空调开机时长延长</div><div class="m">10 月较同期 +42 天·℃</div><div class="a"><span>天气归因</span><span>同比修正</span></div></div>
+                <div class="pcard"><div class="t">2# 水泵电流偏高</div><div class="m">巡检 11-26 发现</div><div class="a"><span>设备效率</span><span>转工单</span></div></div>
+                <div class="pcard"><div class="t">住院楼 4F 表计离线 3 天</div><div class="m">10-22 ~ 10-24</div><div class="a"><span>数据缺口</span><span>插值</span></div></div>
+                <div style="font-size:10.5px;color:var(--ink-3);line-height:1.7;border-top:1px solid var(--line-2);padding-top:10px;margin-top:4px">
+                  AI 只负责「捞出来」，归为 B2/B3/B4 仍须业务判断与医院确认。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PC 4 期末结算舱 ─── -->
+    <div class="pc-wrap">
+      <div class="pc-cap">
+        <div class="n">D-04</div>
+        <div class="t">期末结算舱</div>
+        <div class="d">托管第 10 月起自动切入倒计时模式。10 个月实际 + 2 个月预估，边界 B1–B4 汇总，单价调差一次算清。</div>
+      </div>
+      <div class="pc-slot">
+        <div class="pc-win">
+          <aside class="pc-side">
+            <div class="brand">能源经理工作台<small>OPERATIONS DESK</small></div>
+            <nav class="pc-nav">
+              <a><span class="dotm"></span>月度作战图</a>
+              <a><span class="dotm"></span>我的任务</a>
+              <a><span class="dotm"></span>数据作业台</a>
+              <a><span class="dotm"></span>偏差分析</a>
+              <a class="on"><span class="dotm"></span>期末结算舱</a>
+              <a><span class="dotm"></span>业务中心</a>
+              <a><span class="dotm"></span>资料中心</a>
+            </nav>
+            <div class="foot">当前身份<br>杨宇 · 能源经理<br>华东大区 · 3 个项目</div>
+          </aside>
+          <div class="pc-main">
+            <div class="pc-top">
+              <span class="ttl">期末结算舱</span>
+              <span class="crumb">申城中心医院 / 第 1 托管期</span>
+              <div class="right"><span class="pc-pill">边界工作小组已成立</span></div>
+            </div>
+            <div class="settle">
+              <div class="countband">
+                <div class="big">38<small>天</small></div>
+                <div class="tx"><div class="k">距期末报告 OA 提交硬时限</div><div class="v">第 12 月账单后 30 天</div></div>
+                <div class="phases">
+                  <div class="phase on">模拟测算<span class="d">10 实际 + 2 预估</span></div>
+                  <div class="phase">报告编制<span class="d">T-25 起</span></div>
+                  <div class="phase">四级审核<span class="d">T-20 / -15 / -10</span></div>
+                  <div class="phase">OA 提交<span class="d">T-0</span></div>
+                </div>
+              </div>
+              <div class="settle-body">
+                <div class="sblock">
+                  <div class="h">全期实缴 vs 边界</div>
+                  <div class="srow"><span class="l">全期实缴总量</span><span class="r">15,842,300 kWh</span></div>
+                  <div class="srow"><span class="l">边界 1（已确签）</span><span class="r" style="color:var(--green-2)">+1,284,600</span></div>
+                  <div class="srow"><span class="l">边界 2（待确签）</span><span class="r" style="color:var(--amber)">+314,200</span></div>
+                  <div class="srow"><span class="l">边界 3（算法待定）</span><span class="r" style="color:var(--amber)">+186,400</span></div>
+                  <div class="srow"><span class="l">边界 4（不计收入）</span><span class="r" style="color:var(--red)">-52,800</span></div>
+                  <div class="srow tot"><span class="l">修正后对比基准</span><span class="r">-2.4%</span></div>
+                </div>
+                <div class="sblock">
+                  <div class="h">收入影响测算</div>
+                  <div class="srow"><span class="l">边界 1 计入收入</span><span class="r">¥1,042,700</span></div>
+                  <div class="srow"><span class="l">B2 若全转化</span><span class="r" style="color:var(--amber)">¥255,100</span></div>
+                  <div class="srow"><span class="l">B3 待合同解释</span><span class="r" style="color:var(--amber)">¥151,300</span></div>
+                  <div class="srow"><span class="l">单价调差（已回）</span><span class="r">¥640,000</span></div>
+                  <div class="srow"><span class="l">单价调差（未回）</span><span class="r" style="color:var(--red)">¥186,000</span></div>
+                  <div class="srow tot"><span class="l">预计结算总额</span><span class="r">¥2,274,100</span></div>
+                </div>
+                <div class="sblock">
+                  <div class="h">结账前必清项</div>
+                  <div class="slot miss"><span>B2 确签 · CT 机房</span><span class="st">47 天</span></div>
+                  <div class="slot miss"><span>B3 算法 · 检验科</span><span class="st">缺合同</span></div>
+                  <div class="slot ok"><span>第 12 月预估已修正</span><span class="st">完成</span></div>
+                  <div class="slot miss"><span>审计材料归集</span><span class="st">4/7</span></div>
+                  <div class="slot ok"><span>偏差报告定稿</span><span class="st">完成</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="footer">
+  <span>能源经理的一天 · 工作台原型 v1 · 2026-11-26</span>
+  <span>移动端 6 屏 · PC 端 4 屏 · 配套设计说明见同级目录</span>
+</div>
+
+</body>
+</html>

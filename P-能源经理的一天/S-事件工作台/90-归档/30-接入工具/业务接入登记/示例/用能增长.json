@@ -1,0 +1,289 @@
+{
+  "version": "V1",
+  "business": {
+    "name": "用能增长",
+    "source_system": "用能增长系统",
+    "owner": "待填"
+  },
+  "scope": {
+    "manual_only": true,
+    "criteria": "净累计偏差超过预警阈值，系统无法自动归因或自动恢复，需要人工到现场核实并提交处理结论的事件。",
+    "not_pushed": [
+      "系统已自动恢复或已自动关闭的偏差事件",
+      "只做数据展示、无需人工判断的趋势提示"
+    ]
+  },
+  "header": {
+    "title": {
+      "field": "object_name",
+      "example": "AA2-8_备用"
+    },
+    "subtitle": {
+      "field": "location_path",
+      "example": "华北医院 / 7号楼 / 7号楼B2F / 7号楼B2F配电室"
+    },
+    "description": {
+      "field": "scan_summary",
+      "example": "全院扫描发现该对象相对冻结历史基准存在显著增长，当前待归因。"
+    },
+    "priority": {
+      "source_values": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "mapping": {
+        "P1": "高",
+        "P2": "中",
+        "P3": "低"
+      }
+    }
+  },
+  "detail": [
+    {
+      "name": "净累计偏差",
+      "source_field": "net_deviation",
+      "component": "metric",
+      "unit": "kWh",
+      "is_primary": true
+    },
+    {
+      "name": "扫描区间",
+      "source_field": "scan_range",
+      "component": "date_range",
+      "is_primary": false
+    },
+    {
+      "name": "增长天数",
+      "source_field": "growth_days",
+      "component": "number",
+      "unit": "天",
+      "is_primary": false
+    },
+    {
+      "name": "基线版本",
+      "source_field": "baseline_version",
+      "component": "text",
+      "is_primary": false
+    },
+    {
+      "name": "边界分类",
+      "source_field": "boundary_class",
+      "component": "tag",
+      "options": [
+        "边界1",
+        "边界2",
+        "边界3",
+        "边界4"
+      ],
+      "is_primary": false
+    },
+    {
+      "name": "完整曲线入口",
+      "source_field": "source_url",
+      "component": "link",
+      "is_primary": false
+    }
+  ],
+  "analysis": [
+    {
+      "code": "daily_energy",
+      "label": "日能耗曲线",
+      "kind": "series",
+      "x": {
+        "name": "date",
+        "label": "日期"
+      },
+      "columns": [
+        {
+          "name": "actual",
+          "label": "实际",
+          "unit": "kWh"
+        },
+        {
+          "name": "baseline",
+          "label": "基线",
+          "unit": "kWh"
+        }
+      ],
+      "description": "扫描区间逐日，实际能耗与冻结基线对比；date 为自然日，actual/baseline 为当日用电量。",
+      "source_field": "daily_energy"
+    },
+    {
+      "code": "baseline_info",
+      "label": "基线信息",
+      "kind": "table",
+      "columns": [
+        {
+          "name": "version",
+          "label": "基线版本"
+        },
+        {
+          "name": "sample_days",
+          "label": "样本天数",
+          "unit": "天"
+        },
+        {
+          "name": "comparable",
+          "label": "是否可比"
+        }
+      ],
+      "description": "单行摘要：用的是哪版基线、样本多少天、与当前条件是否可比。",
+      "source_field": "baseline_info"
+    }
+  ],
+  "aggregation": {
+    "keys": [
+      "building",
+      "floor"
+    ],
+    "time_window": "until_closed",
+    "task_verb": "排查",
+    "exclusions": []
+  },
+  "form": [
+    {
+      "order": 1,
+      "code": "outcome",
+      "label": "处理结论",
+      "component": "radio_card",
+      "options": [
+        "边界问题",
+        "管理节能问题",
+        "排除"
+      ],
+      "is_outcome": true,
+      "show_if": null,
+      "required_when": {
+        "type": "always"
+      }
+    },
+    {
+      "order": 2,
+      "code": "confirm_type",
+      "label": "确认类型",
+      "component": "select",
+      "options": [
+        "供冷供暖时间偏差",
+        "用能设备及器具调整",
+        "业务面积或业务用途调整",
+        "工程施工用能",
+        "第三方经营业务服务范围扩大",
+        "医院综合业务量变化",
+        "兜底条款",
+        "其他"
+      ],
+      "show_if": {
+        "field": "outcome",
+        "equals": "边界问题"
+      },
+      "required_when": {
+        "type": "always"
+      }
+    },
+    {
+      "order": 3,
+      "code": "boundary_status",
+      "label": "边界状态",
+      "component": "select",
+      "options": [
+        "边界1（合同支持&已核定）",
+        "边界2（合同支持&未核定）",
+        "边界3（合同未明确&未核定）",
+        "边界4（合同不支持）"
+      ],
+      "show_if": {
+        "field": "outcome",
+        "equals": "边界问题"
+      },
+      "required_when": {
+        "type": "always"
+      }
+    },
+    {
+      "order": 4,
+      "code": "record",
+      "label": "处理记录",
+      "component": "textarea",
+      "show_if": null,
+      "required_when": {
+        "field": "outcome",
+        "in": [
+          "管理节能问题",
+          "排除"
+        ]
+      }
+    },
+    {
+      "order": 5,
+      "code": "evidence",
+      "label": "证据上传",
+      "component": "attachment",
+      "show_if": {
+        "field": "outcome",
+        "equals": "管理节能问题"
+      },
+      "required_when": {
+        "type": "always"
+      }
+    }
+  ],
+  "ai": [
+    {
+      "code": "outcome",
+      "fill": "auto",
+      "evidence": [
+        "conversation"
+      ],
+      "positive_example": "用户说「合同续签后面积变了」→ 边界问题",
+      "negative_example": "只说了「我再看看」→ 不填"
+    },
+    {
+      "code": "confirm_type",
+      "fill": "auto",
+      "evidence": [
+        "conversation",
+        "photo"
+      ],
+      "positive_example": "照片里看到临时接线 → 工程施工用能",
+      "negative_example": "照片模糊看不清设备 → 不填"
+    },
+    {
+      "code": "boundary_status",
+      "fill": "auto",
+      "evidence": [
+        "conversation"
+      ],
+      "positive_example": "用户说「合同里没写这一项」→ 边界3",
+      "negative_example": "合同材料未提供 → 不填"
+    },
+    {
+      "code": "record",
+      "fill": "auto",
+      "evidence": [
+        "conversation"
+      ],
+      "positive_example": "会话原话摘要",
+      "negative_example": "会话没有实质内容 → 留空"
+    },
+    {
+      "code": "evidence",
+      "fill": "manual_only"
+    }
+  ],
+  "writeback": {
+    "status_map": {
+      "边界问题": "已处理",
+      "管理节能问题": "已处理",
+      "排除": "已排除"
+    },
+    "payload": [
+      "outcome",
+      "confirm_type",
+      "boundary_status",
+      "record",
+      "operator",
+      "closed_at"
+    ]
+  }
+}

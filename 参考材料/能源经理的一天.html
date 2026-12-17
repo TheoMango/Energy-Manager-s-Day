@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>能源经理工作台产品设计方案</title>
+<style>
+:root{
+  --navy:#173a5e; --blue:#2674b8; --cyan:#eaf4fb; --ink:#203044;
+  --muted:#64748b; --line:#dbe4ee; --bg:#f4f7fb; --white:#fff;
+  --red:#c2413b; --orange:#b96b16; --green:#237a55; --purple:#7652a5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.72}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 24px 70px}
+.hero{background:linear-gradient(135deg,#173a5e,#245d89);color:white;padding:42px 46px;border-radius:20px;box-shadow:0 12px 34px #173a5e20}
+.eyebrow{font-size:13px;letter-spacing:.12em;opacity:.8}
+h1{font-size:34px;line-height:1.3;margin:12px 0}
+.hero p{max-width:820px;color:#e3edf7;margin:12px 0 0;font-size:16px}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.pill{border:1px solid #ffffff55;border-radius:30px;padding:5px 12px;font-size:12px;color:#f3f8fc}
+nav{position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(10px);z-index:5;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:20px 0;display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:var(--navy);text-decoration:none;font-size:13px;padding:5px 9px;border-radius:7px}
+nav a:hover{background:var(--cyan)}
+section{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:28px 32px;margin:18px 0;box-shadow:0 4px 18px #1b36500a}
+h2{font-size:24px;color:var(--navy);margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+h3{font-size:18px;color:#244d70;margin:24px 0 10px}
+h4{font-size:15px;margin:16px 0 7px;color:#344b61}
+p{margin:9px 0}
+.lead{font-size:16px;color:#42566b}
+.callout{border-left:4px solid var(--blue);background:#f0f7fc;padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0}
+.warn{border-left-color:var(--orange);background:#fff8ee}
+.good{border-left-color:var(--green);background:#eff9f4}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+.card b{display:block;color:var(--navy);margin-bottom:5px}
+.card small{color:var(--muted)}
+.tag{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;background:#edf3f8;color:#37536d;margin:2px}
+.tag.red{background:#fff0ef;color:var(--red)} .tag.orange{background:#fff4e6;color:var(--orange)}
+.tag.green{background:#eaf7f0;color:var(--green)} .tag.purple{background:#f2edfa;color:var(--purple)}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:14px}
+th{background:#edf4fa;color:#244d70;text-align:left;font-weight:650}
+th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top}
+tr:nth-child(even) td{background:#fbfcfe}
+.timeline{border-left:2px solid #c8d9e8;margin:16px 0 12px 9px;padding-left:22px}
+.step{position:relative;margin:0 0 19px}
+.step:before{content:"";position:absolute;width:10px;height:10px;background:var(--blue);border:3px solid white;box-shadow:0 0 0 1px var(--blue);border-radius:50%;left:-29px;top:7px}
+.step strong{color:var(--navy)}
+.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:14px 0}
+.flow div{flex:1;min-width:145px;background:#f1f6fa;border:1px solid var(--line);padding:13px;border-radius:10px;text-align:center;font-size:14px}
+.flow .arrow{flex:0 0 22px;min-width:22px;border:0;background:none;padding:12px 0;color:#7890a7}
+.arch{background:#f6f9fc;border:1px solid var(--line);border-radius:12px;padding:15px;text-align:center;margin:9px 0;color:var(--navy);font-weight:650}
+.arch.dark{background:var(--navy);color:white}
+.arch.sub{font-weight:400;font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ul,ol{padding-left:22px}
+li{margin:5px 0}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:22px}
+.note{font-size:12px;color:var(--muted)}
+@media(max-width:760px){.wrap{padding:16px 12px 40px}.hero{padding:28px 22px}h1{font-size:27px}section{padding:22px 18px}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}table{display:block;overflow-x:auto;white-space:normal}}
+@media print{body{background:white}.wrap{max-width:none;padding:0}.hero,section{box-shadow:none;break-inside:avoid}nav{display:none}section{margin:12px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">PRODUCT DESIGN · PRODUCT REQUIREMENTS BASELINE</div>
+  <h1>能源经理工作台<br>产品设计方案</h1>
+  <p>以周期任务为基础、以经营风险为导向、以事项闭环为核心，建立能源经理统一工作入口，帮助能源经理清楚知道“今天做什么、哪些有风险、下一步怎么做”。</p>
+  <div class="pills"><span class="pill">职责体系梳理</span><span class="pill">工作台信息架构</span><span class="pill">任务引擎设计</span><span class="pill">兼容性与扩展性</span><span class="pill">AI智能运营</span></div>
+</header>
+
+<nav>
+<a href="#summary">核心结论</a><a href="#duties">职责与周期</a><a href="#workbench">工作台设计</a><a href="#engine">任务引擎</a><a href="#architecture">扩展性架构</a><a href="#ai">AI助手</a><a href="#roadmap">实施路线</a><a href="#metrics">产品指标</a>
+</nav>
+
+<section id="summary">
+<h2>01｜核心结论</h2>
+<p class="lead"><b>这不是一个简单的待办清单，而是一套能源经理工作管理机制。</b>它需要把分散在不同系统、不同时间节点、不同业务场景中的职责，转化为可持续运行的任务体系。</p>
+<div class="grid">
+  <div class="card"><b>工作自动生成</b><small>根据日、周、月、托管期等周期自动生成任务。</small></div>
+  <div class="card"><b>工作主动提醒</b><small>根据截止时间、业务事件、数据异常和风险等级主动提醒。</small></div>
+  <div class="card"><b>工作过程引导</b><small>告诉能源经理做什么、为什么做、怎么做、需要什么材料。</small></div>
+  <div class="card"><b>工作结果闭环</b><small>跟踪责任人、执行结果、证据材料、审批进度和后续动作。</small></div>
+  <div class="card"><b>复用现有系统</b><small>工作台统一入口，OA、TOC、医数通等继续承载专业业务。</small></div>
+  <div class="card"><b>规则先行、AI增强</b><small>先把职责和规则标准化，再逐步引入AI识别、分析和辅助执行。</small></div>
+</div>
+<div class="callout"><b>关键设计判断：</b>任务、业务对象、执行记录必须分开。任务完成不等于业务完成，尤其是边界事项，需要持续跟踪到确签、收入确认及回款等业务节点。</div>
+</section>
+
+<section id="duties">
+<h2>02｜能源经理工作职责与周期</h2>
+<h3>2.1 六大职责领域</h3>
+<div class="grid">
+  <div class="card"><b>01 巡检管理</b><small>日常巡检、专项巡检、问题整改、巡检验收。</small></div>
+  <div class="card"><b>02 回款与付款</b><small>回款确认、回款统计、付款计划、账单核验、异常跟进。</small></div>
+  <div class="card"><b>03 边界管理</b><small>边界发现、分类、量化、证据收集、医院确签、B2/B3转化。</small></div>
+  <div class="card"><b>04 能耗分析</b><small>实缴数据维护、偏差分析、异常排查、分析报告。</small></div>
+  <div class="card"><b>05 节能管理</b><small>技术节能、管理节能、平台策略节能、节能量化。</small></div>
+  <div class="card"><b>06 数据与资料管理</b><small>户号、支路、区域、设备、表计、合同、账单及证据材料维护。</small></div>
+</div>
+<p class="note">业务主线：能耗分析发现异常 → 形成能源事件 → 合同判断、量化及医院确认 → 可能转化为边界收入。</p>
+
+<h3>2.2 每日工作</h3>
+<table><thead><tr><th>工作事项</th><th>具体职责</th><th>完成标准</th></tr></thead><tbody>
+<tr><td>日常巡检</td><td>根据项目当日巡检计划完成设备及区域巡检。</td><td>巡检记录提交，异常问题登记。</td></tr>
+<tr><td>巡检问题跟进</td><td>处理巡检发现的设备异常、运行问题。</td><td>问题有责任人、有处理进展。</td></tr>
+<tr><td>临时事件处理</td><td>处理医院临时施工、设备新增、区域变更等。</td><td>事件登记并判断是否涉及边界。</td></tr>
+<tr><td>能源异常关注</td><td>关注能耗数据异常、表计离线、异常波动。</td><td>异常确认或形成处理事项。</td></tr>
+<tr><td>边界事件登记</td><td>新发现的能源事件及时录入TOC。</td><td>事件已登记、分类状态准确。</td></tr>
+<tr><td>经营事项跟进</td><td>跟进即将到期的回款、付款、医院确认事项。</td><td>更新事项进展及风险。</td></tr>
+</tbody></table>
+
+<h3>2.3 每周工作（建议建立的管理机制）</h3>
+<table><thead><tr><th>建议事项</th><th>工作内容</th><th>目的</th></tr></thead><tbody>
+<tr><td>本周异常复盘</td><td>汇总巡检、能耗、设备异常。</td><td>防止异常长期积压。</td></tr>
+<tr><td>边界事项复核</td><td>查看新增边界、未确签边界及长期未转化事项。</td><td>推动B3→B2→B1。</td></tr>
+<tr><td>回款进度检查</td><td>核对回款计划、逾期事项及异常原因。</td><td>降低资金风险。</td></tr>
+<tr><td>设备运行复核</td><td>关注重点设备启停时间、运行效率。</td><td>发现能源事件及节能机会。</td></tr>
+<tr><td>下周工作预排</td><td>查看下周巡检、付款及月度节点。</td><td>提前准备。</td></tr>
+</tbody></table>
+<div class="callout warn"><b>口径说明：</b>附件未明确规定统一的每周固定工作清单，因此周任务应作为产品建议的周管理机制，不能直接视为公司制度或固定考核要求。</div>
+
+<h3>2.4 每月工作</h3>
+<div class="timeline">
+  <div class="step"><strong>全月持续｜基础数据维护</strong><br>户号、支路、区域、设备数据维护；能耗数据获取及分析；新发现边界及时录入TOC；持续收集证据并推动边界滚动确认及B2/B3转化。</div>
+  <div class="step"><strong>每月最后3天｜当月数据预估</strong><br>预估当月实缴数据和边界数据并录入；预估偏差率控制在±5%以内。</div>
+  <div class="step"><strong>每月1日—15日｜上月数据修正</strong><br>将上月预估数据调整为实际数据；完成能源事件排查清单；补齐账单、发票、抄表记录等资料。</div>
+  <div class="step"><strong>每月15日—25日｜深度偏差分析</strong><br>分析能耗同比上升项目及同比下降超过2%的项目；依次剔除B1、B2、B3、B4影响；定位能源事件并量化；最迟22日前将偏差说明同步至TOC。</div>
+  <div class="step"><strong>每月25日前｜提交边界分析处理流程</strong><br>OA提交边界分析处理流程，附本月偏差分析报告。</div>
+  <div class="step"><strong>每月30日前｜当月数据及报告收尾</strong><br>完成当月预估数据录入，整理当月边界进展，配合月度边界数据报告。</div>
+</div>
+<p class="note">每月18日—28日的偏差分析审核主要由大区运营总监承担。工作台可同步展示审核进度，但不应把审核责任错误分配给能源经理。</p>
+
+<h3>2.5 每托管期工作</h3>
+<table><thead><tr><th>周期节点</th><th>工作阶段</th><th>能源经理职责</th></tr></thead><tbody>
+<tr><td>第1—9个月</td><td>预警准备</td><td>每月滚动核盘，推动B2/B3转B1，推动B1回款。</td></tr>
+<tr><td>第1—9个月</td><td>异常识别</td><td>同类偏差连续出现3个月，查明原因并形成书面说明。</td></tr>
+<tr><td>第1—9个月</td><td>边界确签</td><td>逐月完善原始凭证、计量留痕、商务确认。</td></tr>
+<tr><td>第10个月</td><td>攻坚启动</td><td>参与成立边界工作小组。</td></tr>
+<tr><td>第10个月账单出具后</td><td>模拟核算</td><td>按10个月实际+2个月预估进行全量模拟测算。</td></tr>
+<tr><td>第10—12个月</td><td>报告编制</td><td>编制边界报告，汇总相关证据。</td></tr>
+<tr><td>托管期结束前</td><td>预沟通</td><td>与医院总务处/后勤处沟通重大用能变更及预估边界。</td></tr>
+<tr><td>结束后10天内</td><td>预审</td><td>配合完成边界报告预审。</td></tr>
+<tr><td>最后1月账单出具后10天内</td><td>数据修正</td><td>修正第12个月预估数据，定稿推送复审。</td></tr>
+<tr><td>结束后15/20/25天内</td><td>审核及OA提报</td><td>配合大区审核、总部审核及运营总监OA提报。</td></tr>
+</tbody></table>
+<div class="callout warn"><b>重要机制：</b>托管期第10个月开始，应自动进入专项结算倒计时模式，不能继续沿用普通月度任务管理。期末30天是关键时限窗口。</div>
+
+<h3>2.6 事件触发工作与临时专项工作</h3>
+<table><thead><tr><th>事件来源</th><th>触发场景</th><th>应生成的工作</th></tr></thead><tbody>
+<tr><td>巡检</td><td>发现新增设备、科室私接设备。</td><td>核实设备功率、位置、运行时间，判断边界并留存现场证据。</td></tr>
+<tr><td>医院通知/施工</td><td>区域功能变更、临时施工用电。</td><td>核实变更范围、用电来源、持续时间及计量情况。</td></tr>
+<tr><td>能源平台</td><td>表计离线、死数、跳变。</td><td>数据质量排查及整改。</td></tr>
+<tr><td>能耗分析</td><td>能耗异常上升或下降。</td><td>偏差分析、异常归因。</td></tr>
+<tr><td>连续偏差</td><td>同类偏差连续3个月。</td><td>专项异常调查并形成书面说明。</td></tr>
+<tr><td>财务流程</td><td>回款异常、付款滞后。</td><td>资金风险跟进及原因更新。</td></tr>
+<tr><td>医院沟通</td><td>B2/B3事项未确认。</td><td>确签推进任务。</td></tr>
+</tbody></table>
+<p>临时专项工作应提供统一创建入口，例如医院临时用能保障、总部专项数据报送、审计材料补充、设备故障排查、节能分析等。每项临时工作都应有责任人、截止时间、状态和结果记录。</p>
+
+<h3>2.7 统一工作分类</h3>
+<table><thead><tr><th>一级分类</th><th>二级分类</th><th>任务生成机制</th></tr></thead><tbody>
+<tr><td>巡检管理</td><td>日常巡检、专项巡检、整改跟进</td><td>周期＋事件</td></tr>
+<tr><td>资金管理</td><td>回款、付款、账单核验</td><td>周期＋流程事件</td></tr>
+<tr><td>边界管理</td><td>发现、分类、量化、确签、转化</td><td>持续＋事件</td></tr>
+<tr><td>能耗分析</td><td>数据维护、预估、修正、偏差分析</td><td>周期＋异常事件</td></tr>
+<tr><td>节能管理</td><td>技改、管理节能、策略节能</td><td>计划＋事件</td></tr>
+<tr><td>资料管理</td><td>证据收集、报告、审计资料</td><td>周期＋业务节点</td></tr>
+<tr><td>临时事项</td><td>专项任务、协同任务、临时要求</td><td>人工创建＋事件</td></tr>
+</tbody></table>
+</section>
+
+<section id="workbench">
+<h2>03｜能源经理工作台设计</h2>
+<h3>3.1 产品定位与信息架构</h3>
+<p>工作台不是传统业务系统，也不应该再造OA或工单系统，而是统一工作入口：工作台负责组织工作，原有系统负责专业业务操作，任务引擎负责生成、提醒和跟踪，AI负责辅助理解、分析与自动化。</p>
+<div class="arch dark">能源经理工作台｜统一入口 · 任务驱动 · 风险提示</div>
+<div class="grid">
+  <div class="card"><b>工作总览</b><small>今日待办、进度、风险。</small></div>
+  <div class="card"><b>我的任务</b><small>周期任务、事件任务、临时任务。</small></div>
+  <div class="card"><b>业务工作区</b><small>巡检、资金、边界、能耗、节能。</small></div>
+  <div class="card"><b>工作日历</b><small>日、周、月、托管期节点。</small></div>
+  <div class="card"><b>经营看板</b><small>经营进度、风险及执行情况。</small></div>
+  <div class="card"><b>AI助手</b><small>查询、分析、建议与辅助生成。</small></div>
+</div>
+<div class="arch">任务引擎与规则中心：周期生成 · 事件触发 · 风险判断 · 提醒升级 · 任务闭环</div>
+<div class="arch sub">业务系统与数据底座：OA · TOC · 医数通APP · EMS · 华为云能源运营中心 · 用友 · BI</div>
+
+<h3>3.2 首页：工作总览</h3>
+<ol>
+<li><b>项目及身份信息：</b>当前用户、所属大区、负责医院项目、托管期及当前托管月份；多项目能源经理支持项目切换及汇总待办。</li>
+<li><b>今日工作概况：</b>今日待办、即将到期、已逾期、高风险事项。</li>
+<li><b>今日重点任务：</b>优先展示影响项目收入或可能造成收入核减的事项，其次是逾期/临期任务、周期任务和普通工作。</li>
+<li><b>经营风险提示：</b>例如B2边界长期未推进、设备新增未登记、预估数据未修正、偏差未分析、回款逾期等。</li>
+<li><b>快捷操作：</b>新增临时事项、新增能源事件、发起巡检、查看待审批、查看项目经营情况。</li>
+</ol>
+
+<h3>3.3 我的任务</h3>
+<p>建议统一任务状态：待处理、进行中、待他人处理、已完成、已逾期、已关闭。支持按项目、任务类型、业务领域、截止时间和风险等级筛选。</p>
+<table><thead><tr><th>字段</th><th>说明</th></tr></thead><tbody>
+<tr><td>任务名称</td><td>明确要完成的工作。</td></tr><tr><td>所属项目</td><td>任务归属医院。</td></tr>
+<tr><td>任务类型</td><td>周期、事件、临时。</td></tr><tr><td>截止时间</td><td>最晚完成时间。</td></tr>
+<tr><td>风险等级/优先级</td><td>帮助排序和提醒。</td></tr><tr><td>任务状态</td><td>当前执行进度。</td></tr>
+<tr><td>关联业务</td><td>OA、TOC、巡检、边界事件等。</td></tr><tr><td>操作</td><td>处理、查看详情、转交等。</td></tr>
+</tbody></table>
+<div class="callout good"><b>关键交互：</b>点击任务进入任务执行页，而不是只跳转业务模块首页。执行页应说明“为什么做、怎么做、需要什么材料、完成标准是什么”，并提供对应系统的直达入口。</div>
+
+<h3>3.4 工作日历</h3>
+<ul><li>日视图：今天需要完成什么。</li><li>周视图：本周有哪些事项。</li><li>月视图：月度工作节点及截止日期。</li><li>托管期视图：距离托管期结束还有多久、当前处于哪个结算阶段。</li></ul>
+<p>日历需要允许项目之间存在差异，例如月度结算与期末结算、远程表计与手工抄表、不同合同条款和结算节点，不能用一套固定模板覆盖全部项目。</p>
+
+<h3>3.5 业务中心</h3>
+<table><thead><tr><th>业务模块</th><th>核心功能</th></tr></thead><tbody>
+<tr><td>巡检管理</td><td>巡检计划、任务、问题整改。</td></tr>
+<tr><td>资金管理</td><td>回款跟踪、付款计划、账单核验。</td></tr>
+<tr><td>边界管理</td><td>能源事件、边界台账、边界转化、证据材料。</td></tr>
+<tr><td>能耗分析</td><td>实缴数据、偏差分析、异常排查。</td></tr>
+<tr><td>节能管理</td><td>技改、管理节能、节能效果。</td></tr>
+<tr><td>资料中心</td><td>合同、账单、报告、证据档案。</td></tr>
+</tbody></table>
+<p>业务中心管理业务对象，任务中心管理具体工作。例如一个B2边界对象可持续存在数月，任务中心可围绕它产生补充合同依据、联系医院、完善量化计算书、推动签字等多条任务。</p>
+
+<h3>3.6 经营看板</h3>
+<p>建议展示项目实缴数据完成率、月度偏差分析完成率、B1/B2/B3/B4分布、B2/B3转化进度、边界待回款金额、回款及付款执行情况、巡检完成率、异常事项闭环率、托管期结算准备进度。经营数据必须有明确数据来源，不能用任务完成率替代真实经营结果。</p>
+</section>
+
+<section id="engine">
+<h2>04｜任务引擎设计</h2>
+<h3>4.1 统一任务模型</h3>
+<p>所有任务采用统一数据结构，建议至少包含：</p>
+<table><thead><tr><th>字段</th><th>说明</th></tr></thead><tbody>
+<tr><td>task_id / task_name</td><td>任务唯一标识、任务名称。</td></tr>
+<tr><td>task_type / business_type</td><td>周期/事件/临时；巡检、回款、边界、能耗等。</td></tr>
+<tr><td>project_id</td><td>所属项目。</td></tr>
+<tr><td>source_type / source_id</td><td>周期模板、规则引擎、人工创建或外部系统及其来源ID。</td></tr>
+<tr><td>assignee</td><td>责任人。</td></tr>
+<tr><td>start_time / deadline</td><td>计划开始时间、截止时间。</td></tr>
+<tr><td>priority / risk_level / status</td><td>优先级、风险等级、任务状态。</td></tr>
+<tr><td>execution_guide</td><td>执行指导。</td></tr>
+<tr><td>completion_rule</td><td>完成条件。</td></tr>
+<tr><td>result / evidence</td><td>执行结果、证明材料。</td></tr>
+<tr><td>related_task_id / external_link</td><td>关联任务、外部系统入口。</td></tr>
+</tbody></table>
+<div class="callout"><b>数据建模原则：</b>任务、业务对象、执行记录必须分开。例：业务对象是医院新增设备；任务是核实是否属于合同边界；执行记录是现场核查、照片和能耗计算；后续任务是与医院沟通并推动确签。</div>
+
+<h3>4.2 四种任务生成机制</h3>
+<div class="grid">
+  <div class="card"><b>① 周期规则生成 <span class="tag">自动</span></b><small>按模板和项目配置生成，例如每月15日前修正上月实缴数据。</small></div>
+  <div class="card"><b>② 业务事件触发 <span class="tag orange">自动</span></b><small>根据巡检、数据异常、OA流程等事件生成，例如表计离线排查。</small></div>
+  <div class="card"><b>③ 人工创建 <span class="tag">手动</span></b><small>能源经理或管理人员创建临时任务，例如总部专项报送。</small></div>
+  <div class="card"><b>④ AI建议生成 <span class="tag purple">智能</span></b><small>AI根据数据和上下文识别潜在工作，例如持续能耗异常建议排查。</small></div>
+</div>
+<p>四种机制最终生成统一任务，进入同一个任务管理体系。规则引擎或AI负责发现线索、创建排查任务；边界分类和量化确认仍应遵循业务审核要求。</p>
+
+<h3>4.3 周期任务模板配置</h3>
+<p>不要把“每月15日生成实缴修正任务”等规则写死在代码中，而应建立可配置模板。模板建议包含：</p>
+<ul><li>任务名称、描述及执行说明；</li><li>适用角色及项目范围；</li><li>周期类型、生成规则及截止时间计算方式；</li><li>优先级、风险等级、提醒规则和超时升级规则；</li><li>任务执行步骤、必需材料、完成条件；</li><li>关联业务系统、模板版本及生效时间。</li></ul>
+<div class="callout warn"><b>版本管理：</b>运营制度调整时，新模板从指定月份或日期生效，不应直接改变历史任务的执行要求。</div>
+
+<h3>4.4 事件规则示例</h3>
+<table><thead><tr><th>触发条件</th><th>生成任务</th><th>风险等级建议</th></tr></thead><tbody>
+<tr><td>表计连续离线达到配置时长</td><td>数据质量排查</td><td><span class="tag red">高</span></td></tr>
+<tr><td>发现新增设备</td><td>新增设备边界核实</td><td><span class="tag red">高</span></td></tr>
+<tr><td>能耗同比上升</td><td>深度偏差分析</td><td><span class="tag red">高</span></td></tr>
+<tr><td>能耗同比下降超过2%</td><td>核减风险排查</td><td><span class="tag red">高</span></td></tr>
+<tr><td>同类偏差连续3个月</td><td>专项异常调查</td><td><span class="tag red">高</span></td></tr>
+<tr><td>B2长期未确签</td><td>医院确签跟进</td><td><span class="tag orange">中/高</span></td></tr>
+<tr><td>回款超过计划日期</td><td>回款异常跟进</td><td><span class="tag red">高</span></td></tr>
+</tbody></table>
+<p>异常指标不应直接等同于边界事件。例如能耗上升可能来自业务量、天气、设备新增或数据异常，系统应先生成核查任务，再由业务人员判断。</p>
+<div class="arch">EMS / TOC数据异常</div><div class="arch">数据质量判断：离线、死数、跳变、倍率异常</div>
+<div class="flow"><div><b>数据异常</b><br>生成数据整改任务</div><div class="arrow">或</div><div><b>数据可信</b><br>进入边界分析</div></div>
+<div class="arch">能源经理排查、确认和量化</div><div class="arch">TOC边界登记＋证据材料＋后续确签任务</div>
+
+<h3>4.5 任务生命周期与闭环</h3>
+<div class="flow"><div>待处理</div><div class="arrow">→</div><div>进行中</div><div class="arrow">→</div><div>待他人处理</div><div class="arrow">→</div><div>进行中</div><div class="arrow">→</div><div>已完成</div></div>
+<p>逾期是任务的时间状态，可在待处理或进行中状态上叠加；取消、关闭需要原因和权限控制。重要任务不能随意完成，必须满足配置的完成条件。</p>
+<ul><li><b>任务转交：</b>可转交设备维修、客户沟通等协作事项，但保留原始事项关联关系。</li><li><b>业务未结束：</b>例如B2边界完成材料收集任务但医院尚未签字，边界对象仍是待确签状态，系统继续生成跟进任务。</li><li><b>操作留痕：</b>记录创建人、执行人、转交、完成时间、材料和状态变更。</li></ul>
+</section>
+
+<section id="architecture">
+<h2>05｜兼容性与扩展性设计</h2>
+<h3>5.1 项目级差异化配置</h3>
+<p>医院能源托管项目存在结算方式、能源类型、计量方式、巡检工具、合同条款和边界规则等差异。建议建立项目配置中心。</p>
+<table><thead><tr><th>配置维度</th><th>示例</th></tr></thead><tbody>
+<tr><td>项目基础信息</td><td>项目名称、所属大区、托管开始日期。</td></tr>
+<tr><td>结算方式</td><td>月度结算、期末结算。</td></tr>
+<tr><td>能源类型</td><td>电、水、气、冷量等。</td></tr>
+<tr><td>计量方式</td><td>远程表计、手抄表、预充值表。</td></tr>
+<tr><td>巡检方式</td><td>APP、H5、Excel等。</td></tr>
+<tr><td>业务模块</td><td>巡检、边界、回款、节能等模块启用状态。</td></tr>
+<tr><td>任务模板与规则</td><td>项目启用模板、特殊时间和触发条件。</td></tr>
+<tr><td>责任关系</td><td>能源经理、项目经理、客户经理等。</td></tr>
+</tbody></table>
+<p>任务模板采用全局默认配置，并允许大区、项目进行受控覆盖。</p>
+
+<h3>5.2 业务模块插件化</h3>
+<p>工作台不应把当前六大模块写成不可变结构。每个业务模块通过约定接口接入：</p>
+<ol><li>注册业务类型；</li><li>注册任务模板；</li><li>提供任务详情页面；</li><li>提供任务执行入口；</li><li>提供任务状态回传接口；</li><li>提供业务数据查询接口。</li></ol>
+<p>未来增加设备管理、合同管理等模块，不需要修改任务中心核心逻辑。</p>
+
+<h3>5.3 统一入口，不重复建设业务系统</h3>
+<table><thead><tr><th>现有系统</th><th>现有职责</th><th>工作台定位</th></tr></thead><tbody>
+<tr><td>OA</td><td>回款、边界审批及流程。</td><td>流程入口、状态同步。</td></tr>
+<tr><td>TOC</td><td>能耗、边界数据及经营分析。</td><td>数据入口、分析结果。</td></tr>
+<tr><td>医数通APP</td><td>巡检执行。</td><td>巡检任务执行入口。</td></tr>
+<tr><td>华为云能源运营中心</td><td>能源数据分析。</td><td>数据及异常来源。</td></tr>
+<tr><td>用友</td><td>财务及付款相关数据。</td><td>账单和金额核验。</td></tr>
+<tr><td>BI</td><td>运营统计。</td><td>经营指标展示。</td></tr>
+</tbody></table>
+<div class="callout good"><b>建议模式：</b>工作台统一入口＋原业务系统负责执行＋任务引擎负责闭环。优先复用OA和现有巡检能力，不为了工作台强行引入一套新的工单审批体系。</div>
+
+<h3>5.4 任务模板与业务流程解耦</h3>
+<p>任务类型、生成规则、执行步骤、截止时间、提醒策略、完成条件、责任人规则、业务表单及AI触发规则建议配置化。审批流程优先对接现有系统，必要时再做配置扩展。</p>
+
+<h3>5.5 权限及角色兼容</h3>
+<table><thead><tr><th>角色</th><th>核心能力</th></tr></thead><tbody>
+<tr><td>能源经理</td><td>查看、执行、跟进自己负责的任务。</td></tr>
+<tr><td>项目经理</td><td>查看项目任务、协调资源、处理跨部门事项。</td></tr>
+<tr><td>大区运营总监</td><td>查看区域任务、审核、督办、升级。</td></tr>
+<tr><td>运营总部</td><td>查看全局任务、配置规则、监督执行。</td></tr>
+<tr><td>系统管理员</td><td>管理项目、人员、权限、模板和集成配置。</td></tr>
+</tbody></table>
+<p>权限分为数据范围和操作范围两个维度。可查看区域任务，不代表可以修改所有项目的边界业务数据。</p>
+</section>
+
+<section id="ai">
+<h2>06｜AI智能助手设计</h2>
+<p>AI不应独立成为与工作台并列的产品，而应作为整个工作台的智能层。</p>
+<div class="grid">
+  <div class="card"><b>主动发现任务</b><small>识别能耗异常、长期未处理事项、边界转化停滞、回款风险和结算节点。</small></div>
+  <div class="card"><b>辅助完成任务</b><small>结合项目合同、历史记录、制度文件和当前业务数据回答业务问题。</small></div>
+  <div class="card"><b>自动生成成果</b><small>生成偏差分析初稿、排查清单、证据汇总、月度总结和专项报告初稿。</small></div>
+  <div class="card"><b>推荐下一步动作</b><small>识别缺失材料、建议跟进任务、提示责任人和时间节点。</small></div>
+</div>
+<div class="callout warn"><b>权限与审核边界：</b>AI生成内容需由能源经理确认，不能直接作为正式审计数据。创建任务、修改业务状态、提交流程等动作，应根据权限和用户确认执行。</div>
+<p>AI要真正发挥作用，关键不是聊天能力，而是能读取真实业务上下文、理解任务、调用业务系统，并把工作推进到下一步。</p>
+</section>
+
+<section id="roadmap">
+<h2>07｜产品实施路线图</h2>
+<div class="timeline">
+  <div class="step"><strong>第一阶段｜统一工作入口 <span class="tag green">P0</span></strong><p>首页工作总览、我的任务、工作日历、周期任务模板、临时任务、提醒和逾期管理、项目及人员配置、OA/TOC/巡检APP基础跳转。</p><p><b>优先业务：</b>巡检、月度边界、实缴数据修正、月度偏差分析、回款跟进、付款核验。</p><p>重点：任务生成准确、提醒及时、执行闭环。</p></div>
+  <div class="step"><strong>第二阶段｜事件驱动与业务闭环 <span class="tag">P1</span></strong><p>事件触发任务引擎、数据异常识别、能源事件管理、边界全生命周期跟踪、回款风险识别、跨部门转交、超时升级、证据材料管理、跨系统状态同步。</p><p>重点：建立任务与业务对象的关系。</p></div>
+  <div class="step"><strong>第三阶段｜AI智能运营 <span class="tag purple">P2</span></strong><p>AI每日工作分析、潜在边界识别、偏差分析辅助、报告初稿、审计材料检查、回款风险识别、后续工作推荐、自然语言查询及授权操作。</p><p>重点：建立在前两个阶段的数据质量和业务闭环基础上。</p></div>
+</div>
+</section>
+
+<section id="metrics">
+<h2>08｜产品效果衡量指标</h2>
+<table><thead><tr><th>指标</th><th>衡量目标</th></tr></thead><tbody>
+<tr><td>周期任务自动生成率</td><td>减少人工创建任务。</td></tr>
+<tr><td>任务按时完成率</td><td>降低工作遗漏。</td></tr>
+<tr><td>逾期任务数量</td><td>控制任务积压。</td></tr>
+<tr><td>事件发现到登记时长</td><td>提高边界事件及时性。</td></tr>
+<tr><td>边界证据完整率</td><td>降低审计风险。</td></tr>
+<tr><td>B2/B3转B1进度</td><td>推动边界确权。</td></tr>
+<tr><td>月度偏差分析按时完成率</td><td>保证月度工作质量。</td></tr>
+<tr><td>回款事项跟进率</td><td>降低回款遗漏。</td></tr>
+<tr><td>任务状态同步成功率</td><td>保证跨系统闭环。</td></tr>
+<tr><td><b>潜在收入风险事项覆盖率</b></td><td>确保新增设备未登记、边界未量化、B2长期未确签、B1未回款、能耗异常未分析等风险可被发现和跟踪。</td></tr>
+</tbody></table>
+</section>
+
+<section id="next">
+<h2>09｜下一步：形成产品需求基线</h2>
+<p>建议先形成三份相互关联的产品设计成果，再进入UI原型和研发：</p>
+<table><thead><tr><th>交付物</th><th>解决的问题</th><th>重要程度</th></tr></thead><tbody>
+<tr><td>《能源经理工作职责与周期任务清单》</td><td>有哪些工作、什么时候做。</td><td><span class="tag red">必须</span></td></tr>
+<tr><td>《能源经理工作台产品原型》</td><td>用户每天如何使用工作台。</td><td><span class="tag red">必须</span></td></tr>
+<tr><td>《任务引擎与规则配置设计》</td><td>系统如何自动生成、提醒和跟踪任务。</td><td><span class="tag red">必须</span></td></tr>
+</tbody></table>
+<div class="callout good"><b>最优先的下一步：</b>把全部工作职责整理成一张可配置的《能源经理周期任务矩阵》，逐项明确任务生成规则、截止时间、完成条件和数据来源。这张矩阵将成为产品原型、研发需求和AI Agent设计的共同依据。</div>
+<h3>任务矩阵建议字段</h3>
+<div class="flow"><div>工作事项</div><div class="arrow">→</div><div>触发条件</div><div class="arrow">→</div><div>适用项目</div><div class="arrow">→</div><div>责任角色</div></div>
+<div class="flow"><div>执行步骤</div><div class="arrow">→</div><div>完成标准</div><div class="arrow">→</div><div>关联系统</div><div class="arrow">→</div><div>风险等级与提醒规则</div></div>
+</section>
+
+<div class="footer">能源经理工作台产品设计方案 · 基于所提供业务材料整理，并区分了材料明确要求与产品设计建议</div>
+</div>
+</body>
+</html>

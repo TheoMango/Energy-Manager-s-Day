@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>能源经理工作台 · 用能增长排查</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F1EFE8;
+  --panel:rgba(251,250,245,.9);
+  --panel-2:rgba(246,243,235,.92);
+  --white:#FFFDF8;
+  --ink:#1C211C;
+  --ink-2:#505850;
+  --ink-3:#8A9087;
+  --line:#DDD9CC;
+  --line-soft:#E9E5DA;
+  --pine:#173B2C;
+  --pine-2:#235844;
+  --pine-soft:#E4EDE6;
+  --amber:#B5762F;
+  --amber-2:#C0803A;
+  --amber-soft:#F4E8D5;
+  --alert:#A6432E;
+  --alert-soft:#F7E4DE;
+  --blue:#3D5F7A;
+  --blue-soft:#E6EDF3;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","SF Mono","JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%}
+body{
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:13px;
+  line-height:1.55;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(23,59,44,.06), transparent 34%),
+    radial-gradient(circle at 92% 100%, rgba(181,118,47,.05), transparent 30%),
+    linear-gradient(rgba(28,33,28,.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28,33,28,.024) 1px, transparent 1px),
+    var(--paper);
+  background-size:auto,auto,28px 28px,28px 28px,auto;
+  overflow:hidden;
+}
+button{font-family:inherit}
+.app{display:flex;height:100vh;min-width:1080px;overflow:hidden}
+
+/* ── 左侧主导航 ─────────────────────────── */
+.rail{
+  width:78px;flex:0 0 78px;background:var(--pine);color:#D8E4D9;
+  display:flex;flex-direction:column;align-items:center;
+  padding:18px 0 16px;position:relative;z-index:4;
+}
+.rail::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),transparent 30%,transparent 70%,rgba(0,0,0,.08));
+}
+.logo{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  font-family:var(--serif);font-size:19px;color:#F6F3E8;position:relative;
+}
+.logo i{
+  position:absolute;right:5px;bottom:5px;width:5px;height:5px;border-radius:50%;
+  background:var(--amber-2);box-shadow:0 0 0 3px rgba(192,128,58,.18);
+}
+.rail-nav{display:flex;flex-direction:column;gap:8px;margin-top:30px;width:100%;align-items:center}
+.rail-btn{
+  width:62px;padding:9px 0 8px;border:0;border-radius:11px;background:transparent;
+  color:#9DB2A2;font-size:10px;letter-spacing:.04em;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:background .2s,color .2s;position:relative;
+}
+.rail-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rail-btn:hover{background:rgba(255,255,255,.055);color:#E7EFE7}
+.rail-btn.active{background:rgba(255,255,255,.09);color:#F8F6EC;box-shadow:inset 2px 0 0 var(--amber-2)}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.rail-avatar{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:#E7E1D0;color:var(--pine);font-size:13px;font-weight:700;
+  border:2px solid rgba(255,255,255,.22);
+}
+
+/* ── 顶栏 ───────────────────────────────── */
+.shell{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{
+  height:64px;flex:0 0 64px;display:flex;align-items:center;gap:18px;
+  padding:0 26px;border-bottom:1px solid var(--line);
+  background:rgba(251,250,245,.7);backdrop-filter:blur(16px);z-index:3;
+}
+.crumb{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;color:var(--ink-3)}
+.crumb-strong{color:var(--ink);font-weight:600;font-size:13px}
+.crumb-sep{color:#C3BFAF}
+.type-chip{
+  font-size:9px;letter-spacing:.08em;padding:3px 8px;border-radius:20px;
+  background:var(--pine-soft);color:var(--pine-2);font-weight:600;white-space:nowrap;
+}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:18px}
+.today{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);display:flex;align-items:center;gap:7px}
+.today .dot{width:6px;height:6px;border-radius:50%;background:var(--amber-2);box-shadow:0 0 0 3px var(--amber-soft)}
+.icon-btn{
+  width:30px;height:30px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(255,255,255,.55);color:var(--ink-2);font-size:14px;cursor:pointer;
+  display:grid;place-items:center;transition:.2s;
+}
+.icon-btn:hover{background:var(--white);border-color:#CFCABA}
+.user{display:flex;align-items:center;gap:9px;padding-left:18px;border-left:1px solid var(--line)}
+.u-avatar{width:32px;height:32px;border-radius:50%;background:var(--pine);color:#F6F3E8;display:grid;place-items:center;font-size:12px;font-weight:700}
+.u-meta b{display:block;font-size:11.5px;line-height:1.2}
+.u-meta small{display:block;font-size:9.5px;color:var(--ink-3);margin-top:2px}
+
+/* ── 三栏工作区 ─────────────────────────── */
+.workspace{flex:1;display:grid;grid-template-columns:352px minmax(0,1fr) 372px;overflow:hidden}
+@media(max-width:1180px){
+  .workspace{grid-template-columns:320px minmax(0,1fr)}
+  .side{display:none}
+}
+
+/* ── 左：事件队列 ───────────────────────── */
+.queue{
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--panel);border-right:1px solid var(--line);
+  animation:slideR .5s cubic-bezier(.2,.7,.2,1) both;
+}
+.q-head{padding:22px 20px 14px;border-bottom:1px solid var(--line-soft)}
+.eyebrow{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--ink-3)}
+.q-head h1{
+  font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:-.01em;
+  margin:7px 0 2px;line-height:1.2;
+}
+.q-head h1 .count{font-family:var(--mono);font-size:11px;color:var(--ink-3);font-weight:400;vertical-align:3px;margin-left:5px}
+.q-sub{font-size:10.5px;color:var(--ink-3);margin:0;line-height:1.5}
+.q-kpi{
+  margin-top:13px;padding:9px 11px;border-radius:9px;background:rgba(255,253,248,.62);
+  border:1px solid var(--line-soft);font-size:10px;color:var(--ink-3);
+  display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;
+}
+.q-kpi b{font-family:var(--mono);font-size:13px;color:var(--alert);font-weight:600}
+.q-kpi .kpi-sep{color:#CFCABA;margin:0 2px}
+.tabs{display:flex;gap:2px;margin-top:15px;border-bottom:1px solid var(--line-soft)}
+.tabs button{
+  flex:1;border:0;background:transparent;padding:0 0 8px;font-size:11px;color:var(--ink-3);
+  cursor:pointer;border-bottom:2px solid transparent;transition:.18s;white-space:nowrap;
+}
+.tabs button b{font-family:var(--mono);font-size:9.5px;font-weight:500;margin-left:3px;color:var(--ink-3)}
+.tabs button:hover{color:var(--ink-2)}
+.tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--amber-2)}
+.tabs button.on b{color:var(--amber)}
+.filters{display:flex;gap:7px;margin-top:12px}
+.search{
+  flex:1;display:flex;align-items:center;gap:7px;padding:0 10px;
+  border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.6);
+}
+.search svg{width:13px;height:13px;stroke:var(--ink-3);fill:none;stroke-width:1.7;flex:0 0 auto}
+.search input{
+  border:0;outline:0;background:transparent;width:100%;padding:8px 0;
+  font-family:inherit;font-size:11px;color:var(--ink);
+}
+.search input::placeholder{color:#B4B0A2}
+.filters select{
+  border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.6);
+  font-family:inherit;font-size:10.5px;color:var(--ink-2);padding:0 8px;outline:0;cursor:pointer;
+}
+.q-list{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#D3CFC1 transparent}
+.q-item{
+  width:100%;text-align:left;border:0;border-bottom:1px solid var(--line-soft);
+  background:transparent;padding:13px 20px 12px;cursor:pointer;position:relative;
+  transition:background .18s,box-shadow .18s;
+}
+.q-item:hover{background:rgba(255,255,255,.55)}
+.q-item.selected{background:var(--white);box-shadow:inset 3px 0 0 var(--amber-2)}
+.q-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.q-growth{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--alert);letter-spacing:-.04em;line-height:1}
+.q-growth span{font-size:9px;font-weight:500;margin-left:1px}
+.q-title{font-size:12.5px;font-weight:600;line-height:1.4;margin:6px 0 3px}
+.q-meta{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);letter-spacing:-.01em}
+.q-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+.q-days{font-size:9.5px;color:var(--ink-3)}
+.q-status{font-size:9px;padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap}
+.q-status.st-todo{background:var(--alert-soft);color:var(--alert)}
+.q-status.st-doing{background:var(--amber-soft);color:#8B5A1F}
+.q-status.st-verifying{background:var(--blue-soft);color:var(--blue)}
+.q-status.st-done{background:var(--pine-soft);color:var(--pine-2)}
+.q-empty{padding:44px 22px;text-align:center;display:flex;flex-direction:column;gap:5px}
+.q-empty b{font-size:12px;font-weight:600}
+.q-empty span{font-size:10.5px;color:var(--ink-3)}
+
+/* ── 中：事件详情 ───────────────────────── */
+.case{
+  overflow-y:auto;padding:26px 30px 60px;scrollbar-width:thin;scrollbar-color:#D3CFC1 transparent;
+  animation:fadeUp .55s cubic-bezier(.2,.7,.2,1) both;
+}
+.case-eyebrow{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--ink-3)}
+.case-eyebrow .sepdot{color:#CAC5B5}
+.case h1{
+  font-family:var(--serif);font-size:clamp(23px,2.1vw,32px);font-weight:600;letter-spacing:-.015em;
+  margin:8px 0 4px;line-height:1.25;
+}
+.case-sub{font-size:10.5px;color:var(--ink-3);font-family:var(--mono);letter-spacing:-.01em}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+.chip{font-size:9.5px;padding:3px 9px;border-radius:20px;font-weight:600;letter-spacing:.02em;line-height:1.5}
+.chip.p0{background:var(--alert-soft);color:var(--alert)}
+.chip.p1{background:var(--amber-soft);color:#8B5A1F}
+.chip.p2{background:#E9E7DE;color:#6F746B}
+.chip.st-todo{background:var(--alert-soft);color:var(--alert)}
+.chip.st-doing{background:var(--amber-soft);color:#8B5A1F}
+.chip.st-verifying{background:var(--blue-soft);color:var(--blue)}
+.chip.st-done{background:var(--pine-soft);color:var(--pine-2)}
+.chip.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-3);font-weight:500}
+
+.metrics{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px;
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  background:rgba(255,253,248,.66);
+}
+.metric{padding:14px 15px 13px;border-right:1px solid var(--line-soft);min-width:0}
+.metric:last-child{border-right:0}
+.metric .k{font-size:9.5px;color:var(--ink-3);letter-spacing:.05em;white-space:nowrap}
+.metric .v{font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:-.05em;margin-top:4px;line-height:1.2;white-space:nowrap}
+.metric .v small{font-family:var(--sans);font-size:9px;color:var(--ink-3);font-weight:400;letter-spacing:0;margin-left:2px}
+.metric .d{font-size:9px;color:var(--ink-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric.alert .v{color:var(--alert)}
+
+.panel{
+  background:rgba(255,253,248,.76);border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;margin-top:14px;
+}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:11px}
+.panel-title{font-size:12px;font-weight:600;letter-spacing:.01em}
+.panel-title small{font-family:var(--sans);font-size:9.5px;color:var(--ink-3);font-weight:400;margin-left:6px;letter-spacing:0}
+.panel-tag{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--ink-3);border:1px solid var(--line-soft);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:0 0 auto}
+.seg button{
+  border:0;background:transparent;font-size:9.5px;color:var(--ink-3);padding:4px 9px;cursor:pointer;
+  font-family:inherit;transition:.16s;
+}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--pine);color:#F7F5EC;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:13px;font-size:9px;color:var(--ink-3);margin:2px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.legend .sw-actual{background:linear-gradient(180deg,var(--amber-2),#E2B77F)}
+.legend .sw-base{background:transparent;border-top:1.5px dashed var(--pine);height:0;width:12px;border-radius:0}
+.legend .sw-band{background:rgba(23,59,44,.1);border:1px solid rgba(23,59,44,.08)}
+.chart-wrap{position:relative;margin:0 -2px}
+.chart-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-wrap .ax{font-family:var(--mono);font-size:8.5px;fill:var(--ink-3);letter-spacing:-.02em}
+.chart-wrap .bar{transform-box:fill-box;transform-origin:bottom;animation:growBar .65s cubic-bezier(.2,.75,.25,1) both}
+@keyframes growBar{from{transform:scaleY(.04);opacity:.25}to{transform:scaleY(1);opacity:1}}
+.chart-note{font-size:8.5px;color:var(--ink-3);margin-top:8px;line-height:1.5}
+.evidence{font-size:11.5px;line-height:1.8;color:var(--ink-2);margin:0}
+.evidence b{color:var(--ink);font-weight:600}
+.evidence-foot{
+  display:flex;align-items:flex-start;gap:7px;margin-top:11px;padding-top:10px;
+  border-top:1px dashed var(--line-soft);font-size:9px;color:var(--ink-3);line-height:1.5;
+}
+.dotmark{width:5px;height:5px;border-radius:50%;background:var(--amber-2);flex:0 0 5px;margin-top:4px}
+.cause{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(54px,.9fr) 34px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line-soft)}
+.cause:last-child{border-bottom:0;padding-bottom:1px}
+.cause .name{font-size:10.5px;color:var(--ink-2);line-height:1.4}
+.cause:first-of-type .name{color:var(--ink);font-weight:600}
+.cause .track{height:4px;background:var(--line-soft);border-radius:3px;overflow:hidden}
+.cause .fill{height:100%;background:linear-gradient(90deg,var(--pine-2),#4E7F66);border-radius:3px}
+.cause .pct{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);text-align:right}
+.sim{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:10.5px;line-height:1.5}
+.sim:last-child{border-bottom:0;padding-bottom:0}
+.sim .date{font-family:var(--mono);font-size:8.5px;color:var(--ink-3);flex:0 0 56px;padding-top:1px}
+.sim .tx b{display:block;color:var(--ink);font-weight:600;font-size:10.5px;margin-bottom:1px}
+.sim .tx span{color:var(--ink-3);font-size:9.5px}
+.record-panel{border-color:#CFDACD;background:linear-gradient(180deg,rgba(228,237,230,.5),rgba(255,253,248,.8))}
+.verdict{font-size:9.5px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--pine-soft);color:var(--pine-2)}
+.verdict.false{background:#EDEAE0;color:var(--ink-3)}
+.record-block + .record-block{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line-soft)}
+.record-block .rk{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--ink-3);margin-bottom:3px}
+.record-block p{font-size:10.5px;line-height:1.65;color:var(--ink-2);margin:0}
+
+/* ── 右：排查工作台 ─────────────────────── */
+.side{
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--panel-2);border-left:1px solid var(--line);
+  animation:slideL .55s cubic-bezier(.2,.7,.2,1) both;
+}
+.side-head{padding:20px 20px 13px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.side-head h2{font-size:12.5px;font-weight:600;margin:0;letter-spacing:.02em}
+.status-pill{font-size:9px;padding:2px 8px;border-radius:20px;font-weight:600}
+.status-pill.st-todo{background:var(--alert-soft);color:var(--alert)}
+.status-pill.st-doing{background:var(--amber-soft);color:#8B5A1F}
+.status-pill.st-verifying{background:var(--blue-soft);color:var(--blue)}
+.status-pill.st-done{background:var(--pine-soft);color:var(--pine-2)}
+.side-body{flex:1;overflow-y:auto;padding:16px 20px 18px;scrollbar-width:thin;scrollbar-color:#D3CFC1 transparent}
+.side-sec{margin-bottom:20px}
+.side-sec:last-child{margin-bottom:0}
+.side-label{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--ink-3);
+  display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;
+}
+.side-label span{letter-spacing:0;font-family:var(--sans);font-size:8.5px}
+.stepper{display:flex;flex-direction:column}
+.step{display:flex;gap:10px;position:relative;padding-bottom:14px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:5px;top:13px;bottom:0;width:1px;background:var(--line)}
+.step:last-child::before{display:none}
+.step .dot{width:11px;height:11px;border-radius:50%;border:1.5px solid #CFCABA;background:var(--white);flex:0 0 11px;margin-top:2px;position:relative;z-index:1}
+.step.done .dot{background:var(--pine-2);border-color:var(--pine-2)}
+.step.active .dot{border-color:var(--amber-2);background:var(--amber-2);box-shadow:0 0 0 4px var(--amber-soft)}
+.step .nm{font-size:10.5px;color:var(--ink-3);line-height:1.3}
+.step.active .nm{color:var(--ink);font-weight:600}
+.step.done .nm{color:var(--ink-2)}
+.step .tm{font-family:var(--mono);font-size:8.5px;color:var(--ink-3);margin-top:2px}
+.checks{display:flex;flex-direction:column}
+.check{display:flex;align-items:flex-start;gap:8px;padding:6px 0;cursor:pointer;font-size:10.5px;line-height:1.55;color:var(--ink-2)}
+.check .box{
+  width:13px;height:13px;border:1px solid #C9C4B5;border-radius:4px;flex:0 0 13px;
+  margin-top:1px;display:grid;place-items:center;background:var(--white);transition:.18s;
+}
+.check:hover .box{border-color:var(--pine-2)}
+.check.on .box{background:var(--pine-2);border-color:var(--pine-2)}
+.check.on .box::after{content:"";width:6px;height:3.5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.check.on .tx{color:var(--ink-3);text-decoration:line-through;text-decoration-color:#C9C4B5}
+.tl{position:relative;padding-left:13px}
+.tl::before{content:"";position:absolute;left:3px;top:4px;bottom:4px;width:1px;background:var(--line)}
+.tl-item{position:relative;padding-bottom:11px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;left:-13px;top:4px;width:6px;height:6px;border-radius:50%;background:#C9C4B5;border:1px solid var(--panel-2);box-sizing:content-box}
+.tl-item.hot::before{background:var(--amber-2)}
+.tl-item.done::before{background:var(--pine-2)}
+.tl-time{font-family:var(--mono);font-size:8.5px;color:var(--ink-3);letter-spacing:-.01em}
+.tl-text{font-size:10px;line-height:1.55;color:var(--ink-2);margin-top:2px}
+.side-actions{padding:13px 20px 16px;border-top:1px solid var(--line);background:rgba(246,243,235,.96);display:flex;flex-direction:column;gap:7px}
+.btn{
+  width:100%;border-radius:9px;padding:10px 14px;font-size:11.5px;font-weight:600;
+  cursor:pointer;transition:.18s;letter-spacing:.01em;border:1px solid transparent;
+}
+.btn.primary{background:var(--pine);color:#F7F5EC;box-shadow:0 6px 16px -8px rgba(23,59,44,.55)}
+.btn.primary:hover{background:var(--pine-2);transform:translateY(-1px)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink-2)}
+.btn.ghost:hover{background:rgba(255,255,255,.6);border-color:#CFCABA}
+.hint{font-size:8.5px;color:var(--ink-3);text-align:center;line-height:1.5}
+
+/* ── 抽屉 ───────────────────────────────── */
+.scrim{
+  position:fixed;inset:0;background:rgba(20,26,21,.32);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;
+}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:448px;z-index:21;
+  background:var(--white);border-left:1px solid var(--line);
+  box-shadow:-30px 0 70px rgba(20,26,21,.16);
+  transform:translateX(102%);transition:transform .34s cubic-bezier(.2,.8,.2,1);
+  display:flex;flex-direction:column;
+}
+.drawer.open{transform:none}
+.drawer-head{padding:21px 24px 16px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between}
+.drawer-head h3{font-family:var(--serif);font-size:19px;font-weight:600;margin:0}
+.drawer-close{border:0;background:transparent;font-size:19px;color:var(--ink-3);cursor:pointer;line-height:1;padding:4px}
+.drawer-close:hover{color:var(--ink)}
+.drawer form{flex:1;overflow-y:auto;padding:20px 24px 24px;display:flex;flex-direction:column;gap:15px}
+.field label{display:block;font-size:9.5px;letter-spacing:.06em;color:var(--ink-3);margin-bottom:6px}
+.field label b{color:var(--alert);font-weight:400;margin-left:2px}
+.field textarea,.field select{
+  width:100%;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.7);
+  padding:9px 11px;font-family:inherit;font-size:11.5px;color:var(--ink);outline:0;
+  transition:border .18s,background .18s;line-height:1.65;
+}
+.field textarea{resize:vertical;min-height:72px}
+.field textarea:focus,.field select:focus{border-color:var(--pine-2);background:#fff}
+.field textarea::placeholder{color:#B7B2A3}
+.form-note{font-size:8.5px;color:var(--ink-3);line-height:1.6;margin-top:-4px}
+.drawer-foot{padding:14px 24px 18px;border-top:1px solid var(--line-soft);display:flex;gap:9px}
+.drawer-foot .btn{flex:1}
+.drawer-foot .btn.primary{flex:1.6}
+
+/* ── 提示 ───────────────────────────────── */
+.toast{
+  position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);z-index:40;
+  background:var(--pine);color:#F7F5EC;font-size:11.5px;padding:10px 18px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.28s;box-shadow:0 16px 36px -16px rgba(23,59,44,.6);
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+@media(max-width:1280px){
+  .q-head h1{font-size:24px}
+  .metric .v{font-size:18px}
+  .case{padding:22px 22px 50px}
+  .side-head{padding:17px 17px 12px}
+  .side-body{padding:14px 17px 16px}
+  .side-actions{padding:12px 17px 15px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 主导航 -->
+  <aside class="rail">
+    <div class="logo">能<i></i></div>
+    <nav class="rail-nav">
+      <button class="rail-btn active" title="工作台">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>工作台</span>
+      </button>
+      <button class="rail-btn" title="事件库">
+        <svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/></svg>
+        <span>事件库</span>
+      </button>
+      <button class="rail-btn" title="排查口径">
+        <svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>
+        <span>口径</span>
+      </button>
+    </nav>
+    <div class="rail-foot">
+      <button class="rail-btn" title="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
+        <span>设置</span>
+      </button>
+      <div class="rail-avatar">杨</div>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="crumb">
+        <span class="crumb-strong">华北医院 · 8号楼</span>
+        <span class="crumb-sep">/</span>
+        <span>用能增长排查</span>
+        <span class="type-chip">单事件类型</span>
+      </div>
+      <div class="top-right">
+        <div class="today"><span class="dot"></span>2026年12月7日 周一 · 09:42</div>
+        <button class="icon-btn" title="刷新" onclick="toast('已刷新 · 09:42 数据')">↻</button>
+        <div class="user">
+          <span class="u-avatar">杨</span>
+          <div class="u-meta"><b>杨宇</b><small>能源经理</small></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- 左：事件队列 -->
+      <section class="queue">
+        <div class="q-head">
+          <div class="eyebrow">ENERGY GROWTH · QUEUE</div>
+          <h1>用能增长 <span class="count" id="totalCount">14</span></h1>
+          <p class="q-sub">只看这一种事件 · 基准为前 4 周同星期均值</p>
+          <div class="q-kpi" id="qKpi"></div>
+          <div class="tabs" id="tabs"></div>
+          <div class="filters">
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+              <input id="search" type="text" placeholder="搜索楼栋、回路或节点">
+            </div>
+            <select id="sort" aria-label="排序">
+              <option value="growth">增长幅度</option>
+              <option value="cost">影响费用</option>
+              <option value="found">发现时间</option>
+            </select>
+          </div>
+        </div>
+        <div class="q-list" id="qList"></div>
+      </section>
+
+      <!-- 中：事件详情 -->
+      <main class="case" id="case"></main>
+
+      <!-- 右：排查工作台 -->
+      <aside class="side" id="side"></aside>
+    </div>
+  </div>
+</div>
+
+<!-- 记录抽屉 -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="记录排查结论">
+  <div class="drawer-head">
+    <h3 id="drawerTitle">记录排查结论</h3>
+    <button class="drawer-close" id="drawerClose" aria-label="关闭">×</button>
+  </div>
+  <form id="recordForm">
+    <div class="field">
+      <label>现场核实了什么 <b>*</b></label>
+      <textarea name="check" placeholder="在哪看的、看到什么、问了谁。例如：到 3F 空调机房查了启停记录，机组 06:00 提前启动，问了空调班组，说 11 月起改了值班时间。"></textarea>
+    </div>
+    <div class="field">
+      <label>判断结论</label>
+      <select name="verdict">
+        <option>真实增长</option>
+        <option selected>管理问题</option>
+        <option>设备问题</option>
+        <option>计量问题</option>
+        <option>误报</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>采取了什么措施</label>
+      <textarea name="action" placeholder="做了什么、谁执行、从哪天起。"></textarea>
+    </div>
+    <div class="field">
+      <label>后续怎么观察</label>
+      <textarea name="watch" placeholder="观察什么、观察多久。例如：观察 7 天夜间负荷是否回落至 140 kWh 以下。"></textarea>
+    </div>
+    <p class="form-note">提交后进入「待验证」，7 天内曲线回落至基准区间即可闭环。记录会同步写入该事件的排查轨迹。</p>
+    <div class="drawer-foot">
+      <button type="button" class="btn ghost" id="drawerCancel">取消</button>
+      <button type="submit" class="btn primary">保存并提交验证</button>
+    </div>
+  </form>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─────────────────────────────────────────────
+   数据：当前工作台只装「用能增长」一种事件
+   状态：todo 待排查 / doing 排查中 / verifying 待验证 / done 已闭环
+   ───────────────────────────────────────────── */
+const ST = {
+  todo:      { label: '待排查', short: '待排查' },
+  doing:     { label: '排查中', short: '排查中' },
+  verifying: { label: '待验证', short: '待验证' },
+  done:      { label: '已闭环', short: '已闭环' }
+};
+const ORDER = ['todo', 'doing', 'verifying', 'done'];
+
+const RAW = [
+  {
+    id: 'YN-20261207-014', node: '门诊楼 3F 空调机房', path: '门诊楼 / 3F / 空调机房',
+    circuit: 'KT-3F-02', status: 'todo', priority: 'P1', growth: 38,
+    baseline: 352, current: 486, cost: 96, days: 9,
+    foundAt: '12-07 09:12', seed: 3, confidence: '高', dataQ: 98,
+    evidence: '近 14 天日均用电 <b>486 kWh</b>，较前 4 周同星期均值 <b>352 kWh</b> 增长 <b>38%</b>。增量集中在 <b>06:00–08:00</b> 与 <b>21:00–24:00</b>，工作时段负荷基本持平。同期室外均温偏差小于 1.2℃，已排除气温影响。',
+    causes: [['空调机组提前启动 / 运行时段延长', 62], ['新增末端设备或区域改造', 24], ['表计倍率或台账变更', 9], ['其他', 5]],
+    checks: ['调取 3F 空调机房近 7 天启停记录', '核对 11 月是否有新增末端设备或改造', '确认 KT-3F-02 表计倍率与台账一致'],
+    similar: [
+      ['2026-10-18', '住院楼 5F 空调机房', '定时策略失效，提前 3 小时启动', '恢复原定时策略'],
+      ['2026-09-02', '门诊楼 2F 空调机房', '新增 2 台分体机未入台账', '补录设备并调整基准']
+    ]
+  },
+  {
+    id: 'YN-20261207-013', node: '住院楼 B2F 生活水泵房', path: '住院楼 / B2F / 生活水泵房',
+    circuit: 'SB-B2-01', status: 'todo', priority: 'P1', growth: 26,
+    baseline: 168, current: 212, cost: 63, days: 5,
+    foundAt: '12-07 08:47', seed: 7, confidence: '高', dataQ: 99,
+    evidence: '夜间 <b>23:00–05:00</b> 日均用电 <b>212 kWh</b>，较基准 <b>168 kWh</b> 增长 <b>26%</b>。白天用水高峰时段负荷正常，增量集中在夜间。',
+    causes: [['水泵夜间未按策略停机', 48], ['管路渗漏或阀门内漏', 31], ['新增用水点', 14], ['其他', 7]],
+    checks: ['查看 B2F 水泵房夜间启停与压力记录', '巡查生活水管路是否有渗漏', '确认近两周是否新增用水点'],
+    similar: [
+      ['2026-11-02', '住院楼 B1F 水泵房', '夜间供水策略未生效，泵组常开', '恢复定时停机'],
+      ['2026-08-21', '门诊楼 B2F 水泵房', '止回阀内漏，夜间反复启泵', '更换止回阀']
+    ]
+  },
+  {
+    id: 'YN-20261207-011', node: '门诊楼 1F 大厅照明', path: '门诊楼 / 1F / 大厅',
+    circuit: 'ZM-1F-05', status: 'todo', priority: 'P2', growth: 15,
+    baseline: 96, current: 110, cost: 22, days: 3,
+    foundAt: '12-07 08:20', seed: 11, confidence: '中', dataQ: 97,
+    evidence: '非工作时段 <b>19:00–07:00</b> 日均用电 <b>110 kWh</b>，较基准 <b>96 kWh</b> 增长 <b>15%</b>。增量集中在 <b>22:00 后</b>，白天照明负荷正常。',
+    causes: [['照明定时策略被调整', 55], ['新增导视 / 广告照明', 25], ['人体感应失效', 13], ['其他', 7]],
+    checks: ['核对大厅照明定时策略是否被修改', '确认 11 月是否新增导视屏或广告灯箱', '夜间 22:00 到现场查看亮灯区域'],
+    similar: [
+      ['2026-10-09', '门诊楼 1F 药房大厅', '导视灯箱新增未纳管', '补录并单独计量'],
+      ['2026-07-14', '住院楼 1F 大厅', '定时策略被手动改为常开', '恢复策略']
+    ]
+  },
+  {
+    id: 'YN-20261207-010', node: '住院楼 6F 护士站', path: '住院楼 / 6F / 护士站',
+    circuit: 'ZM-6F-02', status: 'todo', priority: 'P2', growth: 11,
+    baseline: 54, current: 60, cost: 9, days: 7,
+    foundAt: '12-07 07:55', seed: 13, confidence: '中', dataQ: 96,
+    evidence: '近 7 天日均用电 <b>60 kWh</b>，较基准 <b>54 kWh</b> 增长 <b>11%</b>。增长主要出现在 <b>12:00–14:00</b> 与 <b>18:00–20:00</b>，与交接班时段重合。',
+    causes: [['新增办公 / 值班设备', 44], ['空调温度设定偏低', 28], ['照明常开', 18], ['其他', 10]],
+    checks: ['查看护士站新增设备与值班安排', '核对空调温度设定', '夜间巡查照明是否常开'],
+    similar: [
+      ['2026-11-11', '住院楼 8F 护士站', '新增值班冰箱与微波炉', '补录设备并调整基准'],
+      ['2026-06-30', '住院楼 4F 护士站', '空调设定 22℃ 且常开', '统一设定 26℃']
+    ]
+  },
+  {
+    id: 'YN-20261207-009', node: '后勤楼 1F 洗衣房', path: '后勤楼 / 1F / 洗衣房',
+    circuit: 'XY-1F-01', status: 'todo', priority: 'P1', growth: 42,
+    baseline: 240, current: 341, cost: 128, days: 4,
+    foundAt: '12-07 09:03', seed: 17, confidence: '高', dataQ: 98,
+    evidence: '近 7 天日均用电 <b>341 kWh</b>，较基准 <b>240 kWh</b> 增长 <b>42%</b>。增长集中在 <b>08:00–16:00</b>，与洗衣房排班时段一致。',
+    causes: [['洗衣量增加或新增设备', 51], ['烘干机连续运行', 27], ['蒸汽 / 热水系统效率下降', 15], ['其他', 7]],
+    checks: ['核对洗衣房近两周洗涤量', '查看烘干机运行记录', '检查蒸汽管道保温与疏水阀'],
+    similar: [
+      ['2026-10-25', '后勤楼 1F 洗衣房', '新增 2 台工业烘干机', '补录并调整基准'],
+      ['2026-05-19', '后勤楼 1F 洗衣房', '疏水阀失效，蒸汽耗量上升', '更换疏水阀']
+    ]
+  },
+  {
+    id: 'YN-20261207-007', node: '医技楼 1F 核磁机房', path: '医技楼 / 1F / 核磁机房',
+    circuit: 'MR-1F-01', status: 'todo', priority: 'P2', growth: 18,
+    baseline: 510, current: 602, cost: 74, days: 2,
+    foundAt: '12-07 08:31', seed: 19, confidence: '中', dataQ: 99,
+    evidence: '近 7 天日均用电 <b>602 kWh</b>，较基准 <b>510 kWh</b> 增长 <b>18%</b>。增长集中在检查时段，夜间待机负荷无明显变化。',
+    causes: [['检查量增加', 46], ['设备待机策略变化', 29], ['冷却系统效率下降', 17], ['其他', 8]],
+    checks: ['核对核磁检查量与排班', '查看设备待机与冷却机组运行记录', '确认是否新增扫描序列或协议'],
+    similar: [
+      ['2026-11-20', '医技楼 1F CT 机房', '检查量环比增加 30%', '确认为真实增长，调整基准'],
+      ['2026-09-08', '医技楼 1F 核磁机房', '冷却机组效率下降', '清洗冷凝器']
+    ]
+  },
+  {
+    id: 'YN-20261206-023', node: '医技楼 1F CT 机房', path: '医技楼 / 1F / CT 机房',
+    circuit: 'CT-1F-01', status: 'doing', priority: 'P2', growth: 19,
+    baseline: 430, current: 512, cost: 74, days: 12,
+    foundAt: '12-06 10:20', seed: 23, confidence: '中', dataQ: 99,
+    evidence: '近 14 天日均用电 <b>512 kWh</b>，较基准 <b>430 kWh</b> 增长 <b>19%</b>。增长集中在工作日上午，夜间待机正常。',
+    causes: [['CT 检查量上升', 58], ['球管 / 冷却系统效率下降', 22], ['待机策略变化', 12], ['其他', 8]],
+    checks: ['核对 CT 检查量与排班', '查看冷却机组运行记录', '确认球管使用时长'],
+    similar: [
+      ['2026-11-20', '医技楼 1F CT 机房', '检查量环比增加 30%', '确认为真实增长，调整基准'],
+      ['2026-08-12', '医技楼 1F CT 机房', '冷却机组冷凝器脏堵', '清洗冷凝器']
+    ]
+  },
+  {
+    id: 'YN-20261205-019', node: '门诊楼 4F 口腔科', path: '门诊楼 / 4F / 口腔科',
+    circuit: 'KQ-4F-03', status: 'doing', priority: 'P2', growth: 12,
+    baseline: 88, current: 99, cost: 16, days: 8,
+    foundAt: '12-05 15:40', seed: 29, confidence: '中', dataQ: 95,
+    evidence: '近 7 天日均用电 <b>99 kWh</b>，较基准 <b>88 kWh</b> 增长 <b>12%</b>。增长集中在 <b>08:00–17:00</b> 门诊时段。',
+    causes: [['新增口腔综合治疗台', 41], ['消毒设备使用频次增加', 30], ['空调运行时间延长', 19], ['其他', 10]],
+    checks: ['核对口腔科新增设备', '查看消毒设备使用记录', '确认空调运行时段'],
+    similar: [
+      ['2026-11-26', '门诊楼 4F 口腔科', '新增 1 台综合治疗台', '补录设备并调整基准'],
+      ['2026-07-03', '门诊楼 4F 口腔科', '消毒锅使用频次翻倍', '确认为真实增长']
+    ]
+  },
+  {
+    id: 'YN-20261206-021', node: '住院楼 5F 空调机房', path: '住院楼 / 5F / 空调机房',
+    circuit: 'KT-5F-01', status: 'doing', priority: 'P1', growth: 29,
+    baseline: 210, current: 271, cost: 81, days: 6,
+    foundAt: '12-06 14:20', seed: 31, confidence: '高', dataQ: 98,
+    evidence: '近 7 天日均用电 <b>271 kWh</b>，较基准 <b>210 kWh</b> 增长 <b>29%</b>。增长集中在 <b>05:00–08:00</b> 与 <b>20:00–23:00</b>。',
+    causes: [['机组提前启动 / 延后停机', 53], ['新风阀开度异常', 24], ['过滤网堵塞导致效率下降', 14], ['其他', 9]],
+    checks: ['查看 5F 空调机组启停记录', '检查新风阀开度与过滤网压差', '核对楼层使用安排'],
+    similar: [
+      ['2026-10-18', '住院楼 5F 空调机房', '定时策略失效，提前 3 小时启动', '恢复原定时策略'],
+      ['2026-06-11', '住院楼 5F 空调机房', '新风阀卡在 100% 开度', '更换执行器']
+    ]
+  },
+  {
+    id: 'YN-20261204-018', node: '门诊楼 B1F 配电间', path: '门诊楼 / B1F / 配电间',
+    circuit: 'PD-B1-02', status: 'verifying', priority: 'P1', growth: 31,
+    baseline: 140, current: 183, cost: 55, days: 8,
+    foundAt: '12-04 14:20', seed: 37, confidence: '高', dataQ: 98,
+    evidence: '近 7 天日均用电 <b>183 kWh</b>，较基准 <b>140 kWh</b> 增长 <b>31%</b>。增长集中在夜间，配电间照明与排风机常开。',
+    causes: [['排风机 / 照明未按策略停机', 61], ['新增临时用电', 21], ['计量回路串接', 10], ['其他', 8]],
+    checks: ['核对配电间照明与排风机定时策略', '检查是否有临时用电接入', '核实 PD-B1-02 回路范围'],
+    similar: [
+      ['2026-09-15', '门诊楼 B1F 配电间', '排风机 24 小时常开', '恢复定时策略'],
+      ['2026-04-08', '住院楼 B1F 配电间', '临时除湿设备接入', '单独计量']
+    ],
+    recordCheck: '现场查看配电间，照明与 2 台排风机 24 小时常开，定时策略未启用；询问值班电工，11 月起为除湿临时加开排风。',
+    recordVerdict: '管理问题',
+    recordAction: '恢复照明与排风机定时策略，夜间 22:00–06:00 仅保留 1 台排风机；临时除湿改由移动除湿机承担。',
+    recordWatch: '观察 7 天夜间负荷是否回落至 140 kWh 以下。',
+    verifyAt: '12-07 08:40',
+    verifyText: '现场核实照明与排风机常开，已调整定时策略并提交结论。'
+  },
+  {
+    id: 'YN-20261204-016', node: '住院楼 3F 病房', path: '住院楼 / 3F / 病房',
+    circuit: 'ZM-3F-08', status: 'verifying', priority: 'P2', growth: 9,
+    baseline: 72, current: 78, cost: 9, days: 6,
+    foundAt: '12-04 11:10', seed: 41, confidence: '中', dataQ: 94,
+    evidence: '近 7 天日均用电 <b>78 kWh</b>，较基准 <b>72 kWh</b> 增长 <b>9%</b>。增长集中在夜间 <b>22:00–06:00</b>，白天正常。',
+    causes: [['病房夜间照明 / 充电', 43], ['空调温度设定偏低', 27], ['新增陪护设备', 20], ['其他', 10]],
+    checks: ['夜间巡查 3F 病房走廊与病房照明', '核对空调温度设定', '了解陪护设备使用情况'],
+    similar: [
+      ['2026-10-30', '住院楼 7F 病房', '走廊照明整夜常开', '改为感应控制'],
+      ['2026-07-22', '住院楼 3F 病房', '空调温度统一设定 22℃', '调整至 26℃']
+    ],
+    recordCheck: '夜间巡查 3F 病房，走廊照明整夜常开，部分病房空调设定 22℃；护士站确认近期陪护人员增加。',
+    recordVerdict: '管理问题',
+    recordAction: '走廊照明改为感应控制，病房空调统一设定 26℃；已通知护士长。',
+    recordWatch: '观察 7 天夜间负荷变化。',
+    verifyAt: '12-06 16:40',
+    verifyText: '夜间巡查确认走廊照明与空调设定问题，已整改并提交结论。'
+  },
+  {
+    id: 'YN-20261128-004', node: '医技楼 2F 检验科', path: '医技楼 / 2F / 检验科',
+    circuit: 'JY-2F-04', status: 'done', priority: 'P1', growth: 23,
+    baseline: 190, current: 234, cost: 70, days: 18,
+    foundAt: '11-28 10:10', seed: 43, confidence: '高', dataQ: 99,
+    evidence: '近 14 天日均用电 <b>234 kWh</b>，较基准 <b>190 kWh</b> 增长 <b>23%</b>。增长集中在 <b>07:00–19:00</b>，与检验科新增设备投用时间一致。',
+    causes: [['新增检验设备', 57], ['冷藏 / 恒温设备增加', 24], ['空调负荷上升', 12], ['其他', 7]],
+    checks: ['核对检验科新增设备清单', '查看冷藏设备运行记录', '确认空调负荷变化'],
+    similar: [
+      ['2026-09-12', '医技楼 2F 检验科', '新增 2 台生化分析仪', '补录设备并调整基准'],
+      ['2026-03-18', '医技楼 2F 检验科', '医用冰箱增加 3 台', '单独计量']
+    ],
+    recordCheck: '现场核对检验科新增 3 台生化分析仪与 2 台医用冰箱，均于 11 月中旬投用；设备台账未同步。',
+    recordVerdict: '真实增长',
+    recordAction: '补录新增设备并更新节点基准；将该节点从「异常增长」规则中排除 30 天，待新基准稳定。',
+    recordWatch: '观察 30 天，确认新基准稳定后恢复规则。',
+    startedAt: '11-28 10:10', verifyAt: '12-02 16:40', doneAt: '12-06 17:20',
+    doingText: '已调取检验科 30 天曲线，并与设备科核对新增设备清单。',
+    verifyText: '新增设备已补录，节点基准更新；观察 2 周负荷稳定，提交验证。',
+    doneText: '新增设备已纳入台账，基准更新完成；观察 2 周负荷稳定，验证通过。'
+  },
+  {
+    id: 'YN-20261130-006', node: '门诊楼 4F 口腔科', path: '门诊楼 / 4F / 口腔科',
+    circuit: 'KQ-4F-01', status: 'done', priority: 'P2', growth: 12,
+    baseline: 64, current: 72, cost: 12, days: 15,
+    foundAt: '11-30 09:30', seed: 47, confidence: '高', dataQ: 98,
+    evidence: '近 7 天日均用电 <b>72 kWh</b>，较基准 <b>64 kWh</b> 增长 <b>12%</b>。增长集中在门诊时段。',
+    causes: [['新增综合治疗台', 38], ['消毒设备频次增加', 32], ['空调运行时间延长', 20], ['其他', 10]],
+    checks: ['核对新增综合治疗台', '查看消毒锅使用频次', '确认空调运行时段'],
+    similar: [
+      ['2026-11-26', '门诊楼 4F 口腔科', '新增 1 台综合治疗台', '补录设备并调整基准'],
+      ['2026-07-03', '门诊楼 4F 口腔科', '消毒锅使用频次翻倍', '确认为真实增长']
+    ],
+    recordCheck: '口腔科新增 1 台综合治疗台，消毒锅使用频次由每日 2 次增至 4 次；已补录设备。',
+    recordVerdict: '真实增长',
+    recordAction: '更新节点基准，补录设备台账。',
+    recordWatch: '观察 14 天，负荷稳定在新水平。',
+    startedAt: '11-30 09:30', verifyAt: '12-02 10:20', doneAt: '12-05 16:10',
+    doingText: '已与口腔科核对新增设备与消毒锅使用记录。',
+    verifyText: '新增设备已补录，基准调整完成，提交验证。',
+    doneText: '基准已更新，观察 2 周负荷稳定，验证通过。'
+  },
+  {
+    id: 'YN-20261127-002', node: '住院楼 1F 大厅照明', path: '住院楼 / 1F / 大厅',
+    circuit: 'ZM-1F-09', status: 'done', priority: 'P2', growth: 8,
+    baseline: 120, current: 130, cost: 10, days: 20,
+    foundAt: '11-27 08:50', seed: 53, confidence: '中', dataQ: 97,
+    evidence: '近 7 天日均用电 <b>130 kWh</b>，较基准 <b>120 kWh</b> 增长 <b>8%</b>。增长集中在 <b>18:00–24:00</b>。',
+    causes: [['新增导视照明', 49], ['定时策略调整', 28], ['灯具老化', 15], ['其他', 8]],
+    checks: ['核对大厅新增导视灯箱', '检查照明定时策略', '夜间查看亮灯区域'],
+    similar: [
+      ['2026-10-09', '门诊楼 1F 药房大厅', '导视灯箱新增未纳管', '补录并单独计量'],
+      ['2026-07-14', '住院楼 1F 大厅', '定时策略被手动改为常开', '恢复策略']
+    ],
+    recordCheck: '住院楼大厅新增 2 组导视灯箱，18:00 后开启；已确认属新增负荷。',
+    recordVerdict: '真实增长',
+    recordAction: '补录导视灯箱并调整基准；建议导视灯箱单独计量。',
+    recordWatch: '观察 14 天。',
+    startedAt: '11-27 08:50', verifyAt: '11-30 14:10', doneAt: '12-04 15:30',
+    doingText: '已到现场核对大厅照明与新增灯箱。',
+    verifyText: '新增导视灯箱已确认，提交基准调整。',
+    doneText: '新增导视负荷已确认并调整基准，验证通过。'
+  }
+];
+
+let EVENTS = RAW.map(decorate);
+
+/* ── 工具 ─────────────────────────────────── */
+function decorate(e){
+  e.timeline = [{ time: e.foundAt, who: '系统', tag: '事件', text: `模型扫描发现用电较基准增长 ${e.growth}%，生成排查任务` }];
+  const doneCount = e.status === 'done' ? e.checks.length : e.status === 'verifying' ? 2 : e.status === 'doing' ? 1 : 0;
+  e.checks = e.checks.map((t, i) => ({ text: t, done: i < doneCount }));
+  if (['doing', 'verifying', 'done'].includes(e.status)) {
+    e.timeline.push({ time: e.startedAt || '12-06 10:20', who: '杨宇', tag: '动作', text: e.doingText || '开始排查，已调取近 14 天曲线与节点台账' });
+  }
+  if (['verifying', 'done'].includes(e.status)) {
+    e.timeline.push({ time: e.verifyAt || '12-07 08:40', who: '杨宇', tag: '判断', text: e.verifyText || '现场核实后提交排查结论，进入观察期' });
+  }
+  if (e.status === 'done') {
+    e.timeline.push({ time: e.doneAt || '12-07 09:30', who: '杨宇', tag: '闭环', text: e.doneText || '用能回落至基准区间，验证通过，事件闭环' });
+  }
+  if (e.recordCheck) {
+    e.record = {
+      check: e.recordCheck,
+      verdict: e.recordVerdict || '管理问题',
+      action: e.recordAction || '',
+      watch: e.recordWatch || ''
+    };
+  }
+  return e;
+}
+
+const $ = id => document.getElementById(id);
+const caseEl = $('case'), sideEl = $('side'), qList = $('qList'),
+      tabsEl = $('tabs'), qKpi = $('qKpi'), totalCount = $('totalCount'),
+      searchEl = $('search'), sortEl = $('sort');
+
+const state = { tab: 'todo', selectedId: 'YN-20261207-014', search: '', sort: 'growth', chartDays: 14 };
+let clock = 9 * 60 + 42;
+let drawerEv = null;
+let toastTimer = null;
+
+function nowTime(){
+  const h = Math.floor(clock / 60), m = clock % 60;
+  clock += 7;
+  return `12-07 ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+function rand(seed){
+  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+function fmtMD(d){
+  return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function addTL(ev, tag, text){
+  ev.timeline.push({ time: nowTime(), who: '杨宇', tag, text });
+}
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function selected(){
+  return EVENTS.find(e => e.id === state.selectedId) || null;
+}
+
+/* ── 列表 ─────────────────────────────────── */
+function currentList(){
+  let list = EVENTS.filter(e => e.status === state.tab);
+  const q = state.search.trim().toLowerCase();
+  if (q) {
+    list = list.filter(e => (e.node + e.circuit + e.path).toLowerCase().includes(q));
+  }
+  const sorters = {
+    growth: (a, b) => b.growth - a.growth,
+    cost: (a, b) => b.cost - a.cost,
+    found: (a, b) => a.days - b.days
+  };
+  return list.sort(sorters[state.sort]);
+}
+
+function renderTabs(){
+  const counts = { todo: 0, doing: 0, verifying: 0, done: 0 };
+  EVENTS.forEach(e => counts[e.status]++);
+  tabsEl.innerHTML = ORDER.map(s =>
+    `<button data-tab="${s}" class="${state.tab === s ? 'on' : ''}">${ST[s].short}<b>${counts[s]}</b></button>`
+  ).join('');
+  tabsEl.querySelectorAll('[data-tab]').forEach(b => {
+    b.onclick = () => setTab(b.dataset.tab);
+  });
+  totalCount.textContent = EVENTS.length;
+
+  const todo = EVENTS.filter(e => e.status === 'todo');
+  const kwh = todo.reduce((s, e) => s + (e.current - e.baseline), 0);
+  const cost = todo.reduce((s, e) => s + e.cost, 0);
+  qKpi.innerHTML = `<b>${kwh}</b> kWh/日 待排查增长<span class="kpi-sep">·</span><b>¥${cost}</b>/日 影响费用`;
+}
+
+function renderQueue(){
+  const list = currentList();
+  qList.innerHTML = list.length
+    ? list.map(e => `
+      <button class="q-item ${e.id === state.selectedId ? 'selected' : ''}" data-id="${e.id}">
+        <div class="q-top">
+          <span class="pri ${e.priority.toLowerCase()}">${e.priority}</span>
+          <span class="q-growth">+${e.growth}<span>%</span></span>
+        </div>
+        <div class="q-title">${e.node}</div>
+        <div class="q-meta">${e.circuit} · ${e.current} / ${e.baseline} kWh·日</div>
+        <div class="q-bottom">
+          <span class="q-days">持续 ${e.days} 天 · ${e.foundAt.split(' ')[0]} 发现</span>
+          <span class="q-status st-${e.status}">${ST[e.status].label}</span>
+        </div>
+      </button>`).join('')
+    : `<div class="q-empty"><b>没有匹配的事件</b><span>换个关键词，或切换上方状态</span></div>`;
+
+  qList.querySelectorAll('[data-id]').forEach(b => {
+    b.onclick = () => {
+      state.selectedId = b.dataset.id;
+      renderQueue(); renderCase(); renderSide();
+    };
+  });
+}
+
+function setTab(t){
+  state.tab = t;
+  const list = currentList();
+  if (list.length) {
+    if (!list.some(e => e.id === state.selectedId)) state.selectedId = list[0].id;
+  } else {
+    state.selectedId = null;
+  }
+  renderAll();
+}
+
+/* ── 图表 ─────────────────────────────────── */
+function chartWidth(){
+  return Math.max(300, caseEl.clientWidth - 100);
+}
+
+function makeSeries(ev, n){
+  const today = new Date(2026, 11, 7);
+  const arr = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const base = ev.baseline * (0.86 + rand(ev.seed * 13 + i) * 0.28);
+    let g = ev.growth / 100 * (0.82 + rand(ev.seed * 29 + i) * 0.36);
+    if (ev.status === 'done' && i < 3) g *= 0.12;
+    if (ev.status === 'verifying' && i < 1) g *= 0.6;
+    arr.push({ date: d, baseline: base, actual: base * (1 + g) });
+  }
+  const mean = key => arr.reduce((s, p) => s + p[key], 0) / n;
+  const sb = ev.baseline / mean('baseline');
+  const sa = ev.current / mean('actual');
+  return arr.map(p => ({
+    date: p.date,
+    baseline: Math.round(p.baseline * sb),
+    actual: Math.round(p.actual * sa)
+  }));
+}
+
+function renderChart(ev){
+  const n = state.chartDays;
+  const data = makeSeries(ev, n);
+  const W = chartWidth();
+  const H = 226, L = 44, R = 10, T = 14, B = 30;
+  const plotW = W - L - R, plotH = H - T - B;
+  const maxV = Math.max(...data.map(d => Math.max(d.actual, d.baseline))) * 1.12;
+  const sy = v => T + plotH - (v / maxV) * plotH;
+  const step = plotW / n;
+  const barW = Math.max(3, Math.min(22, step * 0.58));
+
+  const ticks = [0, .25, .5, .75, 1];
+  const grid = ticks.map(k => {
+    const val = maxV * k, yy = sy(val);
+    return `<line x1="${L}" y1="${yy.toFixed(1)}" x2="${W - R}" y2="${yy.toFixed(1)}" stroke="rgba(28,33,28,.09)" stroke-dasharray="2 4"/>
+      <text x="${L - 7}" y="${(yy + 3).toFixed(1)}" text-anchor="end" class="ax">${Math.round(val)}</text>`;
+  }).join('');
+
+  const bars = data.map((d, i) => {
+    const x = L + i * step + (step - barW) / 2;
+    const yy = sy(d.actual);
+    const h = Math.max(1, T + plotH - yy);
+    return `<rect class="bar" x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="1.6" fill="url(#barGrad)" style="animation-delay:${Math.round(i * 12)}ms"><title>${fmtMD(d.date)} · 实际 ${d.actual} kWh / 基准 ${d.baseline} kWh</title></rect>`;
+  }).join('');
+
+  const line = data.map((d, i) =>
+    `${i === 0 ? 'M' : 'L'}${(L + i * step + step / 2).toFixed(1)},${sy(d.baseline).toFixed(1)}`
+  ).join(' ');
+
+  const top = data.map((d, i) => `${(L + i * step + step / 2).toFixed(1)},${sy(d.baseline * 1.1).toFixed(1)}`).join(' ');
+  const bottom = data.slice().reverse().map((d, j) => {
+    const idx = data.length - 1 - j;
+    return `${(L + idx * step + step / 2).toFixed(1)},${sy(d.baseline * 0.9).toFixed(1)}`;
+  }).join(' ');
+
+  const labelEvery = Math.max(1, Math.ceil(n / 6));
+  const xlabels = data.map((d, i) =>
+    (i % labelEvery === 0 || i === n - 1)
+      ? `<text x="${(L + i * step + step / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="ax">${fmtMD(d.date)}</text>`
+      : ''
+  ).join('');
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="用能增长对比图">
+    <defs>
+      <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#C0803A"/>
+        <stop offset="1" stop-color="#E2B77F"/>
+      </linearGradient>
+    </defs>
+    ${grid}
+    <polygon points="${top} ${bottom}" fill="rgba(23,59,44,.07)" stroke="none"/>
+    ${bars}
+    <path d="${line}" fill="none" stroke="#173B2C" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round" opacity=".9"/>
+    ${xlabels}
+  </svg>`;
+}
+
+/* ── 中：详情 ─────────────────────────────── */
+function renderCase(){
+  const ev = selected();
+  if (!ev) {
+    caseEl.innerHTML = `<div class="q-empty" style="padding-top:120px"><b>选择左侧一条用能增长事件</b><span>当前状态下没有可查看的事件</span></div>`;
+    return;
+  }
+  const causes = ev.causes.map(([name, pct]) => `
+    <div class="cause">
+      <div class="name">${name}</div>
+      <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+      <div class="pct">${pct}%</div>
+    </div>`).join('');
+
+  const similar = ev.similar.map(([date, node, cause, action]) => `
+    <div class="sim">
+      <div class="date">${date}</div>
+      <div class="tx"><b>${node}</b><span>${cause} → ${action}</span></div>
+    </div>`).join('');
+
+  const record = ev.record ? `
+    <div class="panel record-panel">
+      <div class="panel-head">
+        <div class="panel-title">排查结论</div>
+        <span class="verdict ${ev.record.verdict === '误报' ? 'false' : ''}">${ev.record.verdict}</span>
+      </div>
+      <div class="record-block"><div class="rk">现场核实</div><p>${ev.record.check}</p></div>
+      <div class="record-block"><div class="rk">采取措施</div><p>${ev.record.action || '—'}</p></div>
+      <div class="record-block"><div class="rk">后续观察</div><p>${ev.record.watch || '—'}</p></div>
+    </div>` : '';
+
+  caseEl.innerHTML = `
+    <div class="case-eyebrow"><span>${ev.id}</span><span class="sepdot">·</span><span>用能增长</span><span class="sepdot">·</span><span>模型扫描</span></div>
+    <h1>${ev.node}</h1>
+    <div class="case-sub">${ev.circuit} · ${ev.path} · 首次发现 ${ev.foundAt.split(' ')[0]}</div>
+    <div class="badges">
+      <span class="chip ${ev.priority.toLowerCase()}">${ev.priority}</span>
+      <span class="chip st-${ev.status}">${ST[ev.status].label}</span>
+      <span class="chip ghost">置信度 ${ev.confidence}</span>
+      <span class="chip ghost">持续 ${ev.days} 天</span>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="k">本期日均</div>
+        <div class="v">${ev.current}<small>kWh</small></div>
+        <div class="d">近 ${ev.days > 7 ? 14 : 7} 天</div>
+      </div>
+      <div class="metric">
+        <div class="k">基准日均</div>
+        <div class="v">${ev.baseline}<small>kWh</small></div>
+        <div class="d">前 4 周同星期均值</div>
+      </div>
+      <div class="metric alert">
+        <div class="k">较基准增长</div>
+        <div class="v">+${ev.growth}<small>%</small></div>
+        <div class="d">+${ev.current - ev.baseline} kWh/日</div>
+      </div>
+      <div class="metric">
+        <div class="k">影响费用</div>
+        <div class="v">¥${ev.cost}<small>/日</small></div>
+        <div class="d">按当前电价估算</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">用能对比 <small>实际 vs 基准</small></div>
+        <div class="seg">
+          <button data-days="14" class="${state.chartDays === 14 ? 'on' : ''}">近 14 天</button>
+          <button data-days="30" class="${state.chartDays === 30 ? 'on' : ''}">近 30 天</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw-actual"></i>本期日用电</span>
+        <span><i class="sw-base"></i>基准（前 4 周同星期均值）</span>
+        <span><i class="sw-band"></i>基准 ±10%</span>
+      </div>
+      <div class="chart-wrap">${renderChart(ev)}</div>
+      <div class="chart-note">基准口径：前 4 周同星期均值，剔除法定节假日；数据完整度 ${ev.dataQ}%。</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">判定依据</div>
+        <span class="panel-tag">模型生成</span>
+      </div>
+      <p class="evidence">${ev.evidence}</p>
+      <div class="evidence-foot"><span class="dotmark"></span>事件类型固定为「用能增长」，同一节点同一周期只保留一条，避免重复提醒。</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">可能原因 <small>模型初判，供排查参考</small></div>
+        <span class="panel-tag">置信度 ${ev.confidence}</span>
+      </div>
+      ${causes}
+    </div>
+
+    ${record}
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">相似案例</div>
+        <span class="panel-tag">${ev.similar.length} 条</span>
+      </div>
+      ${similar}
+    </div>
+  `;
+
+  caseEl.querySelectorAll('[data-days]').forEach(b => {
+    b.onclick = () => {
+      state.chartDays = +b.dataset.days;
+      renderCase();
+    };
+  });
+}
+
+/* ── 右：排查工作台 ───────────────────────── */
+function stageTimes(ev){
+  const f = ev.foundAt;
+  if (ev.status === 'todo') return [f, '—', '—', '—'];
+  if (ev.status === 'doing') return [f, ev.startedAt || '12-07 10:20', '—', '—'];
+  if (ev.status === 'verifying') return [f, ev.startedAt || '12-05 14:20', ev.verifyAt || '12-07 08:40', '—'];
+  return [f, ev.startedAt || '11-28 10:10', ev.verifyAt || '12-02 16:40', ev.doneAt || '12-06 17:20'];
+}
+
+function renderActions(ev){
+  if (ev.status === 'todo') {
+    return `<button class="btn primary" data-act="start">开始排查</button>
+            <button class="btn ghost" data-act="false">标记误报</button>
+            <div class="hint">开始后自动记录处理轨迹</div>`;
+  }
+  if (ev.status === 'doing') {
+    return `<button class="btn primary" data-act="record">记录排查结论</button>
+            <button class="btn ghost" data-act="false">标记误报</button>`;
+  }
+  if (ev.status === 'verifying') {
+    return `<button class="btn primary" data-act="close">验证通过 · 闭环</button>
+            <button class="btn ghost" data-act="reopen">退回继续排查</button>
+            <div class="hint">观察期 7 天，曲线回落至基准 ±10% 可闭环</div>`;
+  }
+  return `<button class="btn ghost" data-act="archive">查看归档记录</button>
+          <div class="hint">已闭环 · 记录保留在事件库</div>`;
+}
+
+function renderSide(){
+  const ev = selected();
+  if (!ev) { sideEl.innerHTML = ''; return; }
+  const idx = ORDER.indexOf(ev.status);
+  const times = stageTimes(ev);
+
+  const steps = ORDER.map((s, i) => {
+    const cls = (i < idx || ev.status === 'done') ? 'done' : (i === idx ? 'active' : '');
+    return `<div class="step ${cls}">
+      <span class="dot"></span>
+      <div><div class="nm">${ST[s].label}</div><div class="tm">${times[i]}</div></div>
+    </div>`;
+  }).join('');
+
+  const doneChecks = ev.checks.filter(c => c.done).length;
+  const checks = ev.checks.map((c, i) => `
+    <div class="check ${c.done ? 'on' : ''}" data-check="${i}">
+      <span class="box"></span><span class="tx">${c.text}</span>
+    </div>`).join('');
+
+  const tl = ev.timeline.map(t => `
+    <div class="tl-item ${t.tag === '判断' ? 'hot' : ''} ${t.tag === '闭环' ? 'done' : ''}">
+      <div class="tl-time">${t.time} · ${t.who} · ${t.tag}</div>
+      <div class="tl-text">${t.text}</div>
+    </div>`).join('');
+
+  sideEl.innerHTML = `
+    <div class="side-head">
+      <h2>排查工作台</h2>
+      <span class="status-pill st-${ev.status}">${ST[ev.status].label}</span>
+    </div>
+    <div class="side-body">
+      <div class="side-sec">
+        <div class="side-label">排查进度 <span>${idx + 1} / 4</span></div>
+        <div class="stepper">${steps}</div>
+      </div>
+      <div class="side-sec">
+        <div class="side-label">建议核实 <span>${doneChecks} / ${ev.checks.length} 已核实</span></div>
+        <div class="checks">${checks}</div>
+      </div>
+      <div class="side-sec">
+        <div class="side-label">排查记录 <span>${ev.timeline.length} 条</span></div>
+        <div class="tl">${tl}</div>
+      </div>
+    </div>
+    <div class="side-actions">${renderActions(ev)}</div>
+  `;
+
+  sideEl.querySelectorAll('[data-check]').forEach(el => {
+    el.onclick = () => {
+      if (ev.status === 'done') return;
+      const i = +el.dataset.check;
+      ev.checks[i].done = !ev.checks[i].done;
+      renderSide();
+    };
+  });
+
+  sideEl.querySelectorAll('[data-act]').forEach(b => {
+    b.onclick = () => handleAction(b.dataset.act, ev);
+  });
+}
+
+/* ── 操作 ─────────────────────────────────── */
+function handleAction(act, ev){
+  if (act === 'start') {
+    ev.status = 'doing';
+    ev.startedAt = nowTime();
+    addTL(ev, '动作', '开始排查，已调取近 14 天曲线与节点台账');
+    state.tab = 'doing';
+    renderAll();
+    toast('已开始排查，处理轨迹自动记录');
+  } else if (act === 'record') {
+    openDrawer(ev);
+  } else if (act === 'false') {
+    openDrawer(ev, '误报');
+  } else if (act === 'close') {
+    ev.status = 'done';
+    ev.doneAt = nowTime();
+    addTL(ev, '闭环', '验证通过，用能回落至基准区间，事件闭环');
+    state.tab = 'done';
+    renderAll();
+    toast('已闭环，记录归档到用能增长事件库');
+  } else if (act === 'reopen') {
+    ev.status = 'doing';
+    addTL(ev, '动作', '验证未通过，退回继续排查');
+    state.tab = 'doing';
+    renderAll();
+    toast('已退回排查');
+  } else if (act === 'archive') {
+    toast('归档记录只读，可在事件库查看完整轨迹');
+  }
+}
+
+/* ── 抽屉 ─────────────────────────────────── */
+const drawer = $('drawer'), scrim = $('scrim'), form = $('recordForm');
+
+function openDrawer(ev, preset){
+  drawerEv = ev;
+  $('drawerTitle').textContent = preset === '误报' ? '标记误报' : '记录排查结论';
+  form.reset();
+  form.verdict.value = preset || '管理问题';
+  drawer.classList.add('open');
+  scrim.classList.add('open');
+  setTimeout(() => form.check.focus(), 320);
+}
+function closeDrawer(){
+  drawer.classList.remove('open');
+  scrim.classList.remove('open');
+  drawerEv = null;
+}
+$('drawerClose').onclick = closeDrawer;
+$('drawerCancel').onclick = closeDrawer;
+scrim.onclick = closeDrawer;
+
+form.onsubmit = e => {
+  e.preventDefault();
+  const ev = drawerEv;
+  if (!ev) return;
+  const check = form.check.value.trim();
+  if (!check) {
+    toast('请先填写现场核实情况');
+    form.check.focus();
+    return;
+  }
+  const verdict = form.verdict.value;
+  const action = form.action.value.trim();
+  const watch = form.watch.value.trim();
+
+  ev.record = { check, verdict, action, watch };
+
+  if (verdict === '误报') {
+    ev.status = 'done';
+    ev.doneAt = nowTime();
+    addTL(ev, '误报', `标记误报并归档：${check}`);
+    toast('已标记误报，事件归档');
+  } else {
+    ev.status = 'verifying';
+    ev.verifyAt = nowTime();
+    addTL(ev, '判断', `提交排查结论：${verdict}。${check}`);
+    toast('结论已提交，进入 7 天观察期');
+  }
+  closeDrawer();
+  state.tab = ev.status;
+  renderAll();
+};
+
+/* ── 入口 ─────────────────────────────────── */
+function renderAll(){
+  renderTabs();
+  renderQueue();
+  renderCase();
+  renderSide();
+}
+
+searchEl.oninput = () => {
+  state.search = searchEl.value;
+  const list = currentList();
+  if (list.length) {
+    if (!list.some(e => e.id === state.selectedId)) state.selectedId = list[0].id;
+  } else {
+    state.selectedId = null;
+  }
+  renderQueue(); renderCase(); renderSide();
+};
+
+sortEl.onchange = () => {
+  state.sort = sortEl.value;
+  const list = currentList();
+  if (list.length && !list.some(e => e.id === state.selectedId)) state.selectedId = list[0].id;
+  renderQueue(); renderCase(); renderSide();
+};
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => renderCase(), 160);
+});
+
+renderAll();
+</script>
+</body>
+</html>
