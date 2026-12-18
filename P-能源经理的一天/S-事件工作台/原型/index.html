@@ -1926,7 +1926,6 @@ function renderChatCol(){
           ? `覆盖 ${t.events.length} 个事件 · ${participantLine(t)} · @ 引用事件，@AI 触发回复与回填`
           : `覆盖 ${t.events.length} 个事件 · 仅 ${CURRENT_USER} 可见 · 直接对话，AI 自动回复并回填`}</div>
       </div>
-      ${!isChannel && pendingCount > 0 ? `<div class="chat-create-wrap"><span class="chat-create-hint">需多人协作讨论，可创建频道</span><button class="btn-line chat-create" onclick="createChannel()">创建频道</button></div>` : ''}
     </div>
     <div class="chat-list" id="chatList">${messagesHTML(t)}</div>
     <div class="chat-input">
