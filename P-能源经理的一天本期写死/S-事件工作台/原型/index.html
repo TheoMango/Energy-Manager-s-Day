@@ -262,10 +262,6 @@ button{font-family:inherit}
 .event-meta{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap;align-items:center}
 .meta-item{display:flex;align-items:center;gap:5px}
 .meta-k{font-size:10.5px;color:var(--ink3)}
-.ai-brief{margin-top:12px;padding:9px 11px;border:1px solid var(--line);border-left:2px solid var(--go);border-radius:3px;background:var(--surface2)}
-.ai-brief .k{font-size:10.5px;color:var(--go);font-weight:500}
-.ai-brief p{margin:3px 0 0;font-size:12px;line-height:1.65;color:var(--ink2)}
-.ai-brief .cites{font-size:10.5px;color:var(--ink3);margin-top:4px}
 .dev-box{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:3px;background:var(--surface2)}
 .dev-box .k{font-size:10.5px;color:var(--ink3)}
 .dev-box .v{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--ink);margin-top:3px;line-height:1.2;font-variant-numeric:tabular-nums}
@@ -289,8 +285,14 @@ button{font-family:inherit}
 .chart-legend i{width:8px;height:8px;border-radius:1px;display:inline-block}
 .lg-blue{background:#5E8F74}.lg-orange{background:#C79A42}.lg-red{background:#C0603F}
 .lg-line{width:11px!important;height:0!important;border-top:2px solid var(--ink);border-radius:0!important}
-.chart-card svg{display:block;width:100%;height:auto;overflow:visible;shape-rendering:crispEdges}
+.chart-card svg{display:block;width:100%;height:auto;overflow:visible}
 .chart-card .ax{font-family:var(--mono);font-size:9px;fill:var(--ink3)}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chart-card .chart-zoom{margin-top:0;height:24px;font-size:10.5px;padding:0 9px}
+.chart-modal-mask{position:fixed;inset:0;z-index:60;background:rgba(20,23,19,.36);display:none;align-items:center;justify-content:center;padding:24px}
+.chart-modal-mask.show{display:flex}
+.chart-modal-card{width:min(900px,94vw);background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:0 24px 60px -30px rgba(20,23,19,.5);padding:16px 18px 18px}
+.chart-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
 
 /* 会话 */
 .chat-head{padding:14px 20px 12px;border-bottom:1px solid var(--line);background:var(--surface);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -463,10 +465,14 @@ button{font-family:inherit}
 .ev-state-tag{font-size:10px;line-height:16px;padding:0 5px;border-radius:3px;white-space:nowrap;flex:0 0 auto;font-weight:500}
 .ev-state-tag.st-complete{background:var(--okBg);color:var(--ok)}
 .ev-state-tag.st-manual{background:var(--warnBg);color:var(--warn)}
+.ev-state-tag.st-pending{background:var(--warnBg);color:var(--urgent)}
 .ev-state-tag.st-done{background:#F1F2EE;color:var(--ink3)}
+.ev-row-sub{font-size:10.5px;color:var(--ink3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-row-desc{font-size:11px;color:var(--ink2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ev-row-meta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;color:var(--ink2);min-width:0}
 .ev-row-meta .mono{flex:0 0 auto;font-size:10.5px}
-.ev-row-reason{color:var(--ink3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-row-foot .event-meta{margin-top:0;gap:10px}
+.ev-row-foot .event-meta .status{font-size:11px}
 .ev-row-foot{display:flex;align-items:center;justify-content:space-between;margin-top:5px}
 .ev-detail-btn{border:0;background:none;padding:0;font-size:10.5px;color:var(--ink3);cursor:pointer}
 .ev-detail-btn:hover{color:var(--go)}
@@ -631,6 +637,8 @@ button{font-family:inherit}
 </div>
 
 <div class="drawer-mask" id="drawerMask" aria-hidden="true" onclick="if(event.target===this) closeDrawer()"><aside class="drawer" id="drawerPanel"></aside></div>
+
+<div class="chart-modal-mask" id="chartModalMask" aria-hidden="true" onclick="if(event.target===this) closeChartModal()"><div class="chart-modal-card" id="chartModalBody" role="dialog" aria-modal="true" aria-label="日能耗曲线放大查看"></div></div>
 
 <div class="toast" id="toast"></div>
 
@@ -803,7 +811,7 @@ ADAPTERS['energy-growth'] = {
       { key:'deviation',  label:'净累计偏差', value: dev == null ? null : dev, valueText: dev == null ? '—' : `+${fmt(dev)}`, unit:'kWh' },
       { key:'start',      label:'增长起点',   valueText: o.start || '—' },
       { key:'scan',       label:'扫描区间',   valueText: `${scanStart} → ${scanEnd}` },
-      { key:'growthDays', label:'增长日数',   valueText: growthDays == null ? '—' : `${growthDays} 天` },
+      { key:'growthDays', label:'增长天数',   valueText: growthDays == null ? '—' : `${growthDays} 天` },
       { key:'boundary',   label:'边界分类',   valueText: boundary }
     ];
 
@@ -827,9 +835,9 @@ ADAPTERS['energy-growth'] = {
       description: feedback,
       detailFields: [
         { key:'deviation', label:'净累计偏差', value: dev == null ? '—' : `+${fmt(dev)}`, unit:'kWh',
-          emphasis:true, note:`增长起点 ${o.start}` },
+          emphasis:true },
         { key:'scan', label:'扫描区间', value:`${scanStart} → ${scanEnd}` },
-        { key:'growthDays', label:'增长日数', value: growthDays == null ? '—' : `${growthDays} 天` },
+        { key:'growthDays', label:'增长天数', value: growthDays == null ? '—' : `${growthDays} 天` },
         { key:'baselineVersion', label:'基线版本', value: baselineVersion,
           hint:'第一托管期基线 · 冻结于扫描起点 · 样本 90 天 · 已剔除节假日' },
         { key:'boundary', label:'边界分类', value: boundary }
@@ -868,7 +876,7 @@ ADAPTERS['energy-growth'] = {
       /* 留痕：AI 回填和人工修改都记，数据分析要还原“AI 建议 → 人最终确认”的过程 */
       audit: [],
       messages: o.messages || [
-        { role:'system', time:'09:12', text:`事件进入工作台 · 已按「${aggregateTextOf(this)}」聚合为任务` },
+        { role:'system', time:'09:12', text:'事件进入工作台' },
         { role:'ai', time:'09:12',
           text: `初判：净累计偏差 ${dev == null ? '未返回' : '+' + fmt(dev) + ' kWh'}，增长起点 ${o.start}${growthDays == null ? '' : `，增长 ${growthDays} 天`}。建议先核对基线版本、现场用电变化与计量范围。`,
           cites: ['日能耗曲线','基线版本'] }
@@ -1084,7 +1092,7 @@ const EVENTS = [
   mkEv({ firstSeen:'2026-12-02', id:'E-001', circuit:'AA2-8_备用', path:'华北医院 / 7号楼 / 7号楼B2F / 7号楼B2F配电室',
         deviation:3667, start:'2026-05-01', growthDays:74, seed:11, baseline:92, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=718&status=0',
         messages:[
-          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'system', time:'09:12', text:'事件进入工作台' },
           { role:'ai', time:'09:12', text:'初判：净累计偏差 +3,667 kWh，增长起点 2026-05-01，增长 74 天。该对象为备用设备，建议先核对是否有临时用电接入。', cites:['日能耗曲线','边界分类'] },
           { role:'user', who:'杨宇', time:'09:18', text:'我到 7号楼 B2F 配电室了，AA2-8 是备用回路，柜面没有看到临时接线。' },
           { role:'user', who:'张工', time:'09:21', text:'我查了 5 月巡检记录，B2F 配电室做过一次临时施工用电，可能接在这路。', attach:{ name:'B2F配电室现场.jpg', kind:'图片', recognized:'照片显示配电柜柜内有一路未挂牌出线，柜面未见临时接线。' } },
@@ -1108,7 +1116,7 @@ const EVENTS = [
   mkEv({ firstSeen:'2026-12-03', id:'E-010', circuit:'药房配电箱', path:'华北医院 / 7号楼 / 7号楼B1F / B1F药房区域',
         deviation:4355, start:'2026-05-15', growthDays:81, seed:21, baseline:120, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=717&status=0',
         messages:[
-          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'system', time:'09:12', text:'事件进入工作台' },
           { role:'ai', time:'09:12', text:'初判：净累计偏差 +4,355 kWh，增长起点 2026-05-15，增长 81 天。起点前日能耗约 120 kWh，起点后稳定在 170–200 kWh，超出基线约 45%。', cites:['日能耗曲线','基线版本'] },
           { role:'ai', time:'09:13', text:'建议先核实三件事：① 药房区域是否新增设备或区域改造；② 计量范围是否串接；③ 第一托管期基线是否仍适用。' },
           { role:'user', who:'杨宇', time:'09:20', text:'先到 B1F 药房配电箱看下，有没有新增设备。' },
@@ -1119,25 +1127,25 @@ const EVENTS = [
   mkEv({ firstSeen:'2026-12-01', id:'E-020', circuit:'3FALE', path:'华北医院 / 7号楼 / 7号楼3F',
         deviation:3826, start:'2026-05-01', growthDays:76, seed:31, baseline:108, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=30010&status=0',
         messages:[
-          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'system', time:'09:12', text:'事件进入工作台' },
           { role:'ai', time:'09:12', text:'初判：净累计偏差 +3,826 kWh，增长起点 2026-05-01，增长 76 天。3F 为普通病区，建议先核对是否新增床位或设备。', cites:['日能耗曲线'] }
         ] }),
   mkEv({ firstSeen:'2026-12-05', id:'E-030', circuit:'3F西侧电表', path:'华北医院 / 6号楼 / 6号楼3F / 暂时空置（西区）',
         deviation:3455, start:'2026-11-10', growthDays:27, seed:41, baseline:88, boundary:'其他',
         messages:[
-          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'system', time:'09:12', text:'事件进入工作台' },
           { role:'ai', time:'09:12', text:'初判：净累计偏差 +3,455 kWh，增长起点 2026-11-10，增长 27 天。该区域标注为暂时空置，空置区出现持续增长，建议优先现场核查。', cites:['日能耗曲线','边界分类'] }
         ] }),
   mkEv({ firstSeen:'2026-11-29', id:'E-040', circuit:'1AA3-4_配电室照明', path:'华北医院 / 配电室楼',
         level:'关注', deviation:2381, start:'2026-09-17', growthDays:45, seed:51, baseline:54, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=719&status=0',
         messages:[
-          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'system', time:'09:12', text:'事件进入工作台' },
           { role:'ai', time:'09:12', text:'初判：净累计偏差 +2,381 kWh，增长起点 2026-09-17，增长 45 天。照明用电增长通常与定时策略或新增灯具有关。', cites:['日能耗曲线'] }
         ] }),
   mkEv({ firstSeen:'2026-11-27', id:'E-050', circuit:'ALE-11', path:'华北医院 / 8号楼 / 8号楼11F / 二十一病区（心血管科2）',
         deviation:1915, start:'2026-05-01', growthDays:63, seed:61, baseline:72, sourceUrl:'https://demo.tiansu-china.com:18888/web/eoa-web/energy-growth-check?issueId=30015&status=0', status:'pending',
         messages:[
-          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'system', time:'09:12', text:'事件进入工作台' },
           { role:'ai', time:'09:12', text:'初判：净累计偏差 +1,915 kWh，增长起点 2026-05-01，增长 63 天。病区用电增长需先排除床位与设备变化。', cites:['日能耗曲线'] },
           { role:'user', who:'杨宇', time:'09:25', text:'已联系心血管科确认，11F 病区 10 月新增 6 张床位。' },
           { role:'ai', time:'09:26', text:'床位增加与负荷抬升时间吻合，属真实增长。建议按「边界问题 · 医院综合业务量变化」处理，同时调整该节点基准。', cites:['科室反馈','日能耗曲线'] }
@@ -1147,7 +1155,7 @@ const EVENTS = [
         transferred:true, destination:'management', files:['疏水阀维修记录.pdf'],
         record:'已更换蒸汽疏水阀，夜间负荷回落；已确认管理节能并转处理单。',
         messages:[
-          { role:'system', time:'09:12', text:'事件进入工作台 · 已按「楼栋 + 楼层 + 紧急程度」聚合为任务' },
+          { role:'system', time:'09:12', text:'事件进入工作台' },
           { role:'ai', time:'09:12', text:'初判：净累计偏差 +1,687 kWh，增长起点 2026-05-06，增长 58 天。超净水机房增长通常与制水设备效率或使用量有关。', cites:['日能耗曲线'] },
           { role:'user', who:'张工', time:'12-05 16:10', text:'已更换蒸汽疏水阀，夜间负荷开始回落。' },
           { role:'ai', time:'12-05 16:12', text:'已按「管理节能问题 · 设备效率」提交，观察 7 天曲线是否回到基线附近。', cites:['维修记录'] },
@@ -1193,8 +1201,9 @@ const EVENTS = [
 /* 标题 = {分组名} · {业务类型}{动作}
    分组名按 keys 顺序取 dims、空格拼接；没有键或键全缺失才回落到事件 subject。
    业务不写标题文案，只声明 keys / label / taskVerb。 */
-function taskTitle(ad, ev){
-  const parts = (ad.aggregation.keys || [])
+function taskTitle(ad, ev, useAgg = true){
+  const keys = useAgg ? (ad.aggregation.keys || []) : [];
+  const parts = keys
     .map(k => ev.dims ? ev.dims[k] : null)
     .filter(v => v && v !== '—');
   const range = parts.join(' ');
@@ -1229,7 +1238,7 @@ function buildTaskSession(events){
     /* 任务内只留一条开场：说明覆盖哪些事件，不逐个念初判 */
     session.unshift({
       role:'ai', eventId:'all', time:'09:12', seq:0, cites:[],
-      text: `本任务聚合 ${events.length} 个事件：${events.map(e => e.subject).join('、')}。各自的 AI 初判在左侧事件「查看详情」里；个人会话里直接说话即可，AI 会自动识别属于哪个事件或全部事件并回填；拿不准请引用事件。`
+      text: `本任务聚合 ${events.length} 个事件：${events.map(e => e.subject).join('、')}。个人会话里直接说话即可，AI 会自动识别属于哪个事件或全部事件并回填；拿不准请引用事件。`
     });
   } else if (first && first.initialAI) {
     session.unshift({
@@ -1241,34 +1250,25 @@ function buildTaskSession(events){
 }
 
 function buildTasks(events){
-  const buckets = new Map();
-  events.forEach(ev => {
-    const agg = ADAPTERS[ev.source].aggregation;
-    const key = [ev.source, ...agg.keys.map(k => ev.dims[k] == null ? '∅' : ev.dims[k])].join('|');
-    if (!buckets.has(key)) buckets.set(key, []);
-    buckets.get(key).push(ev);
-  });
-  return [...buckets.entries()].map(([key, evs], i) => {
-    const ad = ADAPTERS[evs[0].source];
-    const sorted = evs.slice().sort((a, b) => a.firstSeen < b.firstSeen ? -1 : 1);
+  /* 本期一条事件一个任务，不聚合 */
+  return events.map((ev, i) => {
+    const ad = ADAPTERS[ev.source];
     const t = {
       id: 'T-' + String(i + 1).padStart(3, '0'),
-      source: evs[0].source,
+      source: ev.source,
       type: ad.label,
-      groupKey: key,
-      mergeKeys: { ...sorted[0].dims },
+      groupKey: [ev.source, ev.id].join('|'),
+      mergeKeys: { ...ev.dims },
       acceptedTypes: ad.eventTypes,
-      title: taskTitle(ad, sorted[0]),
-      createdAt: sorted[0].firstSeen,
-      events: sorted,
-      multi: sorted.length > 1
+      title: taskTitle(ad, ev, false),
+      createdAt: ev.firstSeen,
+      events: [ev],
+      multi: false
     };
-    /* 默认只有个人处理会话，仅本人可见；需要多人协作时再创建频道。
-       频道创建后不可撤销，个人会话历史整体搬进频道作为上下文。 */
+    /* 默认只有个人处理会话，仅本人可见。 */
     t.mode = 'session';
-    t.session = buildTaskSession(sorted);
+    t.session = buildTaskSession([ev]);
     t.channel = null;
-    /* 任务等级在 syncTask 里算：组内未完成事件的最高，全部完成为 — */
     syncTask(t);
     return t;
   });
@@ -1566,7 +1566,7 @@ function renderHome(){
       <div class="home-head">
         <div>
           <h1>今日工作</h1>
-          <div class="home-sub">${esc(state.project)} · ${todo.length} 个待处理任务 · 事件已按业务类型声明的「${esc(aggregateTextOf(ACTIVE_ADAPTER))}」聚合成任务</div>
+          <div class="home-sub">${esc(state.project)} · ${todo.length} 个待处理任务 · 一条事件一个任务</div>
         </div>
         <div class="home-actions">
           <button class="btn-line" onclick="toast('已刷新 · 09:42')">刷新</button>
@@ -1739,16 +1739,6 @@ function workspaceStats(t){
   st.pending = st.complete + st.manual;
   return st;
 }
-function eventRowSub(ev){
-  const key = eventStateKey(ev);
-  if (key === 'done') {
-    const oc = outcomeLabel(ev.outcome, ev.source);
-    return oc ? `结论：${oc}` : '已提交';
-  }
-  const miss = fieldMissingList(ev);
-  if (!miss.length) return ev.form.aiFields?.length ? 'AI 草稿 · 字段完整' : '字段完整 · 可批量提交';
-  return `缺少 ${miss.map(f => f.label).join('、')}`;
-}
 function renderEventCol(){
   const t = currentTask(), ev = currentEvent();
   if (!t) return;
@@ -1789,15 +1779,19 @@ function renderEventCol(){
           const key = eventStateKey(e), m = primaryMetric(e);
           return `<div class="ev-row ${ev && e.id === ev.id ? 'on' : ''}" onclick="switchEvent('${e.id}')">
             <div class="ev-row-top">
-              <b>${esc(e.subject)} <small>· ${esc(e.id)}</small></b>
+              <b>${esc(e.subject)}</b>
               <span class="ev-state-tag st-${key}">${eventStateLabel(e)}</span>
             </div>
+            <div class="ev-row-sub">${esc(e.path || '')}</div>
+            <div class="ev-row-desc">${esc(e.description || '')}</div>
             <div class="ev-row-meta">
               <span class="mono">${esc(m.valueText)} ${esc(m.unit || '')}</span>
-              <span class="ev-row-reason">${esc(eventRowSub(e))}</span>
             </div>
             <div class="ev-row-foot">
-              <span class="level ${levelClass(e.level)}">${esc(e.level)}</span>
+              <span class="event-meta">
+                <span class="meta-item"><span class="meta-k">优先级</span><span class="level ${levelClass(e.level)}">${esc(e.level)}</span></span>
+                <span class="meta-item"><span class="meta-k">状态</span><span class="status st-${statusClass(e.status)}">${esc(eventStatusLabel(e))}</span></span>
+              </span>
               <button class="ev-detail-btn" onclick="openEventDrawer('${e.id}', event)">查看详情 ›</button>
             </div>
           </div>`;
@@ -1838,11 +1832,6 @@ function eventDetailHTML(ev){
           <span class="meta-item"><span class="meta-k">状态</span><span class="status st-${statusClass(ev.status)}">${eventStatusLabel(ev)}</span></span>
         </div>
       </div>
-      ${ev.initialAI ? `<div class="ai-brief">
-        <div class="k">AI 初判</div>
-        <p>${esc(ev.initialAI.text.replace(/^初判：/, ''))}</p>
-        ${ev.initialAI.cites?.length ? `<div class="cites">参考：${ev.initialAI.cites.map(esc).join('、')}</div>` : ''}
-      </div>` : ''}
       ${hero ? `<div class="dev-box">
         <div class="k">${esc(hero.label)}</div>
         <div class="v">${esc(hero.value)}<small>${esc(hero.unit || '')}</small></div>
@@ -1852,11 +1841,95 @@ function eventDetailHTML(ev){
         ${rows.map(f => `<div class="fact"><span class="k">${esc(f.label)}${f.hint ? `<span class="fact-hint" title="${esc(f.hint)}">ⓘ</span>` : ''}</span><span class="v">${esc(f.value)}</span></div>`).join('')}
       </div>` : ''}
       <div class="chart-card">
-        <div class="chart-title">${esc(ev.sourceBlock.title)}</div>
-        <p class="chart-note">${esc(ev.sourceBlock.note)}</p>
-        <button class="mini" style="margin-top:8px" onclick="openSourceById('${ev.id}')">${esc(ev.sourceBlock.action)}</button>
+        <div class="chart-head">
+          <div class="chart-title">日能耗曲线</div>
+          <button class="mini chart-zoom" onclick="openChartModal('${ev.id}', event)">放大查看 ⤢</button>
+        </div>
+        <div class="chart-legend">
+          <span><i class="lg-line" style="border-top-color:#5E8F74"></i>实际</span>
+          <span><i class="lg-line" style="border-top-color:#A7ABA3;border-top-style:dashed"></i>基线</span>
+        </div>
+        ${energyChartSVG(ev, 380, 160)}
       </div>
     </div>`;
+}
+
+/* 日能耗曲线：按事件 seed 生成稳定的实际 / 基线序列 */
+function energySeries(ev){
+  const raw = ev.raw || {};
+  const seed = raw.seed || 1, base = raw.baseline || 100;
+  const start = parseDate(raw.scanStart || ev.startAt || '2026-05-01');
+  const end = parseDate(raw.scanEnd || '2026-12-07');
+  let days = Math.max(14, daysBetween(start, end) + 1);
+  let from = start;
+  if (days > 120) { from = addDays(end, -(120 - 1)); days = 120; }
+  const growthDays = raw.growthDays || days;
+  const ratio = Math.max(0.12, Math.min(0.9, (raw.deviation || 0) / (base * Math.max(growthDays, 1))));
+  const out = [];
+  for (let i = 0; i < days; i++) {
+    const d = addDays(from, i);
+    const wobbleB = 1 + (rand(seed * 97 + i) - 0.5) * 0.06;
+    const wobbleA = 1 + (rand(seed * 131 + i) - 0.5) * 0.12;
+    const baseline = base * wobbleB;
+    const grown = i >= days - growthDays ? 1 : 0;
+    const actual = baseline * (1 + ratio * grown) * wobbleA;
+    out.push({ date: d, actual: Math.round(actual), baseline: Math.round(baseline) });
+  }
+  return out;
+}
+function energyChartSVG(ev, w, h){
+  const data = energySeries(ev);
+  const pad = { l: 38, r: 10, t: 10, b: 22 };
+  const vals = data.flatMap(d => [d.actual, d.baseline]);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  const span = (max - min) || 1;
+  min = Math.max(0, min - span * 0.12); max += span * 0.12;
+  const X = i => pad.l + (w - pad.l - pad.r) * (data.length > 1 ? i / (data.length - 1) : 0);
+  const Y = v => pad.t + (h - pad.t - pad.b) * (1 - (v - min) / (max - min));
+  const line = key => data.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(d[key]).toFixed(1)}`).join(' ');
+  const grid = [0, 0.5, 1].map(t => {
+    const v = min + (max - min) * t, y = Y(v).toFixed(1);
+    return `<line x1="${pad.l}" y1="${y}" x2="${w - pad.r}" y2="${y}" stroke="#E4E6E0" stroke-width="1"/>
+      <text class="ax" x="${pad.l - 6}" y="${Number(y) + 3}" text-anchor="end">${Math.round(v)}</text>`;
+  }).join('');
+  const labels = [0, Math.floor((data.length - 1) / 2), data.length - 1]
+    .filter((v, i, a) => a.indexOf(v) === i)
+    .map(i => `<text class="ax" x="${X(i).toFixed(1)}" y="${h - 6}" text-anchor="${i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}">${fmtMD(data[i].date)}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="日能耗曲线（kWh）">
+    ${grid}
+    <path d="${line('baseline')}" fill="none" stroke="#A7ABA3" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <path d="${line('actual')}" fill="none" stroke="#5E8F74" stroke-width="1.8" stroke-linejoin="round"/>
+    ${labels}
+  </svg>`;
+}
+function openChartModal(id, e){
+  if (e) e.stopPropagation();
+  const t = currentTask();
+  const ev = t && t.events.find(x => x.id === id);
+  if (!ev) return;
+  const body = document.getElementById('chartModalBody');
+  const mask = document.getElementById('chartModalMask');
+  body.innerHTML = `
+    <div class="chart-modal-head">
+      <div>
+        <div class="chart-title">日能耗曲线</div>
+        <div class="drawer-sub">${esc(ev.subject)} · ${esc(ev.id)}</div>
+      </div>
+      <button class="drawer-close" onclick="closeChartModal()" aria-label="关闭">×</button>
+    </div>
+    <div class="chart-legend">
+      <span><i class="lg-line" style="border-top-color:#5E8F74"></i>实际</span>
+      <span><i class="lg-line" style="border-top-color:#A7ABA3;border-top-style:dashed"></i>基线</span>
+    </div>
+    <div class="chart-card" style="border:0;padding:0;margin:0">${energyChartSVG(ev, 860, 380)}</div>`;
+  mask.classList.add('show');
+  mask.setAttribute('aria-hidden', 'false');
+}
+function closeChartModal(){
+  const mask = document.getElementById('chartModalMask');
+  if (!mask) return;
+  mask.classList.remove('show');
+  mask.setAttribute('aria-hidden', 'true');
 }
 function openEventDrawer(id, e){
   if (e) e.stopPropagation();
@@ -2727,8 +2800,6 @@ function renderSingleForm(){
   const ad = adapterOf(ev);
   const readOnly = ev.status !== 'pending';
   const f = ev.form;
-  const stateKey = eventStateKey(ev);
-  const headLabel = stateKey === 'done' ? eventStatusLabel(ev) : eventStateLabel(ev);
   const aiTag = (k, src) => {
     if (!f.aiFields?.includes(k)) return '';
     const conf = f.aiConfidence?.[k];
@@ -2747,7 +2818,6 @@ function renderSingleForm(){
     <div class="struct-body">
       <div class="ws-single-ev">
         <div><b>${esc(ev.subject)}</b><span class="ws-eid">· ${esc(ev.id)}</span></div>
-        <span class="status st-${stateKey === 'complete' ? 'complete' : stateKey === 'manual' ? 'manual' : 'done'}">${esc(headLabel)}</span>
       </div>
       ${readOnly ? `<div class="readonly-banner">事件已处理完，以下为归档记录，不可修改。</div>` : ''}
 
