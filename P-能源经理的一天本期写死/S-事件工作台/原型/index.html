@@ -540,32 +540,6 @@ button{font-family:inherit}
 
 /* ── 事件引用 ───────────────────────────── */
 .chat-input{position:relative}
-.mention-wrap{position:relative;margin-bottom:8px}
-.mention-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.mention-left{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
-.mention-ai,.mention-pick{height:25px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink2);font-size:11px;padding:0 8px;cursor:pointer;white-space:nowrap}
-.mention-ai:hover,.mention-pick:hover{border-color:var(--ink3)}
-.mention-ai.on{background:var(--go);border-color:var(--go);color:#fff;font-weight:500}
-.mention-pick.on{border-color:var(--go);color:var(--go)}
-.mention-chip{display:inline-flex;align-items:center;gap:3px;height:25px;padding:0 6px 0 8px;border:1px solid #D8E3D8;border-radius:3px;background:#EEF1EC;color:var(--go);font-size:11px;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
-.mention-chip i{font-style:normal;cursor:pointer;color:var(--ink3);padding:0 2px}
-.mention-chip i:hover{color:var(--ink)}
-.mention-hint{margin-left:auto;font-size:10.5px;color:var(--ink3);white-space:nowrap}
-.mention-pop{position:absolute;left:0;bottom:calc(100% + 6px);width:290px;max-width:calc(100vw - 40px);background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:0 14px 34px -18px rgba(20,24,22,.4);padding:6px;z-index:15}
-.mention-pop-head{font-size:10.5px;color:var(--ink3);padding:3px 4px 6px}
-.mention-search{width:100%;height:28px;border:1px solid var(--line);border-radius:3px;font-family:inherit;font-size:11.5px;padding:0 8px;outline:0;margin-bottom:5px}
-.mention-search:focus{border-color:var(--ink3)}
-.mention-list{max-height:210px;overflow-y:auto}
-.mention-opt{width:100%;display:flex;align-items:center;gap:7px;border:0;background:none;border-radius:3px;padding:6px 6px;font-size:11.5px;color:var(--ink2);text-align:left;cursor:pointer}
-.mention-opt:hover{background:var(--surface2)}
-.mention-opt.on{color:var(--go);font-weight:500;background:#F3F7F3}
-.mention-opt:disabled{opacity:.5;cursor:not-allowed}
-.mo-check{width:13px;height:13px;border:1px solid #C3C7C0;border-radius:2px;display:grid;place-items:center;font-size:9px;flex:0 0 13px;color:#fff}
-.mention-opt.on .mo-check{background:var(--go);border-color:var(--go)}
-.mo-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mo-name small{font-family:var(--mono);font-size:10px;color:var(--ink3);font-weight:400}
-.mo-done{font-size:9.5px;color:var(--ink3);flex:0 0 auto}
-.ev-tag.ai{background:#EEF1EC;border-color:#D8E3D8;color:var(--go)}
 
 /* ── 事件详情抽屉 ───────────────────────── */
 .drawer-mask{position:fixed;inset:0;z-index:55;background:rgba(20,23,19,.26);opacity:0;pointer-events:none;transition:.16s;display:flex;justify-content:flex-end}
@@ -1234,13 +1208,7 @@ function buildTaskSession(events){
     seq: typeof m.seq === 'number' ? m.seq : i + 1
   }));
   const first = events[0];
-  if (events.length > 1) {
-    /* 任务内只留一条开场：说明覆盖哪些事件，不逐个念初判 */
-    session.unshift({
-      role:'ai', eventId:'all', time:'09:12', seq:0, cites:[],
-      text: `本任务聚合 ${events.length} 个事件：${events.map(e => e.subject).join('、')}。个人会话里直接说话即可，AI 会自动识别属于哪个事件或全部事件并回填；拿不准请引用事件。`
-    });
-  } else if (first && first.initialAI) {
+  if (first && first.initialAI) {
     session.unshift({
       role:'ai', eventId: first.id, time: first.initialAI.time || '09:12', seq:0,
       cites: first.initialAI.cites, text: first.initialAI.text
@@ -1296,10 +1264,6 @@ const state = {
   batchFilter: 'complete',
   batchChecked: {},
   chatDraft: '',
-  mentions: [],
-  mentionSearch: '',
-  mentionAI: false,
-  pickerOpen: false,
   drawerEventId: null,
   page: 1,
   pageSize: 10
@@ -1378,13 +1342,12 @@ function currentEvent(){
 function taskOfEvent(ev){
   return ev ? (TASKS.find(t => t.events.includes(ev)) || null) : null;
 }
-/* 该事件能看到的个人会话消息：标签指向该事件的，加上整组消息 */
+/* 该事件能看到的个人会话消息：任务内单事件，直接返回当前事件消息 */
 function messagesOfEvent(ev){
   if (!ev) return [];
   const t = taskOfEvent(ev);
   if (t) return activeMessages(t).filter(m =>
     m.eventId === ev.id || m.eventId === 'all' ||
-    (Array.isArray(m.mentions) && m.mentions.includes(ev.id)) ||
     (Array.isArray(m.aiTargets) && m.aiTargets.includes(ev.id))
   );
   return ev.messages || [];
@@ -1495,10 +1458,6 @@ function pickProject(name){
 document.addEventListener('click', e => {
   const m = document.getElementById('projectMenu');
   if (m && !e.target.closest('.project-wrap')) m.classList.remove('open');
-  if (state.view === 'case' && state.pickerOpen && !e.target.closest('.mention-wrap')) {
-    state.pickerOpen = false;
-    renderChatCol();
-  }
 });
 
 /* ═══════════════════════════════════════════
@@ -1665,10 +1624,6 @@ function openTask(id, eventId, rightMode){
   state.batchFilter = 'complete';
   state.batchChecked = {};
   state.chatDraft = '';
-  state.mentions = [];
-  state.mentionSearch = '';
-  state.mentionAI = false;
-  state.pickerOpen = false;
   state.drawerEventId = null;
   /* 打开任务先扫一次历史会话，形成 AI 草稿；之后新发言直接触发 AI 回复与回填 */
   t.events.forEach(ev => scanHistoryOnce(ev));
@@ -1968,135 +1923,36 @@ function openSource(ev){
   window.open(ev.sourceUrl, '_blank', 'noopener');
 }
 
-function pendingMentionEvents(t){
-  return (state.mentions || []).map(id => t.events.find(e => e.id === id))
-    .filter(e => e && e.status === 'pending');
-}
 function renderChatCol(){
   const t = currentTask();
   if (!t) return;
-  state.mentions = (state.mentions || []).filter(id => t.events.some(e => e.id === id && e.status === 'pending'));
+  const ev = t.events[0] || null;
   const pendingCount = t.events.filter(e => e.status === 'pending').length;
-  const selectedEvs = pendingMentionEvents(t);
-  const q = (state.mentionSearch || '').trim().toLowerCase();
-  const pickList = t.events.filter(e => !q || String(e.subject || '').toLowerCase().includes(q));
-  const isChannel = t.mode === 'channel';
-  const placeholder = isChannel
-    ? (state.mentionAI
-        ? (state.mentions.length
-            ? '描述现场情况，@AI 会对照所引用事件回填对应表单…'
-            : '直接问 AI，AI 会自动识别对应事件并回填；也可先引用事件…')
-        : '给任务频道留言；可 @ 引用事件，叫 @AI 帮你看并回填…')
-    : (state.mentions.length
-        ? '描述现场情况，AI 会对照所引用事件回填对应表单…'
-        : '直接说，AI 会识别对应事件并回填…');
   const canWrite = pendingCount > 0 && canEdit(t.events[0]);
   document.getElementById('colChat').innerHTML = `
     <div class="chat-head">
       <div class="chat-head-main">
-        <div class="chat-title">${isChannel ? '任务频道' : '个人会话'} <span class="shared-chip">${isChannel ? '项目可见' : '仅自己可见'}</span></div>
-        <div class="chat-sub">${isChannel
-          ? `覆盖 ${t.events.length} 个事件 · ${participantLine(t)} · @ 引用事件，@AI 触发回复与回填`
-          : `覆盖 ${t.events.length} 个事件 · 仅 ${CURRENT_USER} 可见 · 直接对话，AI 自动回复并回填`}</div>
+        <div class="chat-title">个人会话 <span class="shared-chip">仅自己可见</span></div>
+        <div class="chat-sub">当前事件 ${esc(ev ? ev.subject : '—')} · 仅 ${CURRENT_USER} 可见 · 直接对话，AI 自动回复并回填</div>
       </div>
     </div>
     <div class="chat-list" id="chatList">${messagesHTML(t)}</div>
     <div class="chat-input">
       ${pendingCount === 0
-        ? `<div class="readonly-note">全部事件已处理完，${isChannel ? '频道' : '个人会话'}只读</div>`
-        : `${canWrite ? `<div class="mention-wrap">
-            <div class="mention-row">
-              <div class="mention-left">
-                ${isChannel ? `<button class="mention-ai ${state.mentionAI ? 'on' : ''}" onclick="toggleMentionAI(event)" title="叫 AI 排查助手回复并回填表单">@AI 排查助手</button>` : ''}
-                ${selectedEvs.map(e => `<span class="mention-chip" title="${esc(e.subject)} · ${esc(e.id)}">@${esc(e.subject)} · ${esc(e.id)}<i onclick="removeEventMention('${e.id}', event)">×</i></span>`).join('')}
-                <button class="mention-pick ${state.pickerOpen ? 'on' : ''}" onclick="toggleMentionPicker(event)">＋ 引用事件</button>
-              </div>
-              <span class="mention-hint">${selectedEvs.length ? `本条引用 ${selectedEvs.length} 个事件` : (isChannel ? '不引用事件 = 任务级讨论' : '不引用事件 = 由 AI 识别属于哪个或全部事件')}</span>
-            </div>
-            ${state.pickerOpen ? `<div class="mention-pop" onclick="event.stopPropagation()">
-              <div class="mention-pop-head">引用事件（可多选；已提交的不可引用）</div>
-              <input class="mention-search" id="mentionSearch" placeholder="搜索事件名称…" value="${esc(state.mentionSearch)}" oninput="setMentionSearch(this.value)">
-              <div class="mention-list">
-                ${pickList.length ? pickList.map(e => {
-                  const on = state.mentions.includes(e.id);
-                  const done = e.status !== 'pending';
-                  return `<button class="mention-opt ${on ? 'on' : ''}" ${done ? 'disabled' : ''} onclick="toggleEventMention('${e.id}', event)">
-                    <span class="mo-check">${on ? '✓' : ''}</span>
-                    <span class="mo-name">${esc(e.subject)} <small>· ${esc(e.id)}</small></span>
-                    ${done ? '<span class="mo-done">已提交</span>' : ''}
-                  </button>`;
-                }).join('') : `<div class="ev-empty">没有匹配的事件</div>`}
-              </div>
-            </div>` : ''}
-          </div>
-          <div class="composer">
-            <label class="attach-btn" title="${selectedEvs.length ? '上传现场照片' : '照片请先引用具体事件'}">
+        ? `<div class="readonly-note">事件已处理完，个人会话只读</div>`
+        : `${canWrite ? `<div class="composer">
+            <label class="attach-btn" title="上传现场照片">
               <input type="file" accept="image/*" onchange="sendAttachment(this)">
               ＋
             </label>
-            <textarea id="chatInput" placeholder="${esc(placeholder)}" oninput="state.chatDraft=this.value" onkeydown="chatKey(event)">${esc(state.chatDraft || '')}</textarea>
+            <textarea id="chatInput" placeholder="描述现场情况，AI 会回填当前事件的反馈表单…" oninput="state.chatDraft=this.value" onkeydown="chatKey(event)">${esc(state.chatDraft || '')}</textarea>
             <button class="send" onclick="sendChat()" aria-label="发送">↑</button>
           </div>` : `<div class="readonly-note">没有该项目权限，仅可查看</div>`}`}
     </div>`;
   requestAnimationFrame(scrollChat);
 }
-function createChannel(){
-  const t = currentTask();
-  if (!t || t.mode === 'channel') return;
-  if (!canEdit(t.events[0])) { toast('没有该项目权限'); return; }
-  /* 频道创建不可撤销；个人会话历史整体搬进频道，作为频道上下文 */
-  t.channel = (t.session || []).slice();
-  t.session = [];
-  t.mode = 'channel';
-  t.channel.push({
-    role:'system', kind:'channel_created', eventId:'all', time:nowClock(),
-    text: `${CURRENT_USER} 创建了频道 · 个人会话历史已带入频道作为上下文，项目成员可见并可参与`
-  });
-  state.mentionAI = false;
-  renderTopbar();
-  renderChatCol();
-  renderEventCol();
-  toast('频道已创建，个人会话已带入作为上下文');
-}
-function toggleMentionAI(e){
-  if (e) e.stopPropagation();
-  state.mentionAI = !state.mentionAI;
-  renderChatCol();
-}
-function toggleMentionPicker(e){
-  if (e) e.stopPropagation();
-  state.pickerOpen = !state.pickerOpen;
-  renderChatCol();
-  if (state.pickerOpen) {
-    const inp = document.getElementById('mentionSearch');
-    if (inp) inp.focus();
-  }
-}
-function setMentionSearch(v){
-  state.mentionSearch = v;
-  renderChatCol();
-  const inp = document.getElementById('mentionSearch');
-  if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); }
-}
-function toggleEventMention(id, e){
-  if (e) e.stopPropagation();
-  const t = currentTask();
-  const ev = t && t.events.find(x => x.id === id);
-  if (!ev || ev.status !== 'pending') return;
-  if (state.mentions.includes(id)) state.mentions = state.mentions.filter(x => x !== id);
-  else state.mentions = [...state.mentions, id];
-  renderChatCol();
-}
-function removeEventMention(id, e){
-  if (e) e.stopPropagation();
-  state.mentions = state.mentions.filter(x => x !== id);
-  renderChatCol();
-}
 function clearChatDraft(){
   state.chatDraft = '';
-  state.mentions = [];
-  state.pickerOpen = false;
-  state.mentionSearch = '';
 }
 
 function attachmentHTML(a){
@@ -2109,39 +1965,17 @@ function attachmentHTML(a){
   return `${a.preview ? `<img class="attach-img" src="${esc(a.preview)}" alt="${esc(a.name)}">` : ''}<div class="attach">▧ ${esc(a.name)}<span>${esc(a.kind)}${status}</span></div>${note}`;
 }
 
-function eventTagText(t, eventId){
-  if (eventId === 'all') return `整组 · ${t.events.length} 个事件`;
-  const e = t.events.find(x => x.id === eventId);
-  return e ? `${e.subject} · ${e.id}` : '';
-}
-function eventTagHTML(t, eventId){
-  if (eventId === 'all') return '';
-  if (!t.events.some(e => e.id === eventId)) return '';
-  const text = eventTagText(t, eventId);
-  if (!text) return '';
-  return `<span class="ev-tag clickable" title="点击查看这个事件的表单" onclick="jumpEvent('${eventId}', event)">${esc(text)}</span>`;
-}
-function msgMentionsHTML(t, m){
-  if (Array.isArray(m.mentions)) {
-    const tags = m.mentions.map(id => eventTagHTML(t, id)).join('');
-    const ai = (t.mode === 'channel' && m.mentionAI) ? '<span class="ev-tag ai">@AI 排查助手</span>' : '';
-    return ai + tags;
-  }
-  return eventTagHTML(t, m.eventId);
-}
 function messagesHTML(t){
   /* 系统消息里只有“表单修改”提示对外显示；事件进入工作台等系统消息不展示 */
   return activeMessages(t).filter(m => m.role !== 'system' || m.kind === 'form_edit' || m.kind === 'batch_submit' || m.kind === 'channel_created').map(m => {
-    const tag = m.role === 'system' ? eventTagHTML(t, m.eventId) : msgMentionsHTML(t, m);
     if (m.role === 'system') {
-      if (m.kind === 'channel_created') return `<div class="msg system"><span>${esc(m.text)}</span></div>`;
-      return `<div class="msg system"><span>${tag}${esc(m.text)}</span></div>`;
+      return `<div class="msg system"><span>${esc(m.text)}</span></div>`;
     }
     if (m.role === 'ai') {
       return `<div class="msg ai">
         <div class="avatar ai">AI</div>
         <div class="bubble">
-          <div class="msg-meta"><b>AI 排查助手</b><span>${esc(m.time)}</span>${tag}</div>
+          <div class="msg-meta"><b>AI 排查助手</b><span>${esc(m.time)}</span></div>
           <p>${esc(m.text)}</p>
           ${m.filled?.length ? `<div class="ai-fill">已回填 · ${m.filled.map(esc).join('、')}</div>` : ''}
         </div>
@@ -2150,7 +1984,7 @@ function messagesHTML(t){
     return `<div class="msg user">
       <div class="avatar ${m.who === '张工' ? 'z' : 'y'}">${esc(m.who[0])}</div>
       <div class="bubble">
-        <div class="msg-meta"><b>${esc(m.who)}</b><span>${esc(m.time)}</span>${tag}</div>
+        <div class="msg-meta"><b>${esc(m.who)}</b><span>${esc(m.time)}</span></div>
         <p>${esc(m.text)}</p>
         ${attachmentHTML(m.attach)}
       </div>
@@ -2202,29 +2036,6 @@ function markAIFilledEvent(t, ev){
     renderEventCol();
   }
 }
-/* 不引用事件时，AI 根据内容判断属于哪个事件或全部事件；
-   判断不出就返回空，不猜测、不写任何表单。 */
-function resolveUnquotedTargets(t, text){
-  const pending = t.events.filter(e => e.status === 'pending');
-  if (!pending.length) return [];
-  const s = String(text || '');
-  if (/全部事件|所有事件|每个事件|整组|全部按|都按这个|统一按/.test(s)) return pending;
-  const scoreOf = ev => {
-    const bits = [ev.subject, ev.raw?.circuit, ...String(ev.path || '').split(' / ')]
-      .filter(Boolean);
-    let sc = 0;
-    bits.forEach(b => {
-      if (s.includes(b)) sc += 2;
-      else if (b.length >= 3 && s.includes(b.slice(0, 2))) sc += 1;
-    });
-    return sc;
-  };
-  const scored = pending.map(ev => ({ ev, sc: scoreOf(ev) })).filter(x => x.sc > 0);
-  if (!scored.length) return pending.length === 1 ? pending : [];
-  const max = Math.max(...scored.map(x => x.sc));
-  const top = scored.filter(x => x.sc === max).map(x => x.ev);
-  return top.length === 1 ? top : (pending.length === 1 ? pending : []);
-}
 function sendChat(){
   const t = currentTask();
   if (!t) return;
@@ -2232,106 +2043,39 @@ function sendChat(){
   if (!input) return;
   const text = input.value.trim();
   if (!text) return;
-  const pendingSelected = pendingMentionEvents(t);
-  const mentions = pendingSelected.map(e => e.id);
-  const mentionAI = t.mode === 'channel' ? !!state.mentionAI : true;
-  const hasStaleMention = (state.mentions || []).some(id => !pendingSelected.some(e => e.id === id));
-  if (hasStaleMention) {
-    toast('引用的事件已被处理，不能再写入，请移除后再发送');
-    return;
-  }
   if (!canEdit(t.events[0])) { toast('没有该项目权限'); return; }
-  if (mentions.length && !pendingSelected.every(e => e.status === 'pending')) {
-    toast('引用的事件已被处理，不能再写入');
-    return;
-  }
-  /* 引用事件时只处理被引用事件；未引用时由 AI 识别属于哪个事件或全部事件 */
-  let targets = pendingSelected.filter(e => e.status === 'pending');
-  if (!targets.length && mentionAI && !mentions.length) targets = resolveUnquotedTargets(t, text);
+  const ev = t.events[0];
+  if (!ev || ev.status !== 'pending') { toast('事件已处理，不能再写入'); return; }
   pushActiveMessage(t, {
-    role:'user', eventId: mentions.length === 1 ? mentions[0] : null,
-    mentions, mentionAI, who:CURRENT_USER, time:nowClock(), text, seq:nextSeq(),
-    aiTargets: mentionAI ? targets.map(e => e.id) : []
+    role:'user', eventId: ev.id, who:CURRENT_USER, time:nowClock(), text, seq:nextSeq()
   });
   clearChatDraft();
   renderChatCol();
-
-  if (!mentionAI) return;
   showTyping();
   setTimeout(() => {
     removeTyping();
-    targets = targets.filter(e => e.status === 'pending');
-    if (!targets.length) {
-      /* 没引用事件且 AI 识别不出属于哪个事件：只回复，不写任何表单 */
-      const msg = {
-        role:'ai', eventId:null, mentions:[], mentionAI:true, time:nowClock(),
-        text: taskLevelReply(t, text), cites: adapterOf(t.events[0]).ai.cites
-      };
-      pushActiveMessage(t, msg);
-      renderChatCol();
-      return;
-    }
-    const res = targets.map(ev => ({ ev, out: aiFillFromConversation(ev) }));
-    const filledRes = res.filter(r => r.out.filled.length);
-    let replyText;
-    if (targets.length === 1) {
-      replyText = adapterOf(targets[0]).ai.reply(text, targets[0]);
-    } else {
-      const filledText = filledRes.length
-        ? filledRes.map(r => `${r.ev.subject} 填了 ${r.out.filled.join('、')}`).join('；')
-        : '现有信息不足以回填任何一张表，缺少直接依据的事件请补充现场情况或单独查看';
-      replyText = `已对照${mentions.length ? '引用的' : '识别到的'} ${targets.length} 个事件：${filledText}。AI 只回填有直接依据的字段，不提交。`;
-    }
+    if (ev.status !== 'pending') return;
+    const out = aiFillFromConversation(ev);
+    const replyText = adapterOf(ev).ai.reply(text, ev);
     const msg = {
-      role:'ai', eventId: targets.length === 1 ? targets[0].id : null,
-      mentions: targets.map(e => e.id), mentionAI: true,
-      time:nowClock(), text: replyText, cites: adapterOf(targets[0]).ai.cites
+      role:'ai', eventId: ev.id, time:nowClock(), text: replyText, cites: adapterOf(ev).ai.cites
     };
     pushActiveMessage(t, msg);
-    msg.filled = filledRes.flatMap(r => r.ev === targets[0] && targets.length === 1
-      ? r.out.filled
-      : r.out.filled.map(f => `${r.ev.subject} · ${f}`));
-    res.forEach(r => {
-      announceOverwrites(r.ev, r.out.overwrites);
-      if (r.out.filled.length) markAIFilledEvent(t, r.ev);
-    });
+    msg.filled = out.filled;
+    announceOverwrites(ev, out.overwrites);
+    if (out.filled.length) markAIFilledEvent(t, ev);
     renderChatCol();
     renderEventCol();
     renderStructuredCol();
-    if (msg.filled.length) {
-      toast(targets.length === 1
-        ? (t.multi ? `已回填「${targets[0].subject}」${r(res[0])}，请核对` : `已按最新说法回填 ${res[0].out.filled.length} 项，请核对`)
-        : `已回填 ${filledRes.length} 个事件，请核对`);
-    }
+    if (msg.filled.length) toast(`已按最新说法回填 ${out.filled.length} 项，请核对`);
   }, 850);
-}
-function r(res){ return `${res.out.filled.length} 项`; }
-function taskLevelReply(t, text){
-  const pending = t.events.filter(e => e.status === 'pending');
-  const subjects = pending.slice(0, 3).map(e => e.subject).join('、');
-  const how = t.mode === 'channel' ? '引用具体事件后再 @AI' : '引用具体事件后再发送';
-  return `我没能判断这句话属于哪个事件，没有写入任何表单。当前还有 ${pending.length} 个事件未提交${subjects ? `（${subjects}${pending.length > 3 ? ' 等' : ''}）` : ''}；请点名事件或位置，或 ${how}；如果适用于全部未提交事件，请说明「全部事件」。`;
 }
 function sendAttachment(input){
   const t = currentTask();
   if (!t) return;
-  let targets = pendingMentionEvents(t);
-  const mentions = targets.map(e => e.id);
-  const mentionAI = t.mode === 'channel' ? !!state.mentionAI : true;
-  if (!targets.length) {
-    const file0 = input.files && input.files[0];
-    targets = resolveUnquotedTargets(t, file0 ? file0.name : '');
-    if (!targets.length) {
-      targets = t.events.filter(e => e.status === 'pending');
-      if (targets.length > 1) {
-        toast('没能识别照片属于哪个事件，请引用具体事件，或让文件名包含事件名称/编号');
-        input.value = '';
-        return;
-      }
-    }
-  }
-  if (!targets.length) { toast('没有待处理事件'); input.value = ''; return; }
-  if (!canEdit(targets[0])) { toast('没有该项目权限'); input.value = ''; return; }
+  const ev = t.events[0];
+  if (!ev || ev.status !== 'pending') { toast('没有待处理事件'); input.value = ''; return; }
+  if (!canEdit(ev)) { toast('没有该项目权限'); input.value = ''; return; }
   const file = input.files && input.files[0];
   if (!file) return;
   if (file.size > 20 * 1024 * 1024) {
@@ -2344,61 +2088,43 @@ function sendAttachment(input){
     input.value = '';
     return;
   }
-  const first = targets[0];
-  const ad = adapterOf(first);
+  const ad = adapterOf(ev);
   let attach = { name:file.name, kind:'图片', preview:URL.createObjectURL(file) };
-  if (mentionAI) {
-    /* 照片先过视觉模型。识别置信度不足时不阻断上传，也不把文本当证据；
-       附件上只标“识别不确定”，由人看照片后补处理记录。 */
-    const raw = ad.ai.recognize ? ad.ai.recognize(file, first) : null;
-    const rec = typeof raw === 'string' ? { text:raw, confidence:1 } : (raw || {});
-    const recognized = String(rec.text || '').trim();
-    const confidence = Number(rec.confidence ?? 0);
-    const recognizeUncertain = !recognized || confidence < RECOGNIZE_MIN_CONFIDENCE;
-    attach.recognized = recognizeUncertain ? '' : recognized;
-    attach.recognizeUncertain = recognizeUncertain;
-    attach.recognizeConfidence = confidence;
-  }
+  /* 照片先过视觉模型。识别置信度不足时不阻断上传，也不把文本当证据；
+     附件上只标“识别不确定”，由人看照片后补处理记录。 */
+  const raw = ad.ai.recognize ? ad.ai.recognize(file, ev) : null;
+  const rec = typeof raw === 'string' ? { text:raw, confidence:1 } : (raw || {});
+  const recognized = String(rec.text || '').trim();
+  const confidence = Number(rec.confidence ?? 0);
+  const recognizeUncertain = !recognized || confidence < RECOGNIZE_MIN_CONFIDENCE;
+  attach.recognized = recognizeUncertain ? '' : recognized;
+  attach.recognizeUncertain = recognizeUncertain;
+  attach.recognizeConfidence = confidence;
   pushActiveMessage(t, {
-    role:'user', eventId: mentions.length === 1 ? mentions[0] : null,
-    mentions, mentionAI, who:CURRENT_USER, time:nowClock(), seq:nextSeq(),
-    text: '现场照片已上传。', attach,
-    aiTargets: mentionAI ? targets.map(e => e.id) : []
+    role:'user', eventId: ev.id, who:CURRENT_USER, time:nowClock(), seq:nextSeq(),
+    text: '现场照片已上传。', attach
   });
   input.value = '';
   clearChatDraft();
   renderChatCol();
-  if (!mentionAI) return;
   showTyping();
   setTimeout(() => {
     removeTyping();
-    const live = targets.filter(e => e.status === 'pending');
-    if (!live.length) return;
-    const res = live.map(ev => ({ ev, out: aiFillFromConversation(ev) }));
-    const filledRes = res.filter(rr => rr.out.filled.length);
-    const text = live.length === 1 ? adapterOf(live[0]).ai.attachment(live[0])
-      : `已对照 ${live.length} 个引用事件查看照片：${filledRes.length
-          ? filledRes.map(rr => `${rr.ev.subject} 填了 ${rr.out.filled.join('、')}`).join('；')
-          : '照片没有足够依据回填表单，请人工核对'}。AI 只回填不提交。`;
+    if (ev.status !== 'pending') return;
+    const out = aiFillFromConversation(ev);
     const msg = {
-      role:'ai', eventId: live.length === 1 ? live[0].id : null,
-      mentions: live.map(e => e.id), mentionAI:true, time:nowClock(),
-      text, cites:['现场照片', ...adapterOf(live[0]).ai.cites]
+      role:'ai', eventId: ev.id, time:nowClock(),
+      text: ad.ai.attachment(ev), cites:['现场照片', ...ad.ai.cites]
     };
     pushActiveMessage(t, msg);
-    msg.filled = filledRes.flatMap(rr => live.length === 1
-      ? rr.out.filled : rr.out.filled.map(f => `${rr.ev.subject} · ${f}`));
-    res.forEach(rr => {
-      announceOverwrites(rr.ev, rr.out.overwrites);
-      markAIFilledEvent(t, rr.ev);
-    });
+    msg.filled = out.filled;
+    announceOverwrites(ev, out.overwrites);
+    if (out.filled.length) markAIFilledEvent(t, ev);
     renderChatCol();
     renderEventCol();
     renderStructuredCol();
     if (attach.recognizeUncertain) toast('识别不确定，请人工确认');
-    else if (msg.filled.length) toast(live.length === 1
-      ? (t.multi ? `已回填「${live[0].subject}」${msg.filled.length} 项，请核对` : `已按最新说法回填 ${msg.filled.length} 项，请核对`)
-      : `已回填 ${filledRes.length} 个事件，请核对`);
+    else if (msg.filled.length) toast(`已按最新说法回填 ${msg.filled.length} 项，请核对`);
   }, 900);
 }
 function showTyping(){
