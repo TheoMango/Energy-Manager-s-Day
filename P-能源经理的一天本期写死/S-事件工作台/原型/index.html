@@ -1464,7 +1464,7 @@ document.addEventListener('click', e => {
    4. 首页
    ═══════════════════════════════════════════ */
 function taskRow(t){
-  const sub = t.events.map(e => e.subject).join('、');
+  const sub = [...new Set(t.events.map(e => e.path).filter(Boolean))].join('、');
   const first = t.events.find(e => e.status === 'pending') || t.events[0];
   const action = t.status === 'done' ? '查看' : '去排查';
   const multi = t.totalCount > 1;
@@ -1474,7 +1474,7 @@ function taskRow(t){
   return `<tr class="task-row" onclick="openTask('${t.id}','${first.id}','${mode}')">
     <td>
       <div class="task-name"><span class="t-title">${esc(t.title)}</span>${taskTypes(t).length > 1 ? `<span class="type-chip">${esc(t.type)}</span>` : ''}</div>
-      <div class="task-sub" title="${esc(sub)}">${esc(sub)}</div>
+      ${sub ? `<div class="task-sub" title="${esc(sub)}">${esc(sub)}</div>` : ''}
     </td>
     <td><span class="biz-chip">${esc(t.type)}</span></td>
     <td><span class="status st-${statusClass(t.status)}">${taskStatusLabel(t.status)}</span></td>
