@@ -162,7 +162,7 @@ button{font-family:inherit}
 /* 今日负荷条：四段数字 + 一条分布条，替代四张卡片 */
 .stats{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px}
 .stat{flex:1 1 0;min-width:0;padding:12px 18px 13px;border-right:1px solid var(--line2);position:relative}
-.stat:nth-of-type(4){border-right:0}
+.stat:nth-of-type(3){border-right:0}
 .stat .k{font-size:11.5px;color:var(--ink3);display:flex;align-items:center;gap:6px;white-space:nowrap}
 .stat .k::before{content:"";width:5px;height:5px;border-radius:50%;background:#C9CCC6;flex:0 0 5px}
 .stat.todo .k::before{background:var(--urgent)}
@@ -456,6 +456,8 @@ button{font-family:inherit}
 .ev-chip:hover{border-color:var(--ink3)}
 .ev-chip.on{background:#EEF1EC;border-color:#CFDCCF;color:var(--go);font-weight:500}
 .ev-list{flex:1;overflow-y:auto;padding:0 8px 14px;scrollbar-width:thin;scrollbar-color:#CFD2CB transparent}
+.ev-list.ev-list-single{padding:0 12px 14px}
+.ev-list-single .ev-row{cursor:default}
 .ev-row{border:1px solid transparent;border-bottom-color:var(--line2);border-radius:3px;padding:9px 8px 8px;cursor:pointer;transition:.12s}
 .ev-row:hover{background:var(--surface2)}
 .ev-row.on{border-color:var(--line);background:#F3F5F1}
@@ -629,8 +631,8 @@ function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); retur
 function daysBetween(a, b){ return Math.round((b - a) / 86400000); }
 function fmtMD(d){ return `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function rand(seed){ const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
-/* 任务三态：全部由进度算出，不落库 */
-function taskStatusLabel(s){ return {todo:'待处理', in_progress:'处理中', done:'已完成'}[s] || s; }
+/* 任务两态：全部由进度算出，不落库 */
+function taskStatusLabel(s){ return {todo:'待处理', done:'已完成'}[s] || s; }
 /* 事件两相 + 结论分类 */
 function eventStatusLabel(e){
   if (e.status === 'pending') return '待处理';
@@ -642,9 +644,9 @@ function outcomeLabel(key, source){
   const ad = ADAPTERS[source];
   return (ad && ad.outcomeLabels && ad.outcomeLabels[key]) || key || '';
 }
-function statusClass(s){ return s === 'pending' ? 'pending' : s === 'todo' ? 'pending' : s === 'in_progress' ? 'doing' : 'done'; }
+function statusClass(s){ return s === 'pending' ? 'pending' : s === 'todo' ? 'pending' : 'done'; }
 /* 内核只认平台三级；业务词到三级的映射在适配器里 */
-function statusRank(s){ return {todo:0, in_progress:1, done:2}[s] ?? 3; }
+function statusRank(s){ return {todo:0, done:1}[s] ?? 2; }
 function levelRank(level){ return {高:0, 中:1, 低:2}[level] ?? 3; }
 function levelClass(level){ return {高:'high', 中:'mid', 低:'low'}[level] || 'low'; }
 /* 聚合口径文案由适配器的 keys 生成，内核不写死“楼栋 + 楼层” */
@@ -1230,8 +1232,7 @@ function buildTasks(events){
       acceptedTypes: ad.eventTypes,
       title: taskTitle(ad, ev, false),
       createdAt: ev.firstSeen,
-      events: [ev],
-      multi: false
+      events: [ev]
     };
     /* 默认只有个人处理会话，仅本人可见。 */
     t.mode = 'session';
@@ -1258,11 +1259,6 @@ const state = {
   sort: 'default',
   taskId: null,
   eventId: null,
-  rightMode: 'batch',
-  eventFilter: 'all',
-  evSearch: '',
-  batchFilter: 'complete',
-  batchChecked: {},
   chatDraft: '',
   drawerEventId: null,
   page: 1,
@@ -1374,18 +1370,13 @@ function pushChannelMessage(ev, msg){
   }
   return msg;
 }
-function jumpEvent(eventId, e){
-  if (e) e.stopPropagation();
-  selectEvent(eventId, 'single');
-}
 function syncTask(t){
-  const total = t.events.length;
   const done = t.events.filter(e => e.status !== 'pending').length;
-  t.totalCount = total;
+  t.totalCount = t.events.length;
   t.doneCount = done;
-  t.status = done === 0 ? 'todo' : done === total ? 'done' : 'in_progress';
-  /* 任务等级 = 组内未完成事件的最高，派生不落库；
-     已办完的高等级事件不再顶住整组，全部完成时为 null，列表显示 — */
+  /* 本期一条事件一个任务：任务状态只有待处理 / 已完成 */
+  t.status = done === 0 ? 'todo' : 'done';
+  /* 任务等级取未完成事件的等级，已完成时为 null，列表显示 — */
   const openEvents = t.events.filter(e => e.status === 'pending');
   t.level = (t.status === 'done' || !openEvents.length)
     ? null
@@ -1428,8 +1419,6 @@ function renderTopbar(){
       <button class="back" onclick="goHome()">‹ 今日工作</button>
       <div class="case-crumb">
         <b>${esc(t.title)}</b>
-        ${taskTypes(t).length > 1 ? `<span class="type-chip">${esc(t.type)}</span>` : ''}
-        ${t.multi ? `<span class="top-prog" title="组内已处理事件数 / 组内事件总数">${t.doneCount}/${t.totalCount} 已处理</span>` : ''}
       </div>
       <div class="top-right">
         ${t.mode === 'channel'
@@ -1467,26 +1456,19 @@ function taskRow(t){
   const sub = [...new Set(t.events.map(e => e.path).filter(Boolean))].join('、');
   const first = t.events.find(e => e.status === 'pending') || t.events[0];
   const action = t.status === 'done' ? '查看' : '去排查';
-  const multi = t.totalCount > 1;
-  const mode = multi ? 'batch' : 'single';
-  /* 列表页只负责选任务：点行或操作都直接进工作台；
-     组内事件、详情和反馈都在工作台里看，不再列表页下弹展开 */
-  return `<tr class="task-row" onclick="openTask('${t.id}','${first.id}','${mode}')">
+  /* 本期一条事件一个任务：点行或操作都直接进该事件工作台 */
+  return `<tr class="task-row" onclick="openTask('${t.id}','${first.id}')">
     <td>
-      <div class="task-name"><span class="t-title">${esc(t.title)}</span>${taskTypes(t).length > 1 ? `<span class="type-chip">${esc(t.type)}</span>` : ''}</div>
+      <div class="task-name"><span class="t-title">${esc(t.title)}</span></div>
       ${sub ? `<div class="task-sub" title="${esc(sub)}">${esc(sub)}</div>` : ''}
     </td>
     <td><span class="biz-chip">${esc(t.type)}</span></td>
     <td><span class="status st-${statusClass(t.status)}">${taskStatusLabel(t.status)}</span></td>
     <td>${t.level ? `<span class="level ${levelClass(t.level)}">${t.level}</span>` : '<span class="level level-none">—</span>'}</td>
-    <td><span class="prog">${t.doneCount}/${t.totalCount}<em><i style="width:${t.totalCount?Math.round(t.doneCount/t.totalCount*100):0}%"></i></em></span></td>
     <td class="mono">${t.status === 'done' ? '完成 ' + esc(t.updatedAt || '') : '放置 ' + placedText(t.placedDays)}</td>
-    <td class="go"><span onclick="event.stopPropagation(); openTask('${t.id}','${first.id}','${mode}')">${action} ›</span></td>
+    <td class="go"><span onclick="event.stopPropagation(); openTask('${t.id}','${first.id}')">${action} ›</span></td>
   </tr>`;
 }
-
-/* 组内出现多种事件类型时才显示类型 chip；标题已经含了业务类型 */
-function taskTypes(t){ return [...new Set(t.events.map(e => e.type).filter(Boolean))]; }
 
 /* 统计卡上的细进度条：某状态任务占全部的比例 */
 function pctOf(n){ return TASKS.length ? Math.round(n / TASKS.length * 100) : 0; }
@@ -1502,17 +1484,15 @@ function filteredTasks(){
   if (state.building !== 'all') list = list.filter(t => t.mergeKeys.building === state.building);
   if (state.level !== 'all') list = list.filter(t => t.level === state.level);
   const sorters = {
-    /* 默认：待处理 → 处理中 → 已完成，同状态内按等级从高到低 */
+    /* 默认：待处理 → 已完成，同状态内按等级从高到低 */
     default: (a,b) => statusRank(a.status) - statusRank(b.status) || levelRank(a.level) - levelRank(b.level),
-    placed: (a,b) => b.placedDays - a.placedDays,
-    events: (a,b) => b.totalCount - a.totalCount
+    placed: (a,b) => b.placedDays - a.placedDays
   };
   return list.sort(sorters[state.sort] || sorters.default);
 }
 
 function renderHome(){
   const todo = TASKS.filter(t => t.status === 'todo');
-  const processing = TASKS.filter(t => t.status === 'in_progress');
   const done = TASKS.filter(t => t.status === 'done');
   const list = filteredTasks();
   const totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
@@ -1533,13 +1513,11 @@ function renderHome(){
       </div>
 
       <div class="stats">
-        <div class="stat todo"><div class="k">待处理</div><div class="v">${todo.length}<small>/ ${TASKS.length}</small></div><div class="d">组内一条都没办</div></div>
-        <div class="stat mid"><div class="k">处理中</div><div class="v">${processing.length}<small>/ ${TASKS.length}</small></div><div class="d">办了一部分，未到 100%</div></div>
-        <div class="stat done"><div class="k">已完成</div><div class="v">${done.length}<small>/ ${TASKS.length}</small></div><div class="d">组内事件全部办完</div></div>
-        <div class="stat accent"><div class="k">全部任务</div><div class="v">${TASKS.length}<small>· ${TASKS.reduce((s,t)=>s+t.totalCount,0)} 条事件</small></div><div class="d">已完成 ${done.length} · 待处理 ${todo.length}</div></div>
+        <div class="stat todo"><div class="k">待处理</div><div class="v">${todo.length}<small>/ ${TASKS.length}</small></div><div class="d">尚未提交处理</div></div>
+        <div class="stat done"><div class="k">已完成</div><div class="v">${done.length}<small>/ ${TASKS.length}</small></div><div class="d">已提交处理</div></div>
+        <div class="stat accent"><div class="k">全部任务</div><div class="v">${TASKS.length}</div><div class="d">已完成 ${done.length} · 待处理 ${todo.length}</div></div>
         <div class="meter" aria-hidden="true">
           <i class="seg todo" style="width:${pctOf(todo.length)}%"></i>
-          <i class="seg mid" style="width:${pctOf(processing.length)}%"></i>
           <i class="seg done" style="width:${pctOf(done.length)}%"></i>
         </div>
       </div>
@@ -1552,7 +1530,6 @@ function renderHome(){
               <select onchange="setFilter('status', this.value)" aria-label="状态">
                 <option value="all"${state.status==='all'?' selected':''}>全部状态</option>
                 <option value="todo"${state.status==='todo'?' selected':''}>待处理 ${todo.length}</option>
-                <option value="in_progress"${state.status==='in_progress'?' selected':''}>处理中 ${processing.length}</option>
                 <option value="done"${state.status==='done'?' selected':''}>已完成 ${done.length}</option>
               </select>
               <select onchange="setFilter('building', this.value)" aria-label="区域">
@@ -1572,22 +1549,21 @@ function renderHome(){
               <select onchange="setFilter('sort', this.value)" aria-label="排序">
                 <option value="default"${state.sort==='default'?' selected':''}>默认排序</option>
                 <option value="placed"${state.sort==='placed'?' selected':''}>放置天数</option>
-                <option value="events"${state.sort==='events'?' selected':''}>事件数</option>
               </select>
             </div>
           </div>
           <table class="task-table">
             <colgroup>
-              <col style="width:32%"><col style="width:11%"><col style="width:10%">
-              <col style="width:8%"><col style="width:14%"><col style="width:15%"><col style="width:10%">
+              <col style="width:36%"><col style="width:13%"><col style="width:11%">
+              <col style="width:9%"><col style="width:17%"><col style="width:14%">
             </colgroup>
             <thead>
               <tr>
-                <th>任务</th><th>业务类型</th><th>状态</th><th>等级</th><th>事件进度</th><th>时间</th><th></th>
+                <th>任务</th><th>业务类型</th><th>状态</th><th>等级</th><th>时间</th><th></th>
               </tr>
             </thead>
             <tbody>
-              ${pageList.length ? pageList.map(taskRow).join('') : `<tr><td colspan="7" class="empty">当前筛选下没有任务</td></tr>`}
+              ${pageList.length ? pageList.map(taskRow).join('') : `<tr><td colspan="6" class="empty">当前筛选下没有任务</td></tr>`}
             </tbody>
           </table>
           <div class="pager">
@@ -1609,20 +1585,14 @@ function goPage(n){ state.page = n; renderHome(); }
 /* ═══════════════════════════════════════════
    5. 打开 / 返回
    ═══════════════════════════════════════════ */
-function openTask(id, eventId, rightMode){
+function openTask(id, eventId){
   /* 没有项目权限的人进不到项目页面；真实实现里项目列表也不会出现这个项目 */
   if (!canEnterProject()) { toast('没有该项目权限'); return; }
   const t = TASKS.find(x => x.id === id);
   if (!t) return;
   state.view = 'case';
   state.taskId = id;
-  state.rightMode = rightMode || (t.multi ? 'batch' : 'single');
-  /* 聚合任务默认进入反馈处理工作区，不预选事件；点事件或「查看」才选中并打开表单 */
-  state.eventId = state.rightMode === 'single' ? (eventId || t.events[0].id) : null;
-  state.eventFilter = 'all';
-  state.evSearch = '';
-  state.batchFilter = 'complete';
-  state.batchChecked = {};
+  state.eventId = eventId || t.events[0].id;
   state.chatDraft = '';
   state.drawerEventId = null;
   /* 打开任务先扫一次历史会话，形成 AI 草稿；之后新发言直接触发 AI 回复与回填 */
@@ -1635,19 +1605,6 @@ function goHome(){
   state.eventId = null;
   render();
 }
-function selectEvent(id, mode){
-  const t = currentTask();
-  const ev = t && t.events.find(e => e.id === id);
-  if (!ev) return;
-  state.eventId = id;
-  if (mode === 'single') state.rightMode = 'single';
-  if (ev._aiFilled) ev._aiFilled = false;
-  renderEventCol();
-  renderStructuredCol();
-}
-function switchEvent(id){ selectEvent(id, 'single'); }
-function openSingleForm(id){ selectEvent(id, 'single'); }
-function backToBatch(){ state.rightMode = 'batch'; state.eventId = null; renderEventCol(); renderStructuredCol(); }
 
 /* ═══════════════════════════════════════════
    6. 排查页
@@ -1683,86 +1640,36 @@ function eventStateKey(ev){
 function eventStateLabel(ev){
   return { done:'已提交', complete:'草稿完整', manual:'需人工处理' }[eventStateKey(ev)];
 }
-function workspaceStats(t){
-  const st = { total:t.events.length, done:0, complete:0, manual:0, pending:0 };
-  t.events.forEach(e => {
-    const k = eventStateKey(e);
-    if (k === 'done') st.done++;
-    else if (k === 'complete') st.complete++;
-    else st.manual++;
-  });
-  st.pending = st.complete + st.manual;
-  return st;
-}
 function renderEventCol(){
   const t = currentTask(), ev = currentEvent();
-  if (!t) return;
-  const st = workspaceStats(t);
-  const q = (state.evSearch || '').trim().toLowerCase();
-  const sorted = t.events.slice().sort((a, b) =>
-    levelRank(a.level) - levelRank(b.level) || a.id.localeCompare(b.id));
-  const list = sorted.filter(e => {
-    if (state.eventFilter !== 'all' && eventStateKey(e) !== state.eventFilter) return false;
-    if (q && !String(e.subject || '').toLowerCase().includes(q)) return false;
-    return true;
-  });
-  const filters = [
-    ['all','全部',st.total],
-    ['complete','草稿完整',st.complete],
-    ['manual','需人工处理',st.manual],
-    ['done','已提交',st.done]
-  ];
+  if (!t || !ev) return;
+  const key = eventStateKey(ev), m = primaryMetric(ev);
   document.getElementById('colEvent').innerHTML = `
     <div class="ev-pane">
       <div class="ev-head">
-        <div class="col-title">任务事件 <span class="ev-count">${st.total} 个</span></div>
-        <span class="ev-sort">按优先级</span>
+        <div class="col-title">当前事件</div>
       </div>
-      <div class="ev-search-wrap">
-        <input id="evSearch" class="ev-search" placeholder="搜索事件名称…" value="${esc(state.evSearch)}" oninput="setEventSearch(this.value)">
-      </div>
-      <div class="ev-stats">
-        <div><span>事件总数</span><b>${st.total}</b></div>
-        <div><span>已提交</span><b>${st.done}</b></div>
-        <div><span>未提交</span><b>${st.pending}</b></div>
-      </div>
-      <div class="ev-filters">
-        ${filters.map(([k, label, n]) => `<button class="ev-chip ${state.eventFilter === k ? 'on' : ''}" onclick="setEventFilter('${k}')">${label} ${n}</button>`).join('')}
-      </div>
-      <div class="ev-list" id="eventList">
-        ${list.length ? list.map(e => {
-          const key = eventStateKey(e), m = primaryMetric(e);
-          return `<div class="ev-row ${ev && e.id === ev.id ? 'on' : ''}" onclick="switchEvent('${e.id}')">
-            <div class="ev-row-top">
-              <b>${esc(e.subject)}</b>
-              <span class="ev-state-tag st-${key}">${eventStateLabel(e)}</span>
-            </div>
-            <div class="ev-row-sub">${esc(e.path || '')}</div>
-            <div class="ev-row-desc">${esc(e.description || '')}</div>
-            <div class="ev-row-meta">
-              <span class="mono">${esc(m.valueText)} ${esc(m.unit || '')}</span>
-            </div>
-            <div class="ev-row-foot">
-              <span class="event-meta">
-                <span class="meta-item"><span class="meta-k">优先级</span><span class="level ${levelClass(e.level)}">${esc(e.level)}</span></span>
-                <span class="meta-item"><span class="meta-k">状态</span><span class="status st-${statusClass(e.status)}">${esc(eventStatusLabel(e))}</span></span>
-              </span>
-              <button class="ev-detail-btn" onclick="openEventDrawer('${e.id}', event)">查看详情 ›</button>
-            </div>
-          </div>`;
-        }).join('') : `<div class="ev-empty">没有符合筛选的事件</div>`}
+      <div class="ev-list ev-list-single" id="eventList">
+        <div class="ev-row on">
+          <div class="ev-row-top">
+            <b>${esc(ev.subject)}</b>
+            <span class="ev-state-tag st-${key}">${eventStateLabel(ev)}</span>
+          </div>
+          <div class="ev-row-sub">${esc(ev.path || '')}</div>
+          <div class="ev-row-desc">${esc(ev.description || '')}</div>
+          <div class="ev-row-meta">
+            <span class="mono">${esc(m.valueText)} ${esc(m.unit || '')}</span>
+          </div>
+          <div class="ev-row-foot">
+            <span class="event-meta">
+              <span class="meta-item"><span class="meta-k">优先级</span><span class="level ${levelClass(ev.level)}">${esc(ev.level)}</span></span>
+              <span class="meta-item"><span class="meta-k">状态</span><span class="status st-${statusClass(ev.status)}">${esc(eventStatusLabel(ev))}</span></span>
+            </span>
+            <button class="ev-detail-btn" onclick="openEventDrawer('${ev.id}', event)">查看详情 ›</button>
+          </div>
+        </div>
       </div>
     </div>`;
-}
-function setEventSearch(v){
-  state.evSearch = v;
-  renderEventCol();
-  const inp = document.getElementById('evSearch');
-  if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); }
-}
-function setEventFilter(k){
-  state.eventFilter = k;
-  renderEventCol();
 }
 
 function eventDetailHTML(ev){
@@ -1967,7 +1874,7 @@ function attachmentHTML(a){
 
 function messagesHTML(t){
   /* 系统消息里只有“表单修改”提示对外显示；事件进入工作台等系统消息不展示 */
-  return activeMessages(t).filter(m => m.role !== 'system' || m.kind === 'form_edit' || m.kind === 'batch_submit' || m.kind === 'channel_created').map(m => {
+  return activeMessages(t).filter(m => m.role !== 'system' || m.kind === 'form_edit' || m.kind === 'channel_created').map(m => {
     if (m.role === 'system') {
       return `<div class="msg system"><span>${esc(m.text)}</span></div>`;
     }
@@ -2256,8 +2163,7 @@ function optionLabelOf(fd, v){
 
 /* 覆盖人工值必须在会话里说清楚：从哪个值改成哪个值、依据谁在几点说的哪句话 */
 function announceOverwrites(ev, list){
-  const task = taskOfEvent(ev);
-  const side = task && task.multi ? `在「${ev.subject}」右侧` : '右侧';
+  const side = '右侧';
   (list || []).forEach(o => {
     const t = o.trace;
     const basis = t ? `依据 ${t.time} ${t.who}说的「${t.quote}」` : '依据本轮会话';
@@ -2369,159 +2275,11 @@ function componentHTML(fd, ev, readOnly, aiTag){
 }
 
 function renderStructuredCol(){
-  const t = currentTask(), ev = currentEvent();
-  if (!t) return;
-  if (t.events.length > 1 && state.rightMode === 'batch') renderBatchWorkspace(t);
-  else if (ev) renderSingleForm();
-}
-
-function isBatchChecked(ev){
-  return state.batchChecked[ev.id] !== false;
-}
-function setBatchFilter(k){
-  state.batchFilter = k;
-  renderStructuredCol();
-}
-function toggleBatchCheck(id, checked){
-  state.batchChecked[id] = !!checked;
-  renderStructuredCol();
-}
-function toggleBatchAll(){
-  const t = currentTask();
-  if (!t) return;
-  const sel = t.events.filter(e => e.status === 'pending' && eventStateKey(e) === 'complete');
-  const all = sel.length > 0 && sel.every(isBatchChecked);
-  sel.forEach(e => { state.batchChecked[e.id] = !all; });
-  renderStructuredCol();
-}
-function batchRowSub(ev){
-  const key = eventStateKey(ev);
-  const oc = ev.form.values.outcome ? outcomeLabel(ev.form.values.outcome, ev.source) : '未选结论';
-  const miss = fieldMissingList(ev);
-  const complete = key === 'complete';
-  const detail = complete ? '字段完整' : `缺少${miss.map(f => f.label).join('、')}`;
-  const prefix = ev.form.aiFields?.length ? 'AI 草稿 · ' : '';
-  return `结论：${oc} · ${prefix}${detail}`;
-}
-function batchRowHTML(ev){
-  const complete = eventStateKey(ev) === 'complete';
-  const checked = complete && isBatchChecked(ev);
-  return `<div class="ws-row ${checked ? 'on' : ''} ${complete ? '' : 'manual'}">
-    <label class="ws-check">
-      <input type="checkbox" ${checked ? 'checked' : ''} ${complete ? '' : 'disabled'} onchange="toggleBatchCheck('${ev.id}', this.checked)">
-    </label>
-    <div class="ws-row-main">
-      <div class="ws-row-title"><b>${esc(ev.subject)}</b><span class="ws-eid">· ${esc(ev.id)}</span></div>
-      <div class="ws-row-meta">${esc(batchRowSub(ev))}</div>
-    </div>
-    <button class="ws-view-btn" onclick="openSingleForm('${ev.id}')">查看</button>
-  </div>`;
-}
-function renderBatchWorkspace(t){
-  const st = workspaceStats(t);
-  const pending = t.events.filter(e => e.status === 'pending');
-  const filter = state.batchFilter === 'manual' ? 'manual' : 'complete';
-  const rows = pending.filter(e => eventStateKey(e) === filter);
-  const selectable = pending.filter(e => eventStateKey(e) === 'complete');
-  const checkedList = selectable.filter(isBatchChecked);
-  const allChecked = selectable.length > 0 && checkedList.length === selectable.length;
-  const selectableInFilter = filter === 'complete' && selectable.length > 0;
-  document.getElementById('colStructured').innerHTML = `
-    <div class="col-head ws-head">
-      <div>
-        <div class="ws-title">反馈处理工作区</div>
-        <div class="ws-sub">批量审核 · 统一反馈表单</div>
-      </div>
-    </div>
-    <div class="ws-body">
-      <div class="ws-progress">
-        <div class="ws-progress-k">当前任务反馈进度</div>
-        <div class="ws-progress-main"><b>${st.done}</b><span class="total">/ ${st.total}</span><span class="unit">个事件已完成</span></div>
-        <div class="ws-bar"><i style="width:${st.total ? Math.round(st.done / st.total * 100) : 0}%"></i></div>
-        <div class="ws-progress-grid">
-          <div><b>${st.complete}</b><span>草稿完整</span></div>
-          <div><b>${st.manual}</b><span>需人工处理</span></div>
-        </div>
-      </div>
-      <div class="ws-list-head">
-        <div class="ws-list-title">未提交事件 <span>${st.pending}</span></div>
-        <span class="ws-list-note">逐事件记录提交结果</span>
-      </div>
-      <div class="ws-filters">
-        <div class="ws-tabs">
-          <button class="ws-chip ${filter === 'complete' ? 'on' : ''}" onclick="setBatchFilter('complete')">草稿完整 ${st.complete}</button>
-          <button class="ws-chip ${filter === 'manual' ? 'on' : ''}" onclick="setBatchFilter('manual')">需人工处理 ${st.manual}</button>
-        </div>
-        <label class="ws-all ${selectableInFilter ? '' : 'disabled'}">
-          <input type="checkbox" ${selectableInFilter && allChecked ? 'checked' : ''} ${selectableInFilter ? '' : 'disabled'} onchange="toggleBatchAll()">
-          全选
-        </label>
-      </div>
-      <div class="ws-list">
-        ${rows.length ? rows.map(batchRowHTML).join('') : `<div class="ws-empty">${filter === 'complete' ? '没有草稿完整的事件，切到「需人工处理」查看缺什么。' : '没有需要人工处理的事件。'}</div>`}
-      </div>
-    </div>
-    <div class="ws-foot">
-      <div class="ws-foot-note">批量提交时，系统会逐事件提交各自的反馈表单数据。允许部分成功；每个事件分别记录提交结果。未选中或校验未通过的事件不会提交。</div>
-      <div class="ws-foot-actions">
-        <span class="ws-selected">已选 <b>${checkedList.length}</b> 个</span>
-        <button class="btn primary" ${checkedList.length ? '' : 'disabled'} onclick="runWorkspaceBatchSubmit()">提交所选${checkedList.length ? `（${checkedList.length}）` : ''}</button>
-      </div>
-    </div>`;
-}
-function runWorkspaceBatchSubmit(){
-  const t = currentTask();
-  if (!t) return;
-  if (!canEdit(t.events[0])) { toast('没有该项目权限'); return; }
-  const selected = t.events.filter(e => e.status === 'pending' && eventStateKey(e) === 'complete' && isBatchChecked(e));
-  if (!selected.length) { toast('请先勾选草稿完整的事件'); return; }
-  const ad = adapterOf(selected[0]);
-  const outFd = (ad.feedback.fields || []).find(f => f.key === 'outcome');
-  const outcomeName = v => outFd ? (optionLabelOf(outFd, v) || '未选结论') : '—';
-  const lines = selected.slice(0, 6).map(e => `${esc(e.subject)} · ${esc(e.id)}：${esc(outcomeName(e.form.values.outcome))}`).join('<br>');
-  const body = `<p>将对所选 ${selected.length} 个事件按各自当前反馈表单提交，不互相覆盖。</p>`
-    + `<div class="confirm-list mono">${lines}${selected.length > 6 ? `<br>…等 ${selected.length} 个事件` : ''}</div>`
-    + `<p>逐事件校验、留痕、回写；允许部分成功。提交后不能再修改。</p>`;
-  askConfirm(() => executeWorkspaceBatchSubmit(t, selected.map(e => e.id)), {
-    title: `提交所选 ${selected.length} 个事件？`, body, okLabel: '确认提交'
-  });
-}
-function executeWorkspaceBatchSubmit(t, ids){
-  if (!canEdit(t.events[0])) { toast('没有该项目权限'); return; }
-  let done = 0, failed = 0;
-  ids.forEach(id => {
-    const ev = t.events.find(e => e.id === id);
-    if (!ev || ev.status !== 'pending') return;
-    if (fieldMissingList(ev).length) { failed++; return; }
-    const ad = adapterOf(ev);
-    const action = (ad.feedback.actions || []).find(a => a.kind === 'submit') || { label:'提交' };
-    const fromStatus = ev.status;
-    ev.status = 'done';
-    ev.outcome = ev.form.values.outcome || null;
-    audit(ev, { key:'__action__', label:action.label, from:fromStatus, to:'done',
-                source:'human', who:CURRENT_USER, reason:'batch_submit', outcome:ev.form.values.outcome || '' });
-    delete state.batchChecked[ev.id];
-    done++;
-  });
-  syncTask(t);
-  if (done) t.updatedAt = '今天 ' + nowClock();
-  if (done) {
-    pushActiveMessage(t, { role:'system', kind:'batch_submit', eventId:'all', time:nowClock(),
-      text: `${CURRENT_USER} 批量提交 ${done} 个事件${failed ? `，${failed} 个未通过校验` : ''}（反馈处理工作区）` });
-  }
-  if (!t.events.some(e => e.status === 'pending' && eventStateKey(e) === 'complete')
-      && t.events.some(e => e.status === 'pending' && eventStateKey(e) === 'manual')) {
-    state.batchFilter = 'manual';
-  }
-  renderTopbar();
-  renderEventCol();
-  renderChatCol();
-  renderStructuredCol();
-  toast(done ? `已提交 ${done} 个事件${failed ? `，${failed} 个失败` : ''}` : '没有可提交的事件');
+  const ev = currentEvent();
+  if (ev) renderSingleForm();
 }
 
 function renderSingleForm(){
-  const t = currentTask();
   const ev = currentEvent();
   const ad = adapterOf(ev);
   const readOnly = ev.status !== 'pending';
@@ -2536,7 +2294,6 @@ function renderSingleForm(){
   document.getElementById('colStructured').innerHTML = `
     <div class="col-head ws-single-head">
       <div class="ws-single-left">
-        ${t.multi ? `<button class="ws-back" onclick="backToBatch()">← 批量处理</button>` : ''}
         <div class="col-title">事件反馈</div>
       </div>
       <button class="btn-line ws-detail-btn" onclick="openEventDrawer('${ev.id}', event)">查看事件详情 ↗</button>
@@ -2593,7 +2350,7 @@ function noteManualEdit(ev, key, from, to, seq){
   if (!fd) return;
   const task = taskOfEvent(ev);
   const label = fd.label || key;
-  const side = task && task.multi ? `在「${ev.subject}」右侧` : '在右侧';
+  const side = '在右侧';
   const a = manualValueText(fd, from), b = manualValueText(fd, to);
   const text = b
     ? (a ? `${CURRENT_USER} ${side}把「${label}」从「${a}」改为「${b}」`
