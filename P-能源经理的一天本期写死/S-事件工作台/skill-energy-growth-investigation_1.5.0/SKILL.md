@@ -1,7 +1,7 @@
 ---
-name: skill-energy-growth-investigation
+name: emd-agent-energygrowth-skill
 description: 围绕事件工作台中的用能增长事件，复用业务排查流程与只读工具分析日能耗和基线、核对现场证据，输出排查结论、可能原因、建议核实动作和工作台反馈表单建议值。不提交、不修改来源系统，不承担基线构建、全院扫描、账单扣除或管理节能整改验证。
-version: "1.5.0"
+version: 1.1.1
 ---
 
 # 用能增长事件排查（事件工作台）
